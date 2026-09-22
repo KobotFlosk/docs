@@ -134,6 +134,9 @@
         "slug": "secondary-systems-optional/arousal-system"
       },
       {
+        "slug": "secondary-systems-optional/synthetic-womb"
+      },
+      {
         "slug": "secondary-systems-optional/auxiliary-power"
       }
     ]
@@ -178,6 +181,14 @@
       },
       {
         "slug": "development-docs/current-progress"
+      },
+      {
+        "label": "Thermal System (WIP)",
+        "slug": "development-docs/thermal-system"
+      },
+      {
+        "label": "Fluid Processing (WIP)",
+        "slug": "development-docs/fluid-processing"
       },
       {
         "slug": "development-docs/acs-protocol"

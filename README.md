@@ -21,7 +21,8 @@ npm run preview  # Preview the production build, including search
 
 ## Documentation structure
 
-- `src/content/docs/`: all 50 documentation pages, with their existing URL paths.
+- `src/content/docs/`: published documentation pages, with their existing URL paths.
+- `ext_docs/`: reference documentation imported from another repository. Adapt these files into `src/content/docs/` for publication; the reference files are not published automatically. Keep release-status notices and sidebar entries up to date when syncing changes.
 - `src/sidebar.json`: navigation groups and page order.
 - `src/content.config.ts`: Starlight content collection and frontmatter validation.
 - `astro.config.mjs`: site branding, logo variants, support links, and integrations.
