@@ -1,8 +1,12 @@
 ---
-title: "Auxiliary Power"
+title: "Auxiliary power"
+description: "Check whether the reserve can start a low unit before spending it."
 ---
 
+Read **Diagnostics → Power & boot → Boot readiness** before starting a low unit. Looking at the checks leaves your reserve intact.
 
-Auxiliary power is a new sub-system designed to activate when a unit's power drops below 5%. 
+A running unit shuts down **below 5%**. A fresh boot needs **more than 5%** charge. At exactly 5%, an available reserve can add 10% of capacity and bring the cell to 15%.
 
-It provides an additional 10% battery, allowing the unit to boot up and giving it enough time to reach a charger before needing user assistance. This serves as a failsafe to ensure a better user experience.
+If the display says **Cannot transfer**, check that the power source is present and enabled before trying. A failed attempt can spend the reserve. To restore an exhausted reserve, recharge **above 90%** and wait for a HUD report.
+
+See [Read the boot checks](/general-information/controllers-and-power/#read-the-boot-checks) for the complete set of conditions.

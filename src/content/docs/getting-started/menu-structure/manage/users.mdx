@@ -1,20 +1,17 @@
 ---
 title: "Users"
+description: "Review saved operators and decide which visitors may ask for access."
 ---
 
+Open **Manage → Users** or type `!menu users` while running with chat redirection active.
 
-In this menu you can give people control over your controller, which can be limited or full access.
+**Before you choose Permanent**, check the resident’s name. This grants **Owner** access, including user management and [serial commands](/getting-started/command-reference/#ownermaster-commands). See [what each prompt grants](/getting-started/rlv-ownership-functions/#respond-to-an-access-prompt) for temporary options.
 
-### Menu Options
+## Menu options
 
-*   **List Users**: View users added to your controller and their access levels. Click **Report** to display this in local chat. Users are numbered in the menu; click a number to remove that user.
-*   **Add User**: Scans for nearby agents. Selecting a name brings up options to set their access level:
-    *   **Owner**: Full access.
-    *   **Power**: Intermediate access.
-    *   **Basic**: Limited access.
-*   **Clear Users**: Removes all users from the controller.
-*   **Blacklist/Whitelist**:
-    *   **Blacklist**: Blocks specific users from accessing the controller.
-    *   **Whitelist**: Grants trusted users access.
-    *   Both lists can be cleared from their respective menus.
-*   **Consent Toggle**: Turn on/off. If on, you'll get a prompt when someone tries to access your controller, giving you the option to grant temporary access, add them to the user list, or block them.
+- **Add User** scans within 15 m. Read [what each access level grants](/getting-started/rlv-ownership-functions/#choose-an-access-level) before choosing one. Basic can change unit settings. Master transfers control of the active profile.
+- **List Users** shows entries without an expiration. Selecting a name removes it. **Report** announces those entries to people nearby.
+- **Clear Users** targets the whole list. Reopen **Settings → Operators** to verify the saved entries, including any with an expiration.
+- **Consent** controls [access prompts](/getting-started/rlv-ownership-functions/#respond-to-an-access-prompt). When on, new visitors can prompt unless blacklisted. When off, only whitelisted visitors can prompt. Blacklist and whitelist choices apply across your account. To revoke an existing grant, [remove the operator separately](/getting-started/rlv-ownership-functions/#add-change-or-remove-an-operator) on the active profile.
+
+Only active **Owner** grants create teleport tethers. A Master needs a separate Owner grant for this. After removing an Owner, check [teleport tethers](/getting-started/rlv-ownership-functions/#check-teleport-tethers). To end a Master assignment, follow [Assign or leave a Master](/getting-started/rlv-ownership-functions/#assign-or-leave-a-master).

@@ -1,0 +1,68 @@
+---
+title: "Return to a destination with Tesseracts"
+description: "Find a previous arrival, decide who sees the landmark, and request a return trip from the browser or your KOR unit."
+# Source: ext_docs/players/tesseracts.md (npm run sync:handbook)
+---
+
+import { LinkButton, Steps } from '@astrojs/starlight/components';
+
+A **tesseract** is a teleport. KOR keeps a travel history for your account, so a visit made with one profile can appear when you use another. The list shows arrivals recorded over the last six months when you teleported **and changed regions**. Walking over a region boundary or teleporting within the same region won't add an entry.
+
+For battery levels, temperature or impacts around the time of your trip, see [Controller history](/general-information/controller-history/).
+
+## Find the right visit
+
+<Steps>
+
+1. Touch the main surface of your HUD. Choose **Tesseracts** from the [dashboard](/general-information/kor-hud/user-interface/) navigation. Under **Travel history**, use **All regions** to choose a region or keep the full list.
+2. Choose **Month**, **Week** or **Day**. Use the arrows to move through the calendar or **Today** to return to the current date. For a quick return, select **Latest visit** or look under **Recent visits** for the last 12 matches.
+3. Select a calendar entry or a visit in the list. Check **Position** and **Visited** in the **Destination** window. You can close the window without traveling. Two visits to the same region may have different landing points.
+
+</Steps>
+
+**Previous region** finds the first earlier visit to a different region even when the calendar is filtered. For example, if you arrived at Harbor, then Plaza, then Plaza again, the latest visit is Plaza and the previous region is Harbor. The calendar records arrival times. The length of a block doesn't tell you how long you stayed.
+
+## Choose what happens next
+
+| Button | Result |
+|---|---|
+| **Copy link** | Copies the map link. You decide where to paste it. If the clipboard is unavailable, select the link manually. |
+| **Share publicly** | Sends the landmark and visit date and time to local chat. Anyone nearby may see them. |
+| **Tesseract** | Asks your viewer to teleport to this visit's location. Check the result in Second Life. |
+
+If **Landmark** says **Unavailable**, the copy and share buttons are disabled. In a read-only browser session you can still copy an available link. Sharing and travel require a session that can send commands to the unit.
+
+## Travel from Second Life
+
+Touch the running controller and choose **Core → QT History** or type `!warp` with [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) enabled. Select the region and date, check the location, then choose **Tesseract**.
+
+The standard energy request for a teleport to another region is 118.8 kJ while running. Local jumps cost less for shorter distances, up to the same maximum. A spring-powered unit uses its own calculation and can spend one sixth of its full winding on a region jump. Check [power and boot readiness](/general-information/controllers-and-power/) before taking several trips.
+
+### Direct history shortcuts
+
+With chat redirection on, these [history commands](/getting-started/command-reference/#navigation--movement) request a teleport immediately. Use `!warp` first if you want to check the destination.
+
+| Input | Stored arrival |
+| --- | --- |
+| `!warp head` | Newest arrival, which can differ from your current position. |
+| `!warp head^` | Second most recent arrival, even if it’s in the same region as the latest one. |
+| `!warp head~#` | Replace `#` with one or two digits. The newest arrival is `0`. For example, `!warp head~2` selects the third most recent arrival. |
+
+The shortcuts use your account’s last six months of arrivals. In the Harbor and Plaza example above, `!warp head^` returns you to the earlier Plaza arrival. **Previous region** in the browser selects Harbor.
+
+If you see **No tesseract history to teleport to!**, the list is empty or the requested entry is missing. Open `!warp` to check the available visits. The first entry is `0`.
+
+Use [`!qtt on` or `!qtt off`](/getting-started/command-reference/#qtt) to allow or restrict teleporting. You can also change this setting under **Subsystem → QTT**.
+
+## If you stay where you are
+
+- **Tesseract requested** confirms the request. Check that your [RLV viewer](/getting-started/menu-structure/manage/rlv-relay/) is active and your running unit has **Subsystem → QTT** on. In the browser, check **Dashboard → System Controls → QTT**. If the switch is off, turn it on while **Online** and return to **Tesseracts**. Other viewer restrictions or a parcel landing point can still affect travel.
+- **ACS travel** describes a separate movement control from [connected equipment](/secondary-systems-optional/hero-combat-system/). It doesn't report whether your viewer accepted a teleport.
+- If the calendar is empty, switch back to **All regions**, check the month and choose **Retry** if loading failed. A same-region jump can draw power without creating a new entry.
+
+KOR can also ask the viewer to accept teleport offers automatically from people with unexpired **Owner** trust on the active profile. Review [access and trust](/getting-started/rlv-ownership-functions/) before granting that level.
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+  <LinkButton variant="minimal" href="/general-information/environment/" icon="right-caret">Movement and weather</LinkButton>
+</nav>

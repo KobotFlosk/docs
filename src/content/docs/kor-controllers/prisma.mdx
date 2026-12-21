@@ -1,41 +1,24 @@
 ---
 title: "KOR Prisma"
+description: "Adjust the Prisma plasma cell's capacity and check its charge."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import AdjustPlasma from '../../../components/AdjustPlasma.mdx';
 
+The Prisma uses an **internal plasma cell**. The core glows more brightly as the charge rises. Check **Power Core** on the HUD dashboard for a percentage.
 
-<figure>
-  <img alt="Prisma" src="/images/gitbook/prisma-display.png" width="375" />
-</figure>
-
-### Increasing Time
-
-<Aside type="note">
-By default every KOR Prisma will be preloaded to 3 days capacity.
-</Aside>
-
-You can either click on the controller itself, or you can run the command **!menu** *(You will need to click on devices within the menu)* or **!menu devices** to bring you straight there.
-
-Look for the device named '**Internal Power Cell**' once located click on the device.
-
-Within this menu you will have the option to **Adjust Power** inside this menu you will be presented with this dialog.
+Use a compatible ionization charger for a full charge. [Ordinary charging](/development-docs/what-is-efficacy/#plasma-cells-and-direct-transfers) slows near 70% and can stop earlier.
 
 <figure>
-  <img alt="Power Capacity Adjuster" src="/images/gitbook/power-cell-adjuster.png" />
-
-<figcaption>Power Capacity Adjuster</figcaption>
+  <img alt="KOR Prisma plasma controller" src="/images/gitbook/prisma-display.png" width="375" />
 </figure>
 
-<Aside type="note">
-If increasing the capacity beyond the original 3 days, you will be required to charge. There is no maximum to how long your controller can last.
-</Aside>
+## Increasing time
 
-## Must Knows
+The Prisma’s factory capacity is **three days (72 hours)**. Actual runtime depends on the charge left and how much power you use. Check **Diagnostics → Power & boot** for your current reading.
 
-This controller has **OPTIONAL** position saving which must be enabled by running the command [**!prsxyz**](/getting-started/command-reference) after booting and positioning your controller. Otherwise if you choose to not save the position you are free to move it about your avatar with no issue.
+<AdjustPlasma />
 
-* This controller has a **NON-REMOVABLE** Plasma Cell.
-* This being a plasma based controller electric chargers are not effective at charging this controller to 100%. You will only be able to reach an approx. 70% (68.6% actual) of charge with **ANY** electric charger.
-* The approx. 70% charge you are able to obtain with electric based chargers will provide you ***2 Days 21 Hours and 15 minutes of runtime***.
-* Plasma based chargers from K.I.S.S are required for this controller to be charged to 100%.
+## Must knows
+
+Use [`K_Storage`](/kor-controllers/overview/#where-to-put-notecards) for persona and filter cards. See [position saving](/kor-controllers/overview/#position-saving) to keep the unit aligned after fitting it.

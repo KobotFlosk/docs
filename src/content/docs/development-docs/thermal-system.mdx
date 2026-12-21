@@ -1,140 +1,106 @@
 ---
-title: "Thermal System"
-description: "Work-in-progress documentation for KOR temperature simulation, coolant, lubricant, and fan cooling. Not yet released."
+title: "Thermal model"
+description: "How KOR updates chassis and cell temperatures, controls fan hysteresis and transfers heat through fluids."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
-<Aside type="caution" title="Work in progress — not released">
-  The thermal system is still in development and is **not available in the released system**. Settings, formulas, and performance targets on this page describe the development design and may change before release.
-</Aside>
+The thermal system is [released](/development-docs/current-progress/#feature-availability). Both the service and the controller must enable HVAC. Heat exchange with fluids also requires [fluid simulation](/development-docs/fluid-processing/).
 
-The thermal system models heat produced by your unit's devices and power system, then exchanges that heat with internal fluids and the surrounding environment. It works with [Fluid Processing](/development-docs/fluid-processing), which is also unreleased.
+For the controls and chart labels, see [Temperature and cooling](/general-information/thermal-system/).
 
 ## How temperature changes
 
-Each component has a mass, specific heat, and temperature. Thermal energy is tracked in joules, and calculations use the actual elapsed time between updates.
+Each component has a mass, a specific heat and a temperature. The chassis has a mass of 70 kg and a specific heat of 100 J/(kg·°C), giving a heat capacity of 7,000 J/°C. An isolated 5,000 J input raises it by about 0.71 °C.
 
-The development model uses a **70 kg** body with a specific heat of **100 J/kg°C**, giving a thermal capacity of **7,000 J/°C**. Before cooling is considered, adding 5,000 joules raises its temperature by approximately **0.71°C**.
-
-Heat exchange approaches equilibrium over time:
+For heat capacities `C1` and `C2`, temperatures `T1` and `T2`, conductivity `k` and elapsed seconds `dt`, one exchange transfers energy `Q` to the first body and `−Q` to the second.
 
 ```text
-temperatureChange = (equilibriumTemperature - initialTemperature)
-                  × (1 - exp(-conductivity × elapsedTime))
+equilibrium = (C1 × T1 + C2 × T2) / (C1 + C2)
+Q = C1 × (equilibrium − T1) × (1 − exp(−0.1 × k × dt))
 ```
 
-## Coolant and lubricant
-
-Coolant provides active cooling. Lubricant acts as passive thermal mass: it absorbs and releases heat through the reservoir walls, slowing temperature changes.
-
-| Property | Coolant | Lubricant |
-| --- | --- | --- |
-| Main role | Active cooling circuit | Passive thermal mass |
-| Density | 1.0 kg/L | 0.9 kg/L |
-| Specific heat | 5,000 J/kg°C | 2,500 J/kg°C |
-| Thermal capacity at 1 L | 5,000 J/°C | 2,250 J/°C |
-| Volume participating in heat exchange | Limited by flow rate and elapsed time | Full reservoir volume |
-| Heat dissipation | Active radiator | Passive transfer through reservoir walls |
-
-Lubricant temperature naturally follows body temperature. It is not pumped through the coolant radiator circuit.
-
-### Cooling cycle
-
-Heat moves from the **body to the fluids first**, then from the **fluids to the environment**. This allows coolant to absorb heat before dissipating it through the radiator.
-
-Fluid level affects cooling. Low volumes provide less thermal capacity and warm more quickly; levels below roughly **100 ml** provide little buffering in the development model. If fluids are disabled or both reservoirs are empty, fluid cooling is skipped.
-
-### Flow-limited coolant
-
-Only the coolant that can circulate during an update participates in that update's heat exchange:
-
-```text
-effectiveVolume = min(flowRate × elapsedTime, availableVolume)
-```
-
-At **5 ml/s** over **10 seconds**, up to **50 ml** participates, even if the reservoir contains more. A full tank with a low flow rate can still have limited cooling capacity.
-
-### Reservoir mixing
-
-Heated coolant mixes back into the fluid remaining in its reservoir. Larger reservoirs change temperature more slowly because they have more thermal mass.
-
-```text
-finalTemperature = (circulatedVolume × returnTemperature
-                  + remainingVolume × originalTemperature) / totalVolume
-```
-
-For example, mixing **1 ml at 100°C** with **999 ml at 25°C** gives a reservoir temperature of **25.075°C**.
-
-### Fluid purity
-
-Mixtures use weighted thermal properties. Coolant has a specific heat of **5,000 J/kg°C**, lubricant **2,500 J/kg°C**, and other fluids **1,000 J/kg°C** in the documented model.
-
-A mixture weighted as **70% coolant and 30% other fluid** has a specific heat of **3,800 J/kg°C**, or **76%** of the pure-coolant value. Flow rate and composition both affect cooling; see [reservoir filters](/development-docs/fluid-processing#reservoir-filters) for handling unwanted fluids.
+A cold unit warms toward **40 °C**. The nominal warm-up time is 90 seconds. Once the target is reached, warm-up only re-arms at or below ambient plus 5 °C. Low loads can therefore settle below 40 °C.
 
 ## Fans and temperature regulation
 
-The current design targets **60°C**. Below the target, heat dissipates passively. Above it, fans and coolant circulation increase their cooling response.
+KOR makes one fan decision after warm-up and before fluid, air and device exchanges. A later temperature sample can differ from the reading that triggered the state.
 
-Fan speed and fluid conductivity respond to:
-
-- How far the temperature is above target.
-- How long the system has been above target.
-- How quickly the temperature is rising.
-- The temperature of the environment or coolant receiving the heat.
-
-The cooling-time target is approximately **1.5 times the heating duration**. A proportional boost increases cooling as temperature approaches **100°C**, where the design calls for maximum cooling output. This is a control target, not a guarantee that every load can be held below that temperature.
+| State | Transition |
+| --- | --- |
+| Idle | Fans report zero RPM and CFM. Passive heat exchange continues. |
+| Engaged | Above 40 °C the fans engage and any release deadline clears. |
+| Committed | Falling to 40 °C or below from engaged starts a 30-second timer. Return to idle requires the timer to finish **and** the chassis to reach **37 °C or lower**. A rise above 40 °C engages cooling again. |
 
 ### Default fan
 
-| Setting | Development value |
-| --- | --- |
-| Maximum speed | 5,000 RPM |
-| Minimum speed | 250 RPM |
-| Maximum airflow | 500 CFM |
-| Default fan count | One |
-
-Airflow scales linearly with fan speed, and the contributions of multiple fans are added together. `SystemFan` stores fan state; `HvacService` calculates cooling from airflow.
+The service starts with one fan rated at 5,000 RPM and 500 CFM. It requests a 1 RPM minimum for this fan. Active airflow scales linearly with speed. An idle fan can retain a setpoint that still appears on the overhead, so use the diagnostic state to check actual cooling.
 
 ```text
-currentCfm = maxCfm × (currentSpeed / maxSpeed)
-conductivity = 0.035 × currentCfm
+CFM per fan = maxCFM × RPM / maxRPM
+body-to-air conductivity = 0.01333 + weather × sum(0.035 × active CFM)
 ```
 
-The documented active fluid-conductivity ranges are **5.0–170.0** for body-to-coolant exchange and **0.35–70.0** for the radiator. Lubricant uses constant conductivity of **0.05** through the reservoir walls and **0.01** for passive environmental dissipation.
+Wet weather multiplies the active fan contribution and the entire radiator term by **0.7**. Dry or unknown conditions use 1. The passive body term stays at 0.01333. Air hotter than the chassis can warm it even with the fan running.
+
+Above target, the controller compares time above target, rate of rise and excess temperature. The time term uses the greater of **three times** the duration above target and 30 seconds. The excess term saturates at 100 °C. The chassis can still exceed that temperature.
+
+## Coolant and lubricant
+
+Coolant moves through a radiator. Lubricant buffers changes across the whole tank. The fan commitment timer applies only to the fans. Fluid exchange uses current temperatures.
+
+| Material | Density (kg/L) | Specific heat (J/kg·°C) | Capacity of 1 L (J/°C) |
+| --- | ---: | ---: | ---: |
+| Coolant | 1.0 | 5,000 | 5,000 |
+| Lubricant | 0.9 | 2,500 | 2,250 |
+| Other fluid | 1.0 | 1,000 | 1,000 |
+
+<span id="flow-limited-coolant" class="legacy-anchor"></span>
+
+### Cooling cycle
+
+<Steps>
+
+1. Circulate the smaller of stored coolant volume and **rate × elapsed seconds**. At 5 mL/s over ten seconds, up to 50 mL participates. Use all stored lubricant.
+2. Exchange heat with coolant when the body is above both 40 °C and the coolant temperature. Lubricant exchanges heat in either direction.
+3. Exchange heat with the air through the radiator and lubricant tank walls. Mix the returning coolant into the reservoir.
+4. Exchange heat with the air at the chassis, then process component reports.
+
+</Steps>
+
+Each fluid's level factor is its participating volume divided by tank capacity, with a minimum denominator of 1 mL. The body-to-coolant conductivity is 0.5–170 times this factor when active. The radiator uses 0.05–70 above target or 0.0001 otherwise, scaled by level and weather. Lubricant uses its level times 0.05 at the body and 0.01 at the walls.
+
+### Reservoir mixing
+
+```text
+final temperature = (circulated × return temperature
+                   + remaining × original temperature) / stored volume
+```
+
+Mixing 1 mL at 100 °C with 999 mL at 25 °C gives 25.075 °C.
+
+### Fluid purity
+
+Weight density and specific heat separately by volume. A mixture of 70% coolant and 30% other fluid has a specific heat of 3,800 J/(kg·°C). A 50 mL sample then holds 190 J/°C, compared with 250 J/°C for pure coolant. See [reservoir filters](/development-docs/fluid-processing/#reservoir-filters) for changing the mixture.
 
 ## Fluid losses
 
-Coolant and lubricant are modeled as mostly recirculating fluids. Losses represent evaporation, micro-leaks, and degradation rather than the entire circulating volume being consumed. Organic fluids degrade more readily.
-
-The documented thermal attrition base rate is `flowRate / 10000`, with type and temperature multipliers:
-
-| Fluid | Base multiplier | Temperature behavior |
-| --- | --- | --- |
-| Coolant | 0.01 | Stable through 80°C; temperature multiplier rises to a cap of 1.2 at 200°C. |
-| Lubricant | 0.1 | Temperature multiplier rises by 1.0 per 40°C above 20°C. |
-| Organic | 1.0 | Temperature multiplier rises by 1.5 per 40°C above 20°C. |
-| Unknown | 0.1 | Uses the lubricant temperature scaling. |
-
-Other consumption behavior, including arousal-related lubricant use, is described in [Fluid Processing](/development-docs/fluid-processing).
+Circulation returns fluid to the tank. [Losses and movement](/development-docs/fluid-processing/#losses-and-movement) change the level separately. At a reservoir temperature of 60 °C and a rate of 5 mL/s, one coolant entry loses 0.018 mL per hour from attrition alone.
 
 ## Power and heat
 
-The development model converts component electrical consumption into internal heat. Battery losses add heat equivalent to **2% of energy supplied during discharge** and **5% of energy received during charging**.
+With HVAC active, the power device computes heat after transfer limiting and before bounding the charge to capacity. For an absolute transfer of `A` joules, raw heat is 5% on charge or 2% on discharge.
 
-Optional attachments such as the [Synthetic Womb](/secondary-systems-optional/synthetic-womb) participate through the shared device thermal behavior.
+```text
+applied heat = min(raw heat, A × chassis heat capacity / 1,000,000)
+```
+
+For a 1 MJ charge and a 7,000 J/°C chassis, each of the cell and chassis receives 7,000 J. This adds 1 °C directly to the chassis. The cell has its own thermal mass. Warm-up and other components can change either reading further.
 
 ## Component integration
 
-For developers working on the unreleased implementation:
+The standard device and subsystem handlers apply positive power draw over elapsed time to the local thermal stat and exchange heat with the chassis. Preserve those lifecycle calls and avoid applying the same heat twice.
 
-1. Implement `HvacSubscriber` and use `ThermalStatTrait`.
-2. Initialize a `ThermalStat` when the component is attached or constructed.
-3. Exchange heat with the body in `on_temperature_report`, using conductivity and elapsed time.
-4. Return the component's thermal stat from `on_report_temperature`.
+For a standalone component, initialize a thermal stat, subscribe during setup and unsubscribe on teardown. Report its stat through `on_report_temperature()` and exchange heat through `on_temperature_report()`. A reported stat alone does not heat the chassis.
 
-`HvacService` coordinates fluid cooling, environmental exchange, component reporting, and persistence of the unit's temperature. Reservoir temperatures are stored separately on the reservoir models.
-
-<Aside type="note" title="Development targets">
-  The imported thermal notes were last updated on **March 19, 2026** and include older tuning values and performance targets that predate the current fan model. Those historical targets need revalidation and should not be treated as released specifications.
-</Aside>
+For readings, compare the current values with minute averages in **Diagnostics → Thermal** and the longer intervals in [controller history](/general-information/controller-history/#what-a-point-means).

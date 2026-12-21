@@ -1,0 +1,44 @@
+---
+title: "Profiles and Cold-Swapping"
+---
+
+<!-- start -->
+<span class="legacy-anchor" id="benefits"></span>
+
+To switch characters on the **same controller**, [create or activate a profile](#create-or-switch-profiles). To set up a **separate controller copy**, follow the [Cold-Swapping steps](#cold-swapping), even if the profile already exists.
+
+<!-- before ## Choose a persona or speech filter -->
+<span class="legacy-anchor" id="read_me"></span>
+
+<span class="legacy-anchor" id="older-controller-copies"></span>
+
+## Cold-Swapping
+
+**Every separate controller copy needs manual setup, including current kits.** Choosing **Activate** in `!menu profiles` changes the profile on the controller you’re using. You still need to enter the profile key on the separate copy before booting it.
+
+<Aside type="caution" title="Before editing a controller copy">
+  Keep a working original untouched. Save the exact profile name and its matching key together in a private place. Never reuse a key from another controller. The [BYOC installation date stamp](/kor-controllers/byoc/#encrypted-date-stamp) serves a different purpose.
+</Aside>
+
+<span class="legacy-anchor" id="instructions"></span>
+
+<span class="legacy-anchor" id="how-the-original-copy-workflow-worked"></span>
+
+<span class="legacy-anchor" id="manual-setup-for-older-copies"></span>
+
+### Enter the profile key on a separate controller copy
+
+<Steps>
+
+1. Check for [controller script updates](/general-information/updating-the-system/#lsl-script-updates). Make a copy and identify which controller you’re setting up.
+2. On the intended controller, use [`!generate profile <name>`](/getting-started/command-reference/#generate-profile) to name the profile for Cold-Swapping. Replace `<name>` with one word, for example `!generate profile Echo`. Save the full key from owner chat with that name. Generating a name leaves the active profile unchanged.
+3. Shut down and remove the active controller. Wear the intended copy **without booting**.
+4. Choose **Edit Linked**, select the `system.main` prim and paste the copy’s full key into **Description**. If you’re missing the matching key or unsure which copy it belongs to, [ask support](/overview/need-help/#ask-for-help) before overwriting anything.
+5. Reattach the copy. Check the active identity and operators before changing any settings. If you test widgets, check the installed revisions too.
+
+</Steps>
+
+Your [account serial](/general-information/model-numbers-serials/) stays the same. Stored charge, reservoirs and history belong to the controller.
+
+<!-- end -->
+For card locations, use the [storage table by controller](/kor-controllers/overview/#where-to-put-notecards). See [Personas](/getting-started/menu-structure/core/personas/) for sound entries and [Speech filters](/getting-started/menu-structure/core/filters/) for replacement rules.

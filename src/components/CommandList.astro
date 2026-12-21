@@ -1,0 +1,216 @@
+---
+import { sections } from '../data/commands';
+---
+<kor-command-list id="commands">
+  <span class="legacy-anchor" id="these-commands-are-subject-to-change-and-more-will-be-added-as-development-continues"></span>
+  <div class="tools" data-pagefind-ignore hidden>
+    <label>Find a command
+      <input type="search" placeholder="Try !warp, /1234 relay or color" autocomplete="off" />
+    </label>
+    <label>Chat prefix
+      <select>
+        <option value="!">! (bang)</option>
+        <option value="|">| (bar)</option>
+      </select>
+    </label>
+    <button type="button" data-clear>Show all</button>
+  </div>
+  <div class="result" role="status" data-pagefind-ignore></div>
+  <nav aria-label="Command groups" data-pagefind-ignore>
+    {sections.map(({ id, name }) => <a href={`#${id}`}>{name}</a>)}
+  </nav>
+  <p class="key"><strong>Unreleased</strong> marks commands for features that aren’t available to users yet.</p>
+  {sections.map(({ id, aliases, name, context, guide, entries, unreleased }) => (
+    <section aria-labelledby={id}>
+      {aliases?.map(alias => <span class="legacy-anchor" id={alias}></span>)}
+      <h2 id={id}>{name}</h2>
+      <p>{context}{guide && <> <a href={guide[1]}>{guide[0]}</a></>}</p>
+      <dl>
+        {entries.map((entry) => (
+          <div class="command" id={entry.id}>
+            <dt>
+              {entry.aliases?.map(alias => <span class="legacy-anchor" id={alias}></span>)}
+              {entry.syntax.map((text) => (
+                <div class="line">
+                  <code data-pagefind-weight="5" data-syntax={text}>{text}</code>
+                  <button type="button" class="copy" hidden data-pagefind-ignore
+                      aria-label={`Copy ${text}`} title="Copy command">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                      <rect x="8" y="8" width="13" height="13" rx="2" />
+                      <path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+            </dt>
+            <dd>
+              {unreleased && <span class="tag">Unreleased</span>}
+              {entry.note && <span class="tag">{entry.note}</span>}
+              {entry.effect}
+              {entry.link && <> <a href={entry.link[1]}>{entry.link[0]}</a></>}
+              <a class="anchor" href={`#${entry.id}`} aria-label={`Link to ${entry.syntax[0]}`} data-pagefind-ignore>#</a>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+  <span class="sr-only" data-copy-status role="status" data-pagefind-ignore></span>
+</kor-command-list>
+
+<script>
+  import { commandTerm, matchesCommand } from '../data/command-search.mjs';
+
+  class CommandList extends HTMLElement {
+    connectedCallback() {
+      const search = this.querySelector('input')!;
+      const prefix = this.querySelector('select')!;
+      const all = this.querySelectorAll<HTMLElement>('.command');
+      const status = this.querySelector<HTMLElement>('.result')!;
+      const notice = this.querySelector<HTMLElement>('[data-copy-status]')!;
+      const groups = Array.from(this.querySelectorAll('section'), section => {
+        const name = section.querySelector('h2')!;
+        const jump = this.querySelector<HTMLAnchorElement>(`nav a[href="#${name.id}"]`)!;
+        const entries = Array.from(section.querySelectorAll<HTMLElement>('.command'), row => {
+          const syntax = Array.from(row.querySelectorAll<HTMLElement>('code'), el => el.dataset.syntax!);
+          const description = commandTerm(row.querySelector('dd')!.textContent);
+          return { row, syntax, description };
+        });
+        return { section, jump, entries, name: commandTerm(name.textContent) };
+      });
+      // Only use a four-digit suffix in this filter. Keep the original syntax for lookup and reset.
+      const serialCommands = this.querySelectorAll<HTMLElement>('[data-syntax^="/1234 "]');
+      function showCommand(code: HTMLElement, value: string) {
+        if (code.textContent === value) return;
+        code.textContent = value;
+        code.nextElementSibling?.setAttribute('aria-label', 'Copy ' + value);
+      }
+      function filter() {
+        const query = search.value;
+        const serial = query.trimStart().match(/^\/\d{4}(?=\s|$)/)?.[0] ?? '/1234';
+        serialCommands.forEach(code => showCommand(code, serial + code.dataset.syntax!.slice(5)));
+        let count = 0;
+        for (const group of groups) {
+          let matches = 0;
+          for (const { row, syntax, description } of group.entries) {
+            row.hidden = !matchesCommand(query, syntax, description + ' ' + group.name);
+            if (!row.hidden) matches++;
+          }
+          count += matches;
+          group.section.hidden = group.jump.hidden = !matches;
+        }
+        status.textContent = count
+          ? `${count} of ${all.length} actions`
+          : 'No matches. Try a shorter name or select Show all.';
+      }
+      search.addEventListener('input', () => {
+        const first = search.value.trimStart()[0];
+        if ((first === '|' || first === '!') && prefix.value !== first) {
+          prefix.value = first;
+          renderPrefix();
+        }
+        filter();
+      });
+      this.querySelector('[data-clear]')!.addEventListener('click', () => {
+        search.value = '';
+        filter();
+        search.focus();
+      });
+      // A bookmark must still land on its command after filtering.
+      const reveal = () => {
+        const target = document.getElementById(location.hash.slice(1));
+        if (!target || !this.contains(target) || !target.closest('[hidden]')) return;
+        search.value = '';
+        filter();
+        target.scrollIntoView();
+      };
+      window.addEventListener('hashchange', reveal);
+      const renderPrefix = () => {
+        this.querySelectorAll<HTMLElement>('[data-syntax^="!"]').forEach(code => {
+          showCommand(code, prefix.value + code.dataset.syntax!.slice(1));
+        });
+      };
+      prefix.addEventListener('change', renderPrefix);
+      if (navigator.clipboard?.writeText) {
+        this.querySelectorAll<HTMLButtonElement>('.copy').forEach(button => {
+          button.hidden = false;
+          button.addEventListener('click', async () => {
+            const value = button.previousElementSibling!.textContent;
+            try {
+              await navigator.clipboard.writeText(value);
+              notice.textContent = 'Copied ' + value;
+              button.dataset.copied = 'true';
+              window.setTimeout(() => { delete button.dataset.copied; }, 1600);
+            } catch {
+              const range = document.createRange();
+              range.selectNodeContents(button.previousElementSibling!);
+              const selection = window.getSelection();
+              selection?.removeAllRanges();
+              selection?.addRange(range);
+              status.textContent = 'Command selected. Use your device’s Copy action.';
+            }
+          });
+        });
+      }
+      this.querySelector<HTMLElement>('.tools')!.hidden = false;
+      renderPrefix();
+      filter();
+      reveal();
+    }
+  }
+  customElements.define('kor-command-list', CommandList);
+</script>
+
+<style>
+  kor-command-list { display:block; margin-top:1.5rem; }
+  .command, h2, kor-command-list { scroll-margin-top:calc(var(--sl-nav-height) + 1rem); }
+  kor-command-list [hidden] { display:none !important; }
+  .tools, nav, .line { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+  .tools { align-items:flex-end; padding:1rem; background:var(--sl-color-gray-6); border-radius:.65rem; }
+  label { display:grid; gap:.3rem; font-size:var(--sl-text-sm); font-weight:600; }
+  label:first-child { flex:1 1 14rem; min-width:0; }
+  input, select, button {
+    color:var(--sl-color-white);
+    background:var(--sl-color-bg);
+    font:inherit;
+    border:1px solid var(--sl-color-gray-4);
+    border-radius:.35rem;
+    min-height:2.65rem;
+    margin:0;
+    padding:.4rem .7rem;
+  }
+  input { font-size:1rem; font-weight:400; min-width:0; width:100%; }
+  select, button { cursor:pointer; font-size:var(--sl-text-sm); font-weight:600; }
+  button:hover, nav a:hover { border-color:var(--sl-color-text-accent); color:var(--sl-color-text-accent); }
+  .result, .key { font-size:var(--sl-text-sm); color:var(--sl-color-gray-2); margin-top:.65rem; }
+  nav { gap:.375rem; margin-block:.75rem; }
+  nav a { border:1px solid var(--sl-color-gray-5); border-radius:.45rem; font-size:var(--sl-text-sm); text-decoration:none; padding:.25rem .65rem; }
+  section { margin-top:2.25rem; }
+  h2 { font-size:var(--sl-text-h3); margin-top:0; }
+  section p { margin-block:.6rem 1rem; font-size:var(--sl-text-sm); }
+  dl, dt, dd, .line, .command, nav a { margin:0; }
+  dl { border:1px solid var(--sl-color-gray-5); border-radius:.55rem; }
+  .command { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:1rem; padding:.9rem; align-items:start; }
+  .command + .command { border-top:1px solid var(--sl-color-gray-5); }
+  .command:target { background:var(--sl-color-accent-low); box-shadow:inset 4px 0 var(--sl-color-text-accent); }
+  .line { flex-wrap:nowrap; gap:.25rem; justify-content:space-between; }
+  .line + .line { margin-top:.35rem; }
+  .line code { min-width:0; font-size:var(--sl-text-sm); font-weight:600; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; background:transparent; color:var(--sl-color-white); padding:0; }
+  .copy { min-width:2rem; min-height:2rem; display:grid; place-items:center; padding:.3rem; border-color:transparent; background:transparent; color:var(--sl-color-gray-2); }
+  .copy[data-copied] svg { display:none; }
+  .copy[data-copied]::after { content:'✓'; font-size:1rem; font-weight:bold; }
+  dd { font-size:var(--sl-text-sm); line-height:1.6; overflow-wrap:anywhere; }
+  .tag { display:table; margin-bottom:.3rem; padding:.05rem .45rem; border-radius:.3rem; font-size:var(--sl-text-xs); font-weight:600; background:var(--sl-color-orange-low); color:var(--sl-color-orange-high); }
+  .anchor { font-weight:bold; text-decoration:none; padding:.3rem; }
+  @media (max-width:40rem) {
+    .command { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+    .tools { padding:.8rem; }
+    label:first-child { flex-basis:100%; }
+    label:nth-child(2) { flex-grow:1; }
+    .copy { min-width:2.6rem; min-height:2.6rem; border-color:var(--sl-color-gray-5); }
+  }
+  @media print {
+    .tools, nav, .result, .copy, .anchor { display:none; }
+    .command { break-inside:avoid; }
+  }
+</style>

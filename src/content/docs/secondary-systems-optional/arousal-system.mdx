@@ -1,6 +1,31 @@
 ---
-title: "Arousal System"
+title: "Project Arousal"
+description: "Check the direction and readings on a connected Project Arousal accessory."
 ---
 
+The **Project Arousal 1/2** integration is [released for compatible accessories](/development-docs/current-progress/#feature-availability). Start your KOR unit and connect the accessory.
 
-Currently in progress.
+## Choose a direction
+
+Open **Devices → Project Arousal 1/2 → Direction**. The arrows point toward the device that receives a reading. KOR saves your choice on your account. If you haven’t selected a direction, it requests both.
+
+| Setting | Requested direction |
+| --- | --- |
+| `KOR <= PA` | Receive readings from Project Arousal. |
+| `KOR => PA` | Send readings to Project Arousal. |
+| `KOR <=> PA` | Exchange readings both ways. |
+
+## Check the connection
+
+Watch **Receive** for incoming messages and **Transmit** for outgoing messages. When a reading changes at one end, check that the other end reflects it in the direction you selected. **Receive** can count a message before KOR checks whether it belongs to your avatar.
+
+If the readings disagree, check **Direction** and [the device connection](/general-information/light-bus/#find-a-device). Going offline disconnects the accessory. Check **Devices** again after booting.
+
+<details>
+<summary>How KOR reads a report</summary>
+
+KOR listens for reports from the connected accessory’s root object within 10 m. It uses messages that match the wearer. For a matching report, KOR divides the reported value by the reported maximum, using 1 if the maximum is below 1. For example, 45 out of 180 is 25%.
+
+</details>
+
+The [overhead](/secondary-systems-optional/kor-overhead/) can display `[stat:arousal]`. Higher readings can increase [lubricant loss](/general-information/fluid-processing/#when-levels-change) when fluid simulation is on.

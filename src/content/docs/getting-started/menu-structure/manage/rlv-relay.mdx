@@ -1,24 +1,77 @@
 ---
-title: "RLV Relay"
+title: "RLV relay, safeword and chat redirection"
+description: "Check viewer support, configure chat and object permissions, identify active restrictions and release relay controls."
+# Source: ext_docs/players/rlv-and-relay.md (npm run sync:handbook)
 ---
 
+import { LinkButton, Steps } from '@astrojs/starlight/components';
 
-This menu allows the unit full control over their RLV Relay.
+Need to stop an object? [Use your relay safeword or turn off the relay](#release-relay-restrictions). If commands appear in local chat, use the serial option or touch the controller.
 
-## Relay
-Toggles RLV relay for the controller, **ON** or **OFF**.
+Open **Settings → RLV** in the [browser](/general-information/kor-hud/user-interface/). **Viewer RLV** shows whether your viewer can act on KOR's instructions. **RLV relay** lets other in-world objects send instructions through KOR. You can use KOR's own viewer features with the object relay off.
 
-## Access
-Access mode determines how the unit interacts with incoming RLV requests.
+<span id="relay" class="legacy-anchor"></span>
+<span id="safeword" class="legacy-anchor"></span>
 
-| Mode | Description |
-| :--- | :--- |
-| **Public** | No prompts for access, auto capture. |
-| **Simple** | Prompts for access by Prim. |
-| **Advanced** | Prompts for access and allows granting by Prim, Name, or Region. |
+## Release relay restrictions
 
-## Safeword
-Set your own safe word.
+- In **Configuration**, turn off **Enable relay** and select **Save changes**. In-world, use **Manage → RLV** on a running unit and switch **Relay** off. This also stops new relay requests.
+- To release current relay restrictions while leaving the relay enabled, use your **relay safeword**. With chat redirection active, type `!relay RED` if your word is still the default. Replace `RED` with your exact word, including capitalization.
+- With redirection off, the wearer can use the unit's serial channel. For a serial ending in `-1234`, the example is `/1234 relay RED`. Check your own serial in **Profile**. Avoid typing the word into ordinary public chat.
 
-## Permissions
-Lets you manage RLV relay permissions by Name, Object, Region, Owner, or Creator. You can see a list of things you added and remove any relay permissions you have given.
+The safeword releases **active relay rules**. Open **Settings → RLV**, choose **Refresh** and check **Active restrictions**. Review **Permissions** for the object and check your access mode before using it again. If a restriction remains, [find what is still affecting you](#find-what-is-still-affecting-you).
+
+If the active profile belongs to a Master, see [Regaining control](/getting-started/rlv-ownership-functions/#regaining-control). The relay word cannot end a Master assignment.
+
+## Check the viewer and chat
+
+| Status | What to check |
+| --- | --- |
+| **Detected** | The viewer answered KOR's version check. Check **RLV relay** separately to see whether objects can make requests. |
+| **Unavailable** or **Waiting for RLV** | Allow time after login. If the status persists, enable RLV in a compatible viewer and reconnect the HUD. |
+| **Stale** | The browser is showing an earlier reading. Select **Retry** before relying on it. |
+| **Basic settings only** | This connection supports relay configuration but lacks the detailed restrictions, permissions and history views. |
+
+In **Settings → RLV → Viewer RLV**, turn on **Chat redirection**. The switch takes effect immediately without **Save changes**. Wait for **KOR is routing chat and emotes** before trying [commands](/getting-started/command-reference/) or [persona shortcuts](/general-information/profiles-cold-swapping/). If you see **Basic settings only**, this switch is unavailable. Check the [serial command examples](/getting-started/command-reference/#try-a-command) for an alternative. The relay's on/off setting is independent.
+
+### Chat redirect commands
+
+- **Stop routing.** With chat still redirected, use `!releasechat` or `!freechat`. Your next line can go to ordinary nearby chat.
+- **Restore routing.** As the wearer, open **Settings → RLV → Chat redirection** or type `/1234 grabchat` using the last four digits of your own serial. `/1234 procurechat` is an alias.
+- **Check the result.** Wait for confirmation and try `!menu`. If it appears in nearby chat, use the touch menu and recheck Viewer RLV before entering anything private.
+
+<span id="access" class="legacy-anchor"></span>
+
+## Choose how objects ask
+
+In **Settings → RLV → Configuration**, choose **Enable relay**, set **Access mode** and enter a **Relay safeword** made of letters A–Z or a–z, digits or underscores. Select **Save changes**. **Reset** discards unsaved edits. You can also change **Access** and **Safeword** under **Manage → RLV** in-world.
+
+| Mode | When an object has no matching decision |
+| --- | --- |
+| **Simple** | Ask about that object. This is the default mode. |
+| **Advanced** | Ask, then let you choose whether the decision covers an object, name, region, owner or creator when that information is available. |
+| **Public** | Skip the prompt and allow the request. Matching denials still take priority. |
+
+For a prompt, check the object name, ID and owner. Choose **Approve** or **Decline**, then **Temporary** or **Permanent**. In Advanced mode choose the scope as well. Complete the prompt within 60 seconds. To try a single charging dock, choose **Approve → Temporary → By Object** in Advanced mode. **By Owner** could cover other objects belonging to the same person.
+
+Only the active profile's effective owner can edit the browser relay settings. A trusted operator with the **Owner** level can differ from the [Master](/getting-started/rlv-ownership-functions/) who controls that profile.
+
+<span id="permissions" class="legacy-anchor"></span>
+
+## Find what is still affecting you
+
+<Steps>
+
+1. Open **Settings → RLV → Active restrictions**. The first five rules are visible. Choose **Show all** if there are more. Select an object's name or ID to filter the relay's **History**. **HUD** means KOR has no relay object listed for the rule.
+2. Search **RLV relay → History** by object, owner or command. Expand an entry for its IDs. Use **Show more** to see older matches. The list shows up to 200 recent commands in UTC, newest first. It includes denied requests, so check the active list to see what actually took effect.
+3. In **Permissions**, search saved decisions by name or ID. **Allow** and **Deny** change future requests immediately. The trash icon and **Remove permission** erase the decision so other permissions and your access mode apply. Removing a decision leaves existing restrictions in place.
+
+</Steps>
+
+In Second Life, touch the running controller and choose **Manage → RLV → Permissions** or **History**. The relay dialog displays your safeword, so keep it out of shared screenshots.
+
+For example, if flight is still restricted after releasing a dock, check **Servos**. An offline unit also limits movement, vision, messaging and teleporting. [Boot the unit](/getting-started/ready-to-begin/) and check its [subsystem settings](/getting-started/menu-structure/subsystems/). For automatic teleport acceptance, review [Owner tethers](/getting-started/rlv-ownership-functions/#check-teleport-tethers).
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+</nav>

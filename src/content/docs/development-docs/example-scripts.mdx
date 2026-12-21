@@ -1,24 +1,163 @@
 ---
-title: "Example Scripts"
+title: "Example scripts"
+description: "Try Kori reads in LSL, find the same-prim boot example and review historical shutdown button messages."
 ---
 
+import { Aside, Code, Steps } from '@astrojs/starlight/components';
+import reader from '../../../examples/KOR.read.lsl?raw';
+import readerUrl from '../../../examples/KOR.read.lsl?url&no-inline';
 
-Here is an example of making a simple shutdown button.
+Use [Kori](/development-docs/kor-api/) for a nearby object that requests data from a controller. For a script inside the controller prim, see [send a boot command and listen for events](/development-docs/kor-api/#same-prim-commands-and-events). Testers with [widget access](/general-information/widgets/) can also try the unreleased notecard example.
 
-### KOR.touch.menu.lsl
+## Read the primary color from an object
 
-```lsl
-integer getLightBus(key kUuid) {
-    return 105 - (integer)("0x" + llGetSubString(kUuid, 29, 35));
-}
+This small Linden Scripting Language (LSL) example asks for the owner's primary color. It accepts a single-part reply from an object belonging to the same owner. For a multi-controller setup, match the intended controller's object key as well. For larger requests, [assemble every part](/development-docs/kor-api/#scripting-with-kor) before parsing.
+
+```lsl title="Read a color" wrap
+integer KORI = -757982;
+integer listener;
+string requestHandle;
 
 default
 {
-    touch_start(integer iTouched)
+    touch_start(integer count)
     {
-        key kAgent = llDetectedKey(0);
-        llMessageLinked(LINK_ROOT, getLightBus(llGetOwner()), "kor delegate " + string(kAgent) + " shutdown", NULL_KEY); //Comment this line if not linking an object to the KOR Controller
-        llWhisper(getLightBus(llGetOwner()), "kor delegate " + string(kAgent) + " authorize shutdown"); //Comment this line if linking an object to the KOR Controller
+        key owner = llGetOwner();
+        if (llDetectedKey(0) != owner) return;
+
+        llListenRemove(listener);
+        requestHandle = llGetSubString((string)llGenerateKey(), 0, 11);
+        string request = llList2Json(JSON_OBJECT, [
+            "id", llGetSubString((string)owner, -12, -1),
+            "handle", requestHandle,
+            "fetch", "[{\"colors\":{\"include\":[\"color\"]}}]"
+        ]);
+        listener = llListen(KORI + 1, "", NULL_KEY, "");
+        llSetTimerEvent(10.0);
+        llRegionSayTo(owner, KORI, request);
+    }
+
+    listen(integer channel, string name, key sender, string message)
+    {
+        if (llGetOwnerKey(sender) != llGetOwner()) return;
+        if (llJsonGetValue(message, ["handle"]) != requestHandle) return;
+        if (llJsonGetValue(message, ["status"]) != "200") return;
+        if (llJsonGetValue(message, ["part"]) != JSON_INVALID) return;
+        if (llJsonGetValue(message, ["size"]) != JSON_INVALID) return;
+        string data = llJsonGetValue(message, ["data"]);
+        string color = llJsonGetValue(data, ["colors", "color"]);
+        if (llJsonValueType(data, ["colors", "color"]) != JSON_STRING) return;
+        llOwnerSay("Primary color: " + color);
+        llSetTimerEvent(0.0);
+        llListenRemove(listener);
+    }
+
+    timer()
+    {
+        llSetTimerEvent(0.0);
+        llListenRemove(listener);
+        llOwnerSay("No matching single-part color reply.");
     }
 }
 ```
+
+Touch the object and compare the returned RGB vector with the primary [unit color](/getting-started/menu-structure/manage/colors/). For an empty result, check range, permissions and the reply channel.
+
+## Read a multipart power report
+
+<Steps>
+
+1. Create a script in a separate object that you own. Copy the code below or <a href={readerUrl} download="KOR.read.lsl">download KOR.read.lsl</a>.
+2. For a single controller, leave `controller` at `NULL_KEY`. To select one explicitly, use its **sending object key**, not its account serial or the controller ID in `identify`.
+3. Stand within 15 m of the object and touch it. With the [sample plasma reading](/development-docs/fetch-segments/#power-devices), expect `PLASMA: 9458330 / 10000000 J`. Check your own charge and capacity against the dashboard.
+4. For the [color and subsystem example](/development-docs/kor-api/#read-colors-and-subsystem-state), set `paletteMode` to `TRUE`, save the script and touch again. Check the primary color and each subsystem’s running state.
+
+</Steps>
+
+This reader handles one request at a time. It matches the owner and handle, locks onto one sender, ignores identical duplicates and rejects conflicting parts. Its 64-part limit and 15-second timeout are choices for this example. A new touch cancels the previous read. For long histories, request only the fields you need.
+
+<details>
+<summary>Show the complete LSL reader and copy it</summary>
+
+<Code code={reader.trimEnd()} lang="text" title="KOR.read.lsl" wrap />
+
+</details>
+
+To check ordering, use the [three sample replies](/development-docs/kor-api/#color-and-designation-in-parts) as a test of reassembly alone. Try parts 3, 1, 1 and 2. The report should be complete only after part 2. Omitting part 2 should lead to a timeout. That fixture contains color and designation, so it cannot supply a power reading.
+
+## Write a weather widget
+
+<Aside type="caution" title="Unreleased · Limited testing">
+  This example and `!weathercheck` require widget test access. The [Kori reader](#read-a-multipart-power-report) above works independently of widgets.
+</Aside>
+
+Create a new notecard named `widget.Weather Monitor` in your controller. Use a different name if you already have a published card with that name. Loading a successor can [move existing installs to the new draft](/general-information/widgets/#share-or-pause-a-revision).
+
+```php
+<?php
+function on_command(array $params): bool
+{
+    if (($params[0] ?? '') !== 'weathercheck') {
+        return false;
+    }
+
+    $weather = getWeather();
+    $count = fetchVariable('checks', 0) + 1;
+    storeVariable('checks', $count);
+    doNotice(getName() . ' #' . $count . '  '
+        . $weather['temperature'] . ' ' . $weather['unit']);
+    return true;
+}
+
+function on_environment_changed(?string $condition, float $temperature): void
+{
+    if ($condition === 'wet') {
+        doWarning('Wet weather detected at ' . $temperature . ' C');
+    }
+}
+```
+
+<Steps>
+
+1. With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, type `!widget load Weather Monitor`. Match the capitalization and spaces.
+2. Check the draft ID with `!widget list` and boot the unit if needed.
+3. Type `!weathercheck` twice. Look for increasing counts and the ambient temperature. Wet weather can trigger a warning again if the temperature changes.
+4. Use `!widget uninstall <id>` to stop testing on this profile.
+
+</Steps>
+
+The counter belongs to this revision and session. A new revision starts with its own variables. Widgets run a limited PHP subset. Check the [supported hooks and host functions](/development-docs/widget-api/). Only `json_encode()` and `json_decode()` are available as native PHP functions.
+
+<span id="kortouchmenulsl" class="legacy-anchor"></span>
+
+## Physical shutdown button
+
+<Aside type="note" title="Historical examples only · KOR.touch.menu.lsl">
+  Both button designs below are for identifying older accessories. To turn off a current controller, use **Shutdown** or [`!shutdown`](/getting-started/command-reference/#shutdown).
+</Aside>
+
+The earlier accessory used the owner's Light Bus number, calculated as `105` minus the last seven hexadecimal digits of the owner's UUID. The [Light Bus protocol](/development-docs/light-bus/#channels-and-timing) uses that same number. When identifying an older accessory, look for these two message formats. The placeholder `<avatar>` refers to the person who touched the button.
+
+| Placement | Earlier message format |
+| --- | --- |
+| Linked to the controller | `llMessageLinked` to `LINK_ROOT` with `kor delegate <avatar> shutdown` and `NULL_KEY` |
+| Separate object | `llWhisper` with `kor delegate <avatar> authorize shutdown` |
+
+The handler rejects delegation to the wearer. This example lets the owner **preview** both historical formats in owner chat using their own UUID as the sample toucher. It sends nothing to the controller.
+
+```lsl title="Preview only" wrap
+default
+{
+    touch_start(integer count)
+    {
+        key owner = llGetOwner();
+        if (llDetectedKey(0) != owner) return;
+        integer bus = 105 - (integer)("0x" + llGetSubString((string)owner, -7, -1));
+        string prefix = "kor delegate " + (string)llDetectedKey(0);
+        llOwnerSay("LINK_ROOT on " + (string)bus + ": " + prefix + " shutdown");
+        llOwnerSay("Whisper on " + (string)bus + ": " + prefix + " authorize shutdown");
+    }
+}
+```
+
+A printed message verifies only the format and calculated bus number. For the supported interfaces, see [KOR link messages](/development-docs/kor-api/#link-messages).

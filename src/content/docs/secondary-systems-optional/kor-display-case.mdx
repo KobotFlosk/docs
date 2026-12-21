@@ -1,62 +1,41 @@
 ---
 title: "KOR Display Case"
+description: "Set up Hex1 case access, save a pose across cases and check restrictions before leaving."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+Wear your KOR controller and agree on how to exit before entering the case. Some controls require an [RLV-compatible viewer](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat).
 
+## How does it work?
 
-<Aside type="caution">
-This is an RLV based device. RLV is not required for use, but loses a lot of functionality.
-</Aside>
+<span id="forced-sitting-and-restrictions" class="legacy-anchor"></span>
 
-### How does it work?
+Click the empty case once to open the door before sitting. With the door closed, right-clicking to sit will leave you outside. Holding the click for one or two seconds and releasing opens the nearby residents list. The case owner can seat a resident, who may need the owner to release them.
 
-There are two different ways to interact with the display case.
+<span id="owner-access" class="legacy-anchor"></span>
 
-If you click and hold, then release after 1-2 seconds, a menu will appear showing nearby agents that can be grabbed and placed inside the case.
+## Group permissions
 
-<Aside type="note">
-Any KOR Controller must be worn for this to work.
-</Aside>
+On Hex1, the case owner can choose **Access → OWNER** for owner-only controls. To share the **Poses** and **Release** controls, set the case to the intended group, then choose **Access → GROUP**. The group member needs that group active. Only the case owner can change **Access**.
 
-Clicking the case once will open the door, allowing you to sit inside. Right-clicking to sit will not work; the door must be open for sitting to be possible.
+## Emergency release command
 
----
+Ask the owner to release the case and check **Settings → RLV → Active restrictions**. Follow [Release relay restrictions](/getting-started/menu-structure/manage/rlv-relay/#release-relay-restrictions) if the case holds a relay rule.
 
-### Group Permissions
+<span id="this-command-will" class="legacy-anchor"></span>
 
-To retain access to a specific group, you must set the display case to that group. Only members of the assigned group will have access to interact with the case as permitted; and basically act as an owner of the case.
+If RLV leaves you stuck with an **ACS charger** connection, use the [`!charger release` failsafe](/getting-started/command-reference/#charger-release) with chat redirection active. This clears the charger connection and its servo hold. The case, relay or another subsystem can still limit movement. Check [ACS and movement restrictions](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction) and verify that you can stand in Second Life.
 
-#### Owner Access
-* The case owner will always have access, regardless of group settings.
-* The owner has the ability to modify settings, adjust permissions, and manage case interactions.
+## Adding animations
 
-#### Forced Sitting and Restrictions
-* Only the **owner** can force another user to sit inside the case.
-* Users who are force-sat into the case **will not be able to exit** on their own.
-* This restriction is absolute unless manually released by the owner.
+Edit the case and select the linked prim named `K_Content` (link 12 on the original case). Add the animations to its inventory. Sit in the case and check the menu for the new choices. The last animation used becomes the default for the next occupant.
 
-#### Emergency Release Command
-If you become stuck inside the case and need to exit, use the command `!charger release`
+## Pose adjustment
 
-#### This command will:
-* Free your servos.
-* Remove any **RLV restrictions**.
-* Allow you to exit the case.
+On Hex1, your saved position and rotation follow you to other Hex1 cases across the grid when you use **the same [KOR profile](/general-information/profiles-cold-swapping/) and the same animation UUID**. A matching animation name alone is insufficient.
 
-This command should only be used in rare cases where manual release by the owner is not possible.
+1. With the wearer seated, open **Poses**, choose the animation and select **[ADJUST]**.
+2. Use **Move Z+** or **Move Z−** for height and **Turn Z+** or **Turn Z−** for rotation. Use **More** or **Less** to change the size of each step.
+3. Choose **[SAVE]** to store the fit on the wearer’s profile. If you see a dash instead, check that the case has recognized the wearer’s KOR controller.
+4. Use **[BACK]** to return to the list and **Release** to end the session when available.
 
----
-
-### Adding Animations
-
-<Aside type="note">
-Basic knowledge of editing objects in world is required.
-</Aside>
-
-If you right-click and edit the display case, navigate to link #12, named `K_Content`. Simply drag and drop any animations you want inside the display case. Once seated and the menu is accessed, the animations you added should appear.
-
-The last animation used in the display case will always be the default for the next person who sits inside.
-
-#### Pose Adjustment
-Poses are synced through KOR's backend, meaning they will be remembered across different locations on the grid or region as long as the same poses are available.
+If another case uses the right pose but the wrong fit, check the active profile and the animation UUID. The case remembers its last animation separately from each wearer’s adjustments.

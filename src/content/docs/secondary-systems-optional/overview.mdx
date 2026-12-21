@@ -1,19 +1,29 @@
 ---
-title: "Secondary Systems"
-description: "Optional modules and hardware to extend your unit's capabilities."
+title: "Optional equipment and systems"
+description: "Find a KOR accessory or check optional simulation and recovery settings."
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
+Use [Devices](/getting-started/menu-structure/devices/) for connected equipment and [Manage](/getting-started/menu-structure/manage/) for unit settings. If an accessory is missing, start with [Light Bus discovery](/general-information/light-bus/).
 
-Beyond the core controller, KOR offers several optional secondary systems that can be added to your unit for enhanced functionality, combat readiness, or display.
+Check [feature availability](/development-docs/current-progress/#feature-availability) for Project Arousal, the Synthetic Womb, cooling and fluids. The controls below depend on the equipment and features enabled on your unit.
+
+## Accessories
 
 <CardGrid>
-  <LinkCard title={"Display Case"} href={"/secondary-systems-optional/kor-display-case"} description={"A dedicated storage and display unit for your controllers and modules."} />
-  <LinkCard title={"Capacitive Charger"} href={"/secondary-systems-optional/kor-capacitive-charger"} description={"Advanced charging solutions, including HEV-themed plasma chargers."} />
-  <LinkCard title={"Overhead Tag"} href={"/secondary-systems-optional/kor-overhead"} description={"Visual indicators, labels, and mood displays for your unit."} />
-  <LinkCard title={"H.E.R.O Combat"} href={"/secondary-systems-optional/hero-combat-system"} description={"Hybridized Elite Robotic Operatives combat system for tactical roleplay."} />
-  <LinkCard title={"Arousal System"} href={"/secondary-systems-optional/arousal-system"} description={"Social and sensory interaction system (currently in development)."} />
-  <LinkCard title={"Synthetic Womb"} href={"/secondary-systems-optional/synthetic-womb"} description={"Optional attachment with manual egg laying, egg visibility controls, and particle effects."} />
-  <LinkCard title={"Auxiliary Power"} href={"/secondary-systems-optional/auxiliary-power"} description={"Emergency power systems designed to activate at low battery levels."} />
+  <LinkCard title="Display case" href="/secondary-systems-optional/kor-display-case/" description="Set group access, check seating restrictions and add animations." />
+  <LinkCard title="Capacitive charger" href="/secondary-systems-optional/kor-capacitive-charger/" description="Charge a compatible battery and disconnect." />
+  <LinkCard title="Overhead Titler" href="/secondary-systems-optional/kor-overhead/" description="Included with your controller. Choose what nearby residents see." />
+  <LinkCard title="Project Arousal" href="/secondary-systems-optional/arousal-system/" description="Set the direction for a compatible Project Arousal 1/2 accessory and check readings on both devices." />
+  <LinkCard title="Synthetic Womb" href="/secondary-systems-optional/synthetic-womb/" description="Use the optional attachment, check rez permissions and inspect the separate Uterus retainer." />
+</CardGrid>
+
+## Unit settings and recovery
+
+<CardGrid>
+  <LinkCard title="HERO and ACS" href="/secondary-systems-optional/hero-combat-system/" description="Check damage, repair and interference." />
+  <LinkCard title="Auxiliary power" href="/secondary-systems-optional/auxiliary-power/" description="Check the reserve before starting a low unit." />
+  <LinkCard title="Cooling" href="/general-information/thermal-system/" description="Read temperatures and check fan behavior." />
+  <LinkCard title="Fluids" href="/general-information/fluid-processing/" description="Check coolant and lubricant levels and adjust the flow rate." />
 </CardGrid>

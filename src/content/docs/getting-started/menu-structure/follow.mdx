@@ -1,6 +1,29 @@
 ---
 title: "Follow"
+description: "Choose or release a nearby follow target from Second Life or the dashboard."
 ---
 
+import { LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 
-This will search within a 5m radius around the unit, if any agent is found it will be displayed in a dialog menu that will allow you to follow the selected agent. To stop following repeat and select **Unfollow**.
+Following someone leaves their operator permissions unchanged. The range depends on where you start following.
+
+<Tabs>
+  <TabItem label="In Second Life" icon="list-format">
+    Select **Follow** on the running unit's main menu. Choose a resident within **15 m**. KOR notifies that resident.
+
+    Use **Follow → Unfollow** before choosing another target.
+  </TabItem>
+  <TabItem label="HUD dashboard" icon="desktop">
+    Open **Controller → Sensory** and choose **Refresh Sensory**. Select **Follow** beside a resident within **20 m**.
+
+    Check the **Following** row for the target’s ID. Choose **Stop following** and check that the row disappears.
+  </TabItem>
+</Tabs>
+
+<LinkCard title="Operators, ownership and following" href="/getting-started/rlv-ownership-functions/#follow-someone-nearby" description="Review access levels, teleport tethers and following." />
+
+## If a target is still listed
+
+With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) on, type [`!unfollow`](/getting-started/command-reference/#unfollow) to request a stop. Movement can stop while the in-world menu still shows a target.
+
+Open **Follow → Unfollow** in Second Life, then reopen **Follow**. Check that it offers nearby residents again. If you still cannot move, check [other movement restrictions](/getting-started/rlv-ownership-functions/#regaining-control).

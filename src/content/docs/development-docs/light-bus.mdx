@@ -1,0 +1,80 @@
+---
+title: "Light Bus protocol"
+description: "Trace a Nanite peripheral from discovery and battery calibration to KOR messages, events and power readings."
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+KOR acts as the main controller for supported Nanite Systems and ARES peripherals. This page describes the text messages the [reviewed version](/development-docs/current-progress/#feature-availability) handles. Use [Connect and check devices](/general-information/light-bus/) for the wearer’s menus. Use [Kori](/development-docs/kor-api/) for JSON requests or [ACS](/development-docs/acs-protocol/) for a charging station.
+
+## Trace a peripheral
+
+<Steps>
+
+1. With redirected chat enabled, enter `!watch lightbus`. Keep the output private. It can include object and owner identifiers.
+2. Connect the device and look for its registration. To request discovery again, use `!probe`. An item appearing in the list tells you it was discovered. Test the action you need separately.
+3. Choose **Devices → Info** or **Access** on a connected Nanite device. Watch for `peek <key>` or `poke <key>`, then check for the accessory’s response.
+4. Type `!unwatch lightbus` to stop monitoring. Compare the device state in Second Life with the refreshed dashboard.
+
+</Steps>
+
+<Aside type="note" title="Sending and receiving take different paths">
+  [`!lightbus <message>`](/getting-started/command-reference/#lightbus) processes the supplied message locally and sends it to equipment. It skips the receive counter and the widget event. If you have widget test access, use a real peripheral to send a message for `on_light_bus`.
+</Aside>
+
+## Channels and timing
+
+| Listener | Scope | Delivery settings |
+| --- | --- | --- |
+| Owner channel | Owner-filtered, within 10 m. Derive it as `105` minus the integer value of the last seven hex digits of the owner's UUID. | Delay 1, batch 5 |
+| Public `-9999999` | Ordinary messages within 10 m. Avoid personal information. | Delay 1, batch 1 |
+| Public high volume | The separate `charge`, `ping` and `identify` listener uses a frequency monitor. An excessive rate can result in an ignore action and warning. | Delay 2, batch 6 |
+| Battery `-15161418` | Opens for the specific object after `connected battery` or `reconnected battery`. | Delay 2, batch 8 |
+
+KOR trims each incoming message, counts it and processes its verb. In the limited widget test, KOR then delivers a [snapshot](/development-docs/widget-events/#light-bus-payload). A widget can observe the result but cannot veto native handling. Broadcast output uses a whisper. Targeted output uses region-say-to. A specified reply channel takes precedence.
+
+`!lightbus stats` adds the owner and ordinary public listener counts and announces the total in **nearby chat**. The separate high-volume and battery listeners are excluded. [Input history](/general-information/controller-history/) uses receive-counter changes. These numbers can differ.
+
+## Registration and calibration
+
+| Message to KOR | Response or effect |
+| --- | --- |
+| `ping` | `pong`. With a reply channel, KOR can report the absolute channel, version, owner key, model and vendor. |
+| `identify <channel> [kor]` | `identification` includes integrity, temperature, repair state, serial, system, version, a null group key and profile name. The `kor` variant reports HERO and the current version. Color announcements follow. |
+| `add <device> [version]` | A known object receives `add-confirm`. A new object goes through identification and attachment. Watch for `add-confirm` or `add-fail`. |
+| `devices` | `device-list` with handle and object-key pairs on separate lines, plus `weapon-active`. |
+| `add-command <name>` and `remove-command <name>` | Register or remove a named action on the sending plugin. [`!device <name> …`](/getting-started/command-reference/#device) forwards `command <owner> <name> <parameters>` to that object. |
+| `remove <device>` | Request detachment by handle. Removing the battery while running can return `remove-fail`. Check for `remove-confirm` on successful Nanite detachment. |
+
+**Battery handshake.** Connect an external battery offline on a [compatible controller](/general-information/controllers-and-power/#which-power-source-do-i-need). Watch for `channel` and, when position and rotation are available, `socket-aperture`. The battery's `spec <current> <maximum>` supplies both readings and enables it. At finalization the enabled battery receives `=<charge>` on its battery channel. Discovery alone cannot supply these values.
+
+## Query responses
+
+| Query | What to read |
+| --- | --- |
+| `power-q` | `power <fraction>` followed by `on` or `off`. Power reports send `rate <watts>` and `power`. Spring and missing sources can both give zero numeric readings. |
+| `integrity-q` | `integrity <fraction> <chassis> <maximum>`. Default chassis strength is 10. Damage below 50% can emit `broken` and repair above 75% can emit `fixed`. |
+| `color-q` | RGB components in `color`, `color-2`, `color-3` and `color-4`, corresponding to the [four profile slots](/getting-started/menu-structure/manage/colors/). |
+| `carrier-q` and `follow-q` | `carrier <device> <key>` repeats the last carrier update. `follow <key>` returns the current target or a null key. |
+| `bolts-q` and `policy-q bolts` | The first uses `on` or `off`. The policy uses `1` or `0`. Other policy names return an empty state. |
+| `gender-q <topic>` | `gender <topic> <value>` uses the appropriate physical or mental pronouns. `voice` uses the physical gender label. |
+| `persona-q` and `hatch-blocked-q` | Fixed replies of `persona default` and `hatch-blocked 0`. |
+
+Temperature reports use °C. `interference-state` contains distinct active ACS codes. `fixed` can also mean the final interference ended. Verify [HERO integrity](/secondary-systems-optional/hero-combat-system/#check-a-hit) directly before interpreting it as repair.
+
+## Energy, load and repair
+
+[`!jolt`](/general-information/light-bus/#send-a-charge) and its alias [`!zap`](/getting-started/command-reference/#zap) send `charge <amount>` on the public Light Bus. The sender limits the requested energy to capacity divided by the absolute value of `charge.limit` (default `100`). With no amount it uses that limit. With no target it divides the result by four before deducting energy. A broadcast uses a whisper. A direct transfer uses the wearer’s avatar UUID.
+
+The outgoing message drops fractional kJ. For example, `!jolt 6` with a limit of at least 6 kJ deducts 1.5 kJ and broadcasts `charge 1`. The receiver’s own limits and power use can further change the reading.
+
+- `load <device> <task> <W>` changes an attached device’s named task. A repeat replaces the previous draw. Set the task to zero when it finishes.
+- `charge <amount>` supplies integer kJ to the power service for non-spring sources. Kori [power data](/development-docs/fetch-segments/#power-devices) uses joules.
+- `heal` interprets a numeric value as an absolute percentage divided by 100. `repair` takes a fraction. A 5% repair is `heal 5` or `repair 0.05`. Check the result on a compatible unit with HERO enabled. `repair start` and `repair stop` return integrity.
+- `shield-state` updates a recognized shield. Check the [shield state and damage rules](/secondary-systems-optional/hero-combat-system/#compatibility) before assuming a projectile was blocked.
+
+## Compatibility limits
+
+The configuration query `conf-get` accepts newline-separated names. `conf-set` splits each directive at its first space. `conf-delete` accepts a name per line. Reads and writes can use different storage paths. Check the returned value independently, especially for controller-supplied `boot.*` fields.
+
+The current handler parses an inbound `command` without executing it. `subsystem-q` has no populated response table. Several older functions such as firmware registration, port routing, screen controls and notifications are incomplete. Test each accessory’s expected response. For a missing operation, [report the device, version and observed messages](/overview/need-help/#ask-for-help) after removing private details.

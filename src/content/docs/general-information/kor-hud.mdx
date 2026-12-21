@@ -1,23 +1,33 @@
 ---
 title: "KOR HUD"
+description: "Use the HUD gauges, open the browser and restore hidden controls."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+Every KOR controller purchase includes the HUD and [Overhead Titler](/secondary-systems-optional/kor-overhead/). Wearing the titler is optional.
 
+Wear the HUD with your [controller](/general-information/controllers-and-power/). The dashboard opens only inside Second Life through the HUD’s built-in browser. Enable media in your viewer and touch the main surface away from the gauges.
 
-The HUD comes with every purchase of the Controller or BYOC, it is **FREE**!
+Use **version 26.02.14 or later**. KOR automatically requests a replacement when an older HUD tries to connect. [Check for your replacement](/general-information/updating-the-system/#hud-and-overhead-replacement).
 
 ## Features
-*   **Toggle Helper**: Click on the question mark (?) on the HUD to see what each button does. Click anywhere on the HUD to close it.
-*   **Menu Bar Visibility**: Use commands `!hide hud` and `!show hud` to control the visibility of the menu bar.
-*   **[User Interface](/general-information/kor-hud/user-interface)**: A simple dashboard for managing your unit.
+
+| Touch | Result |
+| --- | --- |
+| Battery gauge | Announce available power details in nearby chat. For a private check, use **Diagnostics → Power & boot**. |
+| Integrity gauge with HERO enabled | Announce your integrity in nearby chat. For a private reading open **Diagnostics → Integrity**. |
+| Main surface | Open or close the [HUD dashboard](/general-information/kor-hud/user-interface/). Closing it leaves the unit running. |
+
+### Show the helper
+
+Touch the **?** button on HUDs with this layout. The helper labels the buttons and can open **Resources**. Touch the helper overlay itself to dismiss it. Some controls require a running unit or permission on the active profile.
 
 <figure>
-  <img alt="KOR HUD Helper" src="/images/gitbook/hud-interface.png" />
-
-<figcaption>KOR HUD Helper</figcaption>
+  <img alt="KOR HUD with its on-screen control labels" src="/images/gitbook/hud-interface.png" />
+  <figcaption>HUD helper view. The layout can vary by version.</figcaption>
 </figure>
 
-<Aside type="note">
-  If you want to hide the menu bar, you can run `!hide hud` to hide the menu; or `!show hud` to show the menu again.
-</Aside>
+## Restore the display
+
+With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, `!hide hud` hides the controls and `!show hud` brings them back on a running unit. See the [HUD command list](/getting-started/command-reference/#customization--ui) for alternate forms.
+
+Open the HUD's [device menu](/getting-started/menu-structure/devices/#adjust-the-hud) and choose **Maximize**. If just the browser window is off screen, use `!reset ui` with chat redirection active. A missing panel inside the browser can be [hidden in Customize](/general-information/kor-hud/user-interface/#make-the-readings-you-need-easier-to-see).

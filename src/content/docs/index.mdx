@@ -1,47 +1,90 @@
 ---
 title: "Welcome to KOR"
-description: "A Line of SL Synthetic Controllers"
+description: "Find a KOR guide by what you want to do with your unit in Second Life or on the dashboard."
+# Source: ext_docs/players/README.md (npm run sync:handbook)
 ---
 
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-
 <Aside type="note">
-This system is in Continuous Development.
+  This system is in Continuous Development.
+
+  **BYOC controllers stop working after December 21, 2026.** [Read the notice for BYOC owners](/kor-controllers/byoc/).
 </Aside>
 
 ## Quick links
 
 <CardGrid>
-    <LinkCard title={"Our Features"} href={"/overview/our-features"} description={"See what KOR can do for you."} />
-
-    <LinkCard title={"Need Help?"} href={"/overview/need-help"} description={"Get support and find answers."} />
+  <LinkCard title="Our Features" href="/overview/our-features/" description="See what KOR can do for you." />
+  <LinkCard title="Need Help?" href="/overview/need-help/" description="Restore control, fix a failed boot or ask for support." />
 </CardGrid>
 
 <CardGrid>
-    <LinkCard title={"Ready to Begin"} href={"/getting-started/ready-to-begin"} description={"Start your journey with KOR."} />
-
-    <LinkCard title={"Command Reference"} href={"/getting-started/command-reference"} description={"Learn the commands to control your system."} />
+  <LinkCard title="Ready to Begin" href="/getting-started/ready-to-begin/" description="Check requirements, choose a power source and boot your unit." />
+  <LinkCard title="Command Reference" href="/getting-started/command-reference/" description="Find a command, see what it does and copy its syntax." />
 </CardGrid>
 
 <CardGrid>
-    <LinkCard title={"Menu Structure"} href={"/getting-started/menu-structure"} description={"Understand how to navigate the menus."} />
+  <LinkCard title="Menu Structure" href="/getting-started/menu-structure/" description="Find an in-world button or open a submenu directly." />
 </CardGrid>
 
 ---
 
 ## Overview
 
-KOR is a thin-client based RLV Controller for Second Life. The system addresses LSL limitations to provide a more reliable and stable experience.
+[KOR](/overview/what-is-kor/) is a line of RLV controllers for synthetic and robotic characters in Second Life. Wear a **controller** to run your unit and a **HUD** to check its condition. Touch the controller for in-world menus or the main surface of the HUD for the browser dashboard.
 
-KOR is a line of Robot/Synthetic RLV Controllers that provides improved speed and reliability.
+<span id="key-points" class="legacy-anchor"></span>
 
-## Key Points
+Before your first boot, check the [RLV requirements](/getting-started/ready-to-begin/#rlv-requirements) and [power source for your model](/kor-controllers/overview/). The KOR service updates automatically. Your controller may still need a [script update](/general-information/updating-the-system/). The [FAQ](/overview/faq/) covers compatibility, relay access and common notices.
 
-- **Over-the-air updates**: Bug-fixes and updates deploy automatically without user intervention.
-- **100% Thin-client**: The controller communicates with an external back-end for seamless operation in Second Life.
-- **Automatic updates**: System updates occur automatically without manual hardware changes.
-- **High-performance**: Lightweight scripts provide superior performance and stability. Compatible with nearly all products.
-- **Compatibility**: Approximately 95% compatible with all Nanite Systems products.
+New to KOR? [Start your unit](/getting-started/ready-to-begin/) and open the [HUD dashboard](/general-information/kor-hud/user-interface/). If you are looking at an unfamiliar term such as *tether*, *retainer* or *QTT*, try the [glossary](/general-information/glossary/).
 
-KOR includes an RLV Relay that retains your RLV settings across different sims and furniture.
+## Find a feature
+
+Touch the **controller** in Second Life for its menu. Touch the main surface of the **HUD** for the browser. The browser page named **Controller** contains **Storage** and **Sensory**. To change the unit's settings in-world, touch the running controller and choose **Manage**.
+
+<CardGrid>
+  <LinkCard title="Controller models and power sources" href="/general-information/controllers-and-power/" description="A controller model or product name." />
+  <LinkCard title="Devices, items and attachments" href="/getting-started/menu-structure/devices/" description="A piece of equipment, container or worn accessory." />
+  <LinkCard title="Services and their controls" href="/general-information/services/" description="A service name in a notice, or a reading you want to change." />
+  <LinkCard title="Commands and menu equivalents" href="/getting-started/command-reference/" description="A shortcut to type in Second Life." />
+</CardGrid>
+
+## Set up your unit
+
+<CardGrid>
+  <LinkCard title="Getting started" href="/getting-started/ready-to-begin/" description="Boot or reconnect a unit that won’t respond." />
+  <LinkCard title="HUD dashboard" href="/general-information/kor-hud/user-interface/" description="Find a browser control, restore a hidden panel or change your layout." />
+  <LinkCard title="Account and profiles" href="/general-information/profiles-cold-swapping/" description="Change your name, colors or speech, or switch profiles." />
+  <LinkCard title="Chat commands" href="/getting-started/command-reference/" description="Find a menu shortcut or decide who can hear a report." />
+</CardGrid>
+
+## Manage control and travel
+
+<CardGrid>
+  <LinkCard title="Operators, ownership and following" href="/getting-started/rlv-ownership-functions/" description="Grant or withdraw access, understand Master and Owner, or follow someone." />
+  <LinkCard title="RLV and relay" href="/getting-started/menu-structure/manage/rlv-relay/" description="Review a viewer restriction or an object’s relay request." />
+  <LinkCard title="Subsystems" href="/getting-started/menu-structure/subsystems/" description="Change movement, vision, communications or teleport controls." />
+  <LinkCard title="Tesseracts" href="/general-information/tesseracts/" description="Return to a region or share a landmark." />
+</CardGrid>
+
+## Keep your unit running
+
+<CardGrid>
+  <LinkCard title="Controllers and power" href="/general-information/controllers-and-power/" description="Find a compatible charger, check reserve power or wind a Nexus key." />
+  <LinkCard title="Temperature and cooling" href="/general-information/thermal-system/" description="Work out why the fans are still running." />
+  <LinkCard title="Coolant and lubricant" href="/general-information/fluid-processing/" description="Fill a tank, separate foreign fluid or adjust the rate." />
+  <LinkCard title="Weather and movement" href="/general-information/environment/" description="Check how weather and a trip affected the unit." />
+  <LinkCard title="Integrity and ACS" href="/secondary-systems-optional/hero-combat-system/" description="Recover from damage or identify a signal affecting your controls." />
+  <LinkCard title="Controller history" href="/general-information/controller-history/" description="Find a missed message or compare readings from earlier sessions." />
+</CardGrid>
+
+## Add equipment and get help
+
+<CardGrid>
+  <LinkCard title="Devices and attachments" href="/getting-started/menu-structure/devices/" description="Use device controls, check a fluid container or review an object request." />
+  <LinkCard title="Light Bus" href="/general-information/light-bus/" description="Find a missing peripheral or check battery calibration." />
+  <LinkCard title="Widgets" href="/general-information/widgets/" description="Unreleased. Limited testing for notecard authors and users with access." />
+  <LinkCard title="Help and updates" href="/overview/need-help/" description="Update the controller or ask for support." />
+</CardGrid>

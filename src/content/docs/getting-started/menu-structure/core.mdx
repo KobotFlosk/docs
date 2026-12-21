@@ -1,12 +1,18 @@
 ---
-title: "Core"
+title: "Core menu"
+description: "Use Mind Configuration for speech notecards and teleport history."
 ---
 
+import { Aside, LinkCard } from '@astrojs/starlight/components';
 
-The **Core** section is where you tailor the unit's cognitive settings, including word replacement, personas, and location history.
+Choose **Core** from the running unit's main menu or type `!menu mind` with chat redirection active. **Mind Configuration** offers three choices.
 
-### Menu Options
+## Menu options
 
-*   **[Filters](/getting-started/menu-structure/core/filters)**: Word replacement settings. These allow certain keywords or phrases to be automatically converted into synthetic-styled language.
-*   **[Personas](/getting-started/menu-structure/core/personas)**: Customize the unit's chat tone and quick commands using notecards.
-*   **QT History**: A rolling log of the unit's teleport locations for quick access and navigation.
+<LinkCard title="Filters" href="/getting-started/menu-structure/core/filters/" description="Replace words in ordinary speech." />
+<LinkCard title="Personas" href="/getting-started/menu-structure/core/personas/" description="Load phrases you can speak with a dot shortcut." />
+<LinkCard title="QT History" href="/general-information/tesseracts/#travel-from-second-life" description="See arrivals from teleports between regions." />
+
+<Aside type="note" title="Core and speech">
+  The separate [Core subsystem](/getting-started/menu-structure/subsystems/#filters-and-personas) controls whether the unit can speak. Your speech selections and travel history follow your account across profiles.
+</Aside>

@@ -1,38 +1,39 @@
 ---
 title: "What is KOR?"
-description: "Understanding the KOR Synthetic Controller system"
+description: "Learn what the controller, HUD and browser dashboard do for a synthetic character in Second Life."
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
+KOR runs a synthetic or robotic character in Second Life. Wear a **controller** to run the unit and a **HUD** to see its condition. Touch the main surface of the HUD to open the [dashboard](/general-information/kor-hud/user-interface/).
 
-KOR is a Second Life Synthetic Controller system designed for synthetic and robot role-play. It provides a high-performance, thin-client model, advanced RLV Relay, and over-the-air updates.
-
-<Aside type="caution">
-**RLV Required**: KOR requires Restrained Love Viewer (RLV) to function. You must use an RLV-compatible viewer such as Firestorm with RLV enabled.
-</Aside>
-
-KOR is compatible with Nanite Systems products, making it suitable for users seeking interactive synthetic and robot role-play.
+Every KOR controller purchase includes the [HUD](/general-information/kor-hud/) and [Overhead Titler](/secondary-systems-optional/kor-overhead/). Wearing the titler is optional. It displays selected information above your avatar.
 
 ## What is a thin-client?
 
-A thin-client system means that the majority of the heavy lifting and processing is handled by an external server rather than locally within Second Life scripts. This approach significantly reduces lag and improves performance, allowing for a more stable and reliable experience even in complex environments.
+The scripts in Second Life send events to the KOR service and carry out the actions it returns. The dashboard shows that same unit. Closing the browser leaves the controller running. If the dashboard loses its connection, wait for a fresh reading before repeating an action.
+
+## What does RLV do?
+
+A compatible viewer with RLV enabled can apply KOR's movement, vision and chat settings. The **RLV relay** handles requests from other objects. You can leave the relay off and still use KOR's own viewer features. See [Viewer RLV and the object relay](/getting-started/menu-structure/manage/rlv-relay/) to check the viewer and choose who can ask.
+
+## What follows my unit?
+
+Your avatar keeps its account and serial. You can [switch profiles](/general-information/profiles-cold-swapping/) to change your identity and operators. If you test [widgets](/general-information/widgets/), their installations also follow the profile. [Diagnostic history](/general-information/controller-history/) follows the controller you wear. [Travel history](/general-information/tesseracts/) follows your account across profiles.
 
 ## Is KOR safe?
 
-KOR encrypts all communications between the system and the external server to ensure user data remains secure and private. This encryption prevents unauthorized access to sensitive information.
+Before granting control, read [what each role can do](/getting-started/rlv-ownership-functions/#choose-an-access-level). Set a relay safeword and learn the [different ways to regain control](/getting-started/rlv-ownership-functions/#regaining-control) while you can still use the menus.
 
-KOR automatically wipes logs after 5 days. This enhances privacy and aids in efficient troubleshooting and updates.
+Keep your HUD launch link and safeword private. **Report** whispers to nearby listeners. A touch on the HUD’s power or integrity meter can announce a reading in local chat. Use the dashboard for a private check.
 
-## Quick Links
+<span class="legacy-anchor" id="quick-links"></span>
 
-<CardGrid>
-  <LinkCard title={"Our Features"} href={"/overview/our-features"} description={"See what KOR can do for you."} />
-  <LinkCard title={"Need Help?"} href={"/overview/need-help"} description={"Get support and find answers."} />
-</CardGrid>
-
-## Get Started
+## Get started
 
 <CardGrid>
-  <LinkCard title={"Ready to Begin"} href={"/getting-started/ready-to-begin"} description={"Start your journey with KOR."} />
+  <LinkCard title="Boot your unit" href="/getting-started/ready-to-begin/" description="Check viewer settings, power and your first readings." />
+  <LinkCard title="Explore KOR features" href="/overview/our-features/" description="Personalize your unit and connect equipment." />
+  <LinkCard title="Open the HUD dashboard" href="/general-information/kor-hud/user-interface/" description="Find controls and arrange your panels." />
+  <LinkCard title="Get help" href="/overview/need-help/" description="Troubleshoot a problem or ask for support." />
 </CardGrid>

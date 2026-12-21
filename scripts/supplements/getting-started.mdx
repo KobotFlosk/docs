@@ -1,0 +1,89 @@
+---
+title: "Install KOR and start your unit"
+---
+
+<!-- start -->
+<span data-pagefind-weight="16">Need to install [KOR](/overview/what-is-kor/) for the first time?</span> Check your model and viewer, then follow the [setup steps](#install-the-controller-and-hud). Already set up? Jump to [boot checks](#if-the-unit-wont-boot) or [recover the dashboard](#recover-the-dashboard).
+
+## What's included?
+
+Every KOR controller purchase includes a **[HUD](/general-information/kor-hud/)** (heads-up display) and an **[Overhead Titler](/secondary-systems-optional/kor-overhead/)**.
+
+<!-- controller and HUD -->
+
+Wearing the titler is optional. It shows information above your avatar for nearby residents to read. You can add it and [other accessories](/secondary-systems-optional/overview/) after your first boot.
+
+Both attachments require **26.02.14 or later**. KOR automatically requests a [replacement](/general-information/updating-the-system/#hud-and-overhead-replacement) when an older one tries to connect.
+
+**Identify your power source first.** Check the model and release on the controller or its packaging against the [controller directory](/kor-controllers/overview/). If the release is unclear, check with [support](/overview/need-help/#ask-for-help) before buying a battery.
+
+| Your controller | Before booting |
+| --- | --- |
+| [Trailblazer RC-2](/kor-controllers/trailblazer/) (current), KOR Cassette Tape Module or KOR Floppy Disk Module | The battery is built in. Use a compatible capacitive charger. |
+| Echo, Prisma, Helix, [RK1](/kor-controllers/rk1/) (retired) or [WAU Flower](/kor-controllers/wau-flower/) (existing owners only) | Check the internal plasma cell. Use compatible ionization charging. |
+| Nexus Key | Ask another resident to [wind the spring](/general-information/controllers-and-power/#wind-the-spring). |
+
+**Legacy Trailblazer BETA and RC-1** units use an external battery. Connect it **while offline** and wait for its [charge report](/kor-controllers/trailblazer/#legacy-beta-and-rc-1).
+
+<Aside type="caution" title="BYOC service pause">
+  [BYOC controllers](/kor-controllers/byoc/) stop working after **December 21, 2026**. Keep your build intact and use a [current KOR controller](/kor-controllers/overview/#check-the-release) instead. The [installation steps](/kor-controllers/byoc/#installation-steps) and [encrypted date stamp](/kor-controllers/byoc/#encrypted-date-stamp) remain available for reference.
+</Aside>
+
+## RLV requirements
+
+Use an RLV-compatible viewer with **Restrained Love Viewer (RLV)** enabled for redirected chat, viewer restrictions and automatic teleport acceptance. Enable media in your viewer. The [dashboard](/general-information/kor-hud/user-interface/) opens only inside Second Life through the HUD. The **object relay** is a separate choice. You can leave it off while setting up KOR.
+
+<span class="legacy-anchor" id="initial-setup"></span>
+
+## Install the controller and HUD
+
+Check your viewer settings before entering a chat command.
+
+<Steps>
+
+1. <span data-pagefind-weight="12">Unpack your KOR kit.</span> **Spine** is the recommended attachment point for current KOR controllers. Wear the HUD at its supplied screen position. Use **Add** to keep other attachments on the same point.
+2. On a legacy Trailblazer BETA or RC-1, attach the external battery to **Chest** while the controller is offline. Skip this step on current controllers.
+3. Touch the controller to check its power state. If it asks for [new scripts](/overview/need-help/#update-a-controller), go to the **KOR Main Store in the Koishuma region**. Let any active installer finish before booting. On a legacy Trailblazer, check the battery’s [connection and calibration](/general-information/light-bus/#check-an-external-battery) before choosing Boot.
+4. Touch the main HUD surface. If the dashboard opens, check **Settings → RLV → Viewer RLV** for **Detected** and **Diagnostics → Power & boot** for **Boot readiness**. If media is unavailable, use the touch menu and [check the viewer](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat).
+
+</Steps>
+
+<Aside type="caution" title="Check before the first attempt">
+  A normal boot needs more than 5% charge. A failed reserve transfer can still spend the reserve. If a check is blocked, [resolve the cause](#if-the-unit-wont-boot) before retrying.
+</Aside>
+
+<!-- before ## If the unit won't boot -->
+## Customization instructions
+
+### Alternative access methods
+
+Touch the controller for the [main menu](/getting-started/menu-structure/). With chat redirection active, try `!menu` or `|menu`. With redirection off, the wearer can type `/1234 menu` for a [serial ending in 1234](/general-information/model-numbers-serials/). If a command appears in ordinary chat, stop and use the touch menu.
+
+### Name customization
+
+On a running unit, open **Manage → Designation**. Set **Name** and check the next menu. If you see a different name, check **Label** and the [active profile](/general-information/profiles-cold-swapping/). A label takes priority.
+
+### Color customization
+
+Choose **Manage → Color**, change the primary slot and check the housing. The [Colors guide](/getting-started/menu-structure/manage/colors/) shows all four channels and the chat syntax.
+
+### Subsystems configuration
+
+Open **Subsystem** on the main menu or type `!menu subsys` with redirection on. Change one setting and check its effect before moving on.
+
+<span id="servos-configuration" class="legacy-anchor"></span>
+
+- **Servos** controls [Full, Half and Halt](/getting-started/menu-structure/subsystems/#choose-a-movement-level). Half permits walking with limits. Other restrictions can still hold the unit.
+
+<span id="unit-comm-unit-communication" class="legacy-anchor"></span>
+
+- **Unit Comm.** separates [sending, receiver power, Radar and GPS](/getting-started/menu-structure/subsystems/#communication-settings). The dashboard’s Comms switch changes all four together.
+
+<span id="core" class="legacy-anchor"></span>
+
+- **Core** in Subsystem controls speech. The [Core menu](/getting-started/menu-structure/core/) on the main menu opens personas, speech filters and QT History.
+
+Try the [HUD helper](/general-information/kor-hud/#features) to identify the buttons. Keep the [Command Reference](/getting-started/command-reference/) handy for shortcuts.
+
+<!-- end -->
+If you're still stuck, check the [FAQ](/overview/faq/) or [ask for help](/overview/need-help/#ask-for-help). If you need to leave a Master assignment or release restrictions, go straight to [Regaining control](/getting-started/rlv-ownership-functions/#regaining-control).

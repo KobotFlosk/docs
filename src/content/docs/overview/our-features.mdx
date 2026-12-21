@@ -1,41 +1,64 @@
 ---
-title: "Our Features"
+title: "KOR features"
+description: "Find the controls for your synthetic character, from speech and movement to power and accessories."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
 
+<span class="legacy-anchor" id="why-choose-kor"></span>
 
-### Why choose KOR?
+KOR lets you change characters, run a robotic or synthetic unit and connect compatible equipment without rebuilding your setup each time. Its [thin-client design](/overview/what-is-kor/#what-is-a-thin-client) shares work between in-world scripts and the KOR service.
 
-KOR prioritizes stability, speed, and user experience. By utilizing a thin-client architecture, KOR reduces the load on Second Life's simulator and provides features that were previously impossible or unreliable.
+Use the [HUD dashboard](/general-information/kor-hud/user-interface/) to check your unit's condition and switch systems on or off. Touch the controller for the [in-world menus](/getting-started/menu-structure/), including fine control over movement and communications.
 
-### KOR's Features
+<span class="legacy-anchor" id="kors-features"></span>
 
-- **Gridwide Hive Chat:** Chat across different regions without being in the same sim.
-- **Web Interface:** Manage your system with a web dashboard. View and change settings, and track your teleport history.
-- **Nanite/ACS Compatibility:** Integrate with Nanite and ACS products. KOR allows for easy swapping between systems.
-- **Built-in Full-Fledged RLV Relay:** KOR includes an integrated RLV relay for advanced control features.
-- **Over-the-Air Updating:** KOR's thin-client system enables on-the-spot bug fixes and updates, reducing the need for new copies.
-- **Script Error Auto Recovery:** KOR's built-in health checks ensure all scripts function smoothly by automatically addressing errors.
-- **Advised Unit Follow Capability:** Use the sophisticated follow feature to track other units.
-- **Support for Customized Housings:** Use BYOC KIT to transform any object into a KOR controller.
-- **Weather and Thermal Dynamics:** KOR tracks environmental factors like fluids and temperature.
+## Personalize your unit
 
-<Aside type="note">
-KOR is ever-evolving. If you have suggestions or ideas for new features, submit them through our feedback system. Our flexible system architecture allows us to integrate user suggestions quickly and efficiently.
+<CardGrid>
+  <Card title="Identity" icon="pencil">
+    Give each character a [profile](/general-information/profiles-cold-swapping/) with its own designation and four colors. Choose what other residents see in your [overhead text](/getting-started/menu-structure/devices/#customize-overhead-text).
+  </Card>
+  <Card title="Speech" icon="comment">
+    Choose a [persona or filter](/general-information/profiles-cold-swapping/#choose-a-persona-or-speech-filter) for redirected speech. Use [chat commands](/getting-started/command-reference/#speak-through-the-unit) for local speech or a Hive broadcast.
+  </Card>
+</CardGrid>
+
+## Choose who can interact
+
+<CardGrid>
+  <Card title="Access" icon="padlock">
+    Choose who can [operate your unit](/getting-started/rlv-ownership-functions/). Use the [RLV relay](/getting-started/menu-structure/manage/rlv-relay/) to review requests from objects.
+  </Card>
+  <Card title="Movement and travel" icon="rocket">
+    Adjust your [servos](/getting-started/menu-structure/subsystems/), [follow a resident](/getting-started/rlv-ownership-functions/#follow-someone-nearby) or use [Tesseracts](/general-information/tesseracts/) to revisit a region.
+  </Card>
+</CardGrid>
+
+## Keep equipment running
+
+<CardGrid>
+  <Card title="Hardware and widgets" icon="puzzle">
+    Match your [controller](/kor-controllers/overview/) to its [power source](/general-information/controllers-and-power/). Connect peripherals over [Light Bus](/general-information/light-bus/). [Notecard widgets](/general-information/widgets/) are unreleased and available for limited testing.
+  </Card>
+  <Card title="Diagnostics" icon="analytics">
+    Check [temperature](/general-information/thermal-system/), [fluids](/general-information/fluid-processing/) and [integrity and ACS](/secondary-systems-optional/hero-combat-system/). Compare them with [past readings](/general-information/controller-history/).
+  </Card>
+</CardGrid>
+
+<span class="legacy-anchor" id="why-choose-kor-1"></span>
+
+## Choosing compatible equipment
+
+Start with the [model directory](/kor-controllers/overview/). [BYOC controllers](/kor-controllers/byoc/) stop working after **December 21, 2026**. Check the model, release and individual accessory before adding [optional systems](/secondary-systems-optional/overview/).
+
+| You want to… | How to check |
+| --- | --- |
+| Attach a Nanite Systems (NS) device | [Discover the device](/general-information/light-bus/#find-a-device), then try its own **Info** or **Access** action. Each product supports a different set of controls. |
+| Power a Trailblazer | [RC-2](/kor-controllers/trailblazer/) has a built-in battery. On legacy BETA or RC-1 units, connect an external battery while offline and wait for [calibration](/general-information/light-bus/#check-an-external-battery). |
+| Use an ACS station | Check the [charger connection and movement hold](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction). Check charge separately from HERO integrity. |
+| Use weather, cooling or fluids | Check [weather reports](/general-information/environment/) and [feature availability](/development-docs/current-progress/#feature-availability) for the service and controller you use. |
+
+<Aside type="note" title="Controller updates">
+  Check for [controller updates](/overview/need-help/#update-a-controller) when KOR prompts you. Service updates and in-world scripts follow separate schedules.
 </Aside>
-
-## Why choose KOR
-
-* **Think Thin:**
-  KOR uses minimal scripts and memory, leading to less confusion and a smoother user experience. The thin-client technology provides a streamlined approach.
-* **Think Smart:**
-  KOR uses a server-managed architecture that keeps your system up-to-date automatically. The system provides seamless adaptability, auto-recovery, and enhanced error resilience.
-* **Think Bold:**
-  KOR handles high demand through server-processed requests and internal load balancing, managing numerous requests per second for consistent performance.
-* **Nanite Systems Compatibility:**
-  KOR offers approximately 95% compatibility with NS products. You can switch systems while preserving your settings and minimizing system malfunctions.
-* **First-ever User-Interface:**
-  Navigate using KOR's unique User Interface. The intuitive UI eliminates complex command memorization and confusing dialogs.
-
-

@@ -1,41 +1,30 @@
 ---
-title: "KOR Overhead"
+title: "KOR Overhead Titler"
+description: "Wear your optional title display, choose what other residents see and customize its text and colors."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+Every KOR controller purchase includes the Overhead Titler and [HUD](/general-information/kor-hud/). Wearing the titler is optional.
 
+Use **version 26.02.14 or later**. KOR automatically requests a replacement when an older titler tries to connect. [Check for your replacement](/general-information/updating-the-system/#hud-and-overhead-replacement).
 
-The KOR Overhead comes included with every purchase of a KOR system.
-
-To use it, simply attach the overhead device to the **Nose**. This innovative overhead text device is the first to offer gradient colors.
-
-This device enables the display of visual statistics above a unit's head.
+Attach the titler to **Nose**, then open **Devices → KOR Overhead**. Nearby residents can read the display. Choose which details you want to share before changing the title.
 
 <figure>
-  <img alt="Kor overhead" src="/images/gitbook/overhead-1.png" />
+  <img alt="KOR overhead title displayed above the wearer" src="/images/gitbook/overhead-1.png" />
 </figure>
 
-### Overhead Values
+## Overhead values
 
-| Value             | What does it mean?                                                 |
-| ----------------- | ------------------------------------------------------------------ |
-| `[designation]`   | Units NAME or LABEL                                                |
-| `[gender]`        | Units gender                                                       |
-| `[power:level]`   | Units current charge level                                         |
-| `[power:rate]`    | Units current power draw                                           |
-| `[shield]`        | If a shield is attached it will show the current % of shield level |
-| `[stat:integrity]`| Units current chassis health                                       |
-| `[temperature]`   | Units current temperature                                          |
-| `[following]`     | Shows who the unit is currently following                          |
-| `[mood]`          | Shows the units current set mood                                   |
-| `[arousal]`       | *Not yet implemented*                                              |
+The [overhead tag list](/getting-started/menu-structure/devices/#customize-overhead-text) includes charge, draw, integrity, arousal, fan speed and fluid levels. Use `[stat:arousal]` for arousal. The `[shield]` tag shows `None` without a shield and `n/a` when one is present. Check **Diagnostics → Integrity** after a hit.
 
-### Overhead Template Example
+Add `[mood]` to the title to show a short status. With chat redirection on, type [`!mood On duty`](/getting-started/command-reference/#mood) and check the display. KOR keeps the first 40 bytes after trimming, so characters outside plain ASCII can use more than one byte.
 
-To personalize your Overhead Device, navigate to the [Devices](/getting-started/menu-structure) menu and choose '**KOR Overhead**'. Upon clicking '**Title**', a dialog will appear showing your current title, allowing you to make modifications.
+## Overhead template example
+
+Choose **Title** in the device menu, or edit the overhead card on the browser's **Devices** page and select **Save changes**. Both edit the running title. The offline display uses a separate title. Allow at most ten lines, including any manufacturer line.
 
 <figure>
-  <img alt="Title Dialog" src="/images/gitbook/overhead-2.png" />
+  <img alt="KOR Overhead Title dialog for editing the visible text" src="/images/gitbook/overhead-2.png" />
 
 <figcaption>Title Dialog</figcaption>
 </figure>
@@ -55,18 +44,12 @@ Sex: [gender] | [power:level] | [power:rate]
 [following]
 ```
 
-### Overhead Gradient Colors
+## Overhead gradient colors
 
-To customize the colors of the Overhead, access the device by going to the [**Devices**](/getting-started/menu-structure) menu and selecting **KOR Overhead**.
-
-In the menu, select '**Colors**' to add up to *10 colors*, and each added color will contribute to creating a gradient effect across each line currently displayed by the device.
+Choose **Devices → KOR Overhead → Colors → ADD** to add a color to the gradient. Select a color in the list to remove it.
 
 <figure>
-  <img alt="Colors Menu" src="/images/gitbook/overhead-3.png" />
+  <img alt="Overhead color menu for choosing the gradient" src="/images/gitbook/overhead-3.png" />
 
 <figcaption>Colors Menu</figcaption>
 </figure>
-
-<Aside type="note">
-To remove a color, simply click on it in the menu, and it will be deleted.
-</Aside>

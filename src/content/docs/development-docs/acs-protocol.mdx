@@ -1,61 +1,72 @@
 ---
-title: "ACS Protocol"
+title: "ACS protocol"
+description: "Trace discovery, charger messages, travel holds and interference on the KOR side of ACS."
 ---
 
+Use [the ACS Monitor](/secondary-systems-optional/hero-combat-system/#read-the-acs-monitor) for in-world symptoms. For a message trace, use `!watch acs`, perform one action and end the trace with `!unwatch acs`. Remove private details before sharing it.
 
-### Charger Protocol
+## Charger protocol
 
-#### Probing and Connection
+Discovery starts on channel **360**. In these examples, the **station** is the charger and **KOR** is the controller. See the [example exchange](/development-docs/charging/) for message order.
 
-| Channel | From | To | Meaning |
-| :--- | :--- | :--- | :--- |
-| **360** | CCU | Charger | `ACS,hello,CHARGER` - Probe for a control system. |
-| **360** | Charger | CCU | `ACS,welcome,device,information[...]` - Controller reports existence. |
-| **360** | CCU | Charger | `ACS,interface,CHARGER` - Request an interface. |
-| **360** | Charger | CCU | `ACS,interface,channel` - Provide communication channel (large random negative number). |
-| **360** | CCU | Charger | `ACS,refuse,reason` - CCU may refuse the connection. |
+### Probing and connection
 
-Once connected, the charger and CCU communicate exclusively on the specified channel.
+| Sender | Message | Meaning |
+| --- | --- | --- |
+| Station | `ACS,hello,CHARGER` | Probe for a controller. |
+| KOR | `ACS,welcome,ccu,…` | Announce the unit and available power capabilities. |
+| Station | `ACS,interface,CHARGER` | Request a charger interface. |
+| KOR | `ACS,interface,<channel>` | Supply the new channel when a power source is available. |
 
-### Initialization Messages
-*Sent by CCU after connection:*
+The shared listener recognizes `ACS`, `NS` and `SXD`. A message can use an unaddressed verb or prefix it with the wearer's UUID and `^`. On the negotiated interface, the root or object key can also select the target. An argument follows the verb after a colon.
 
-| Channel | Message | Meaning |
-| :--- | :--- | :--- |
-| **channel** | `ACS,powertype:EL` | Unit uses electrical power. Required for charging. |
-| **channel** | `ACS,maxcharge:maxcharge` | Unit's maximum charge capacity in ticks. |
+A new charger interface replaces the previous listener. The listener filters messages to the station that requested it. A scanner can receive a welcome even when the scanner interface remains unregistered.
 
-*Requested by Charger after connection:*
+## Initialization messages
 
-| Channel | Message | Meaning |
-| :--- | :--- | :--- |
-| **channel** | `ACS,chargersummary:` | Request information about the unit's current charge state. |
+KOR reports `powertype:EL`, `maxcharge` and available capabilities. A welcome can carry `caps=ionization` or `caps=capacitive`. On the new channel KOR also sends the capability name with value `1`. Read the sender before interpreting this as a transfer. Capacity and `chargeticks` are the corresponding joule values divided by 1,000. On `ACS,chargersummary`, the reply includes running state, charge percentage and absolute charge difference divided by 1,000.
 
-**Reply Format:** `power,chargepct,tickstofull`
+## Normal charging sequence
 
-### Normal Charging Sequence
+| Sender | Interface message | Action |
+| --- | --- | --- |
+| Station | `ACS,charging:1` | Start charging and clear the abort flag. |
+| Station | `ACS,chargeseconds:<n>` or `ACS,setcharge+:<n>` | Queue an ordinary adjustment of n × 1,000 J when charging is permitted. |
+| KOR | `ACS,chargeticks:<n>` | Report stored charge in kJ. |
+| KOR | `ACS,stopcharge:` | Request a stop if [efficacy](/development-docs/what-is-efficacy/) falls below 2%. |
+| Station | `ACS,charging:0` | End charging and suppress further ordinary ticks. |
 
-| Channel | From | To | Meaning |
-| :--- | :--- | :--- | :--- |
-| **channel** | CCU | Charger | `ACS,charging:1` - Indicates charging started. |
-| **channel** | Charger | CCU | `ACS,chargeseconds:n` - Provides n ticks of charge. |
-| **channel** | CCU | Charger | `ACS,chargeticks:ticks` - CCU reports charge level changes. |
-| **channel** | CCU | Charger | `ACS,charging:0` - Indicates charging ended. |
+Use `capacitive` for a compatible battery or `ionization` for a compatible plasma cell. Both apply n × 1,000 J directly on their respective models. The fallback for a non-plasma source with the ionization capability uses n ÷ 2 instead. Check the advertised capability before sending either. The ordinary transfer limit does not apply to these paths.
 
-### Additional Messages (Sent by CCU Anytime)
+<span id="additional-messages-sent-by-ccu-anytime" class="legacy-anchor"></span>
 
-| Channel | Message | Meaning |
-| :--- | :--- | :--- |
-| **channel** | `ACS,dump:key,string` | Debugging info for a specific script in the charger. |
-| **channel** | `ACS,unitdisconnect:n` | Allow (n=1) or prevent (n=0) unit disconnection while charging. |
-| **channel** | `ACS,power:n` | Unit power ON (n=1) or OFF (n=0). |
-| **channel** | `ACS,stopcharge:` | Signals the charger to stop charging. |
-| **channel** | `ACS,travel:n` | Allow (n=1) or prevent (n=0) the unit from moving. |
+## Additional messages and support
 
-### Disconnect Sequence
+Older ACS references grouped these messages under the central control unit (CCU). The table gives the direction implemented by KOR. Support in another station or controller can differ.
 
-| Channel | From | To | Meaning |
-| :--- | :--- | :--- | :--- |
-| **channel** | CCU | Charger | `ACS,disconnect:` - Tell CCU to disconnect. |
-| **channel** | CCU | Charger | `ACS,goodbye:` - Indicates CCU is disconnecting. |
-| **360** | Charger | CCU | `ACS,goodbye:` - Sent by charger if CCU resets (losing channel info). |
+| Message | KOR behavior |
+| --- | --- |
+| `ACS,refuse,<reason>` | The shared listener recognizes `refuse` and takes no action. |
+| `ACS,dump:<key>,<string>` | Legacy debug message. No KOR charger handler or output confirmed. |
+| `ACS,unitdisconnect:<n>` | Earlier stations used 1 to allow disconnection and 0 to prevent it. KOR support unconfirmed. |
+| `ACS,power:<n>` | Historical on/off flag. Read the first value of `chargersummary` for the KOR running state. |
+| `<system>,command,<verb>,<owner>` | **KOR sends** a single command word over a connected station interface. The owner field contains an avatar key. The [release failsafe](#disconnect-sequence) runs locally. |
+| `ACS,stopcharge:` | **KOR sends** a stop request for poor ordinary efficacy. The station still needs to end charging. |
+| `ACS,travel:<n>` | **KOR receives** the station's movement flag. A change to 0 applies a servo hold and a change to 1 releases it. |
+| `ACS,disconnect` and `ACS,goodbye:` | **KOR receives** disconnect on the interface and sends goodbye on channel 360. |
+
+During limited widget testing, the service can pass a received message to an [ACS widget hook](/development-docs/widget-events/#acs-message-payload) even when its built-in handler does nothing. Verify the effect on the unit.
+
+## Disconnect sequence
+
+End charging, release the travel hold, then disconnect in [that order](/development-docs/charging/#stop-and-disconnect). Kori’s separate `travel` action can affect the servo hold without changing the ACS travel flag.
+
+If RLV leaves the wearer stuck on a charger, [`!charger release`](/getting-started/command-reference/#charger-release) is the failsafe. KOR clears the charging flag, removes the charger interface and releases the ACS servo hold. The reported travel flag can keep its earlier value. Check other servo or relay restrictions separately.
+
+## Interference
+
+KOR accepts the channel codes **M** (motor), **C** (cortex), **S** (speaker), **N** (sensory), **Y** (memory) and **P** (power). A signal can affect several channels for 1–10 whole seconds. A repeat replaces the intensity and expiration for affected channels. A shield may block an event entirely.
+
+Kori defaults to intensity 1 for 10 seconds. [Unreleased widgets](/development-docs/widget-api/#acs-interference) accept intensities from 0 to 1 and default to five seconds. When the effect expires, check each affected subsystem. A separate device hold can remain active.
+
+Interference and HERO damage have separate effects. An impact can appear in [controller history](/general-information/controller-history/) even when the hit causes no damage.

@@ -23,13 +23,59 @@ The system uses a physically-inspired model rather than simple linear temperatur
 #### 2. HVAC Service Architecture (`HvacService`)
 The `HvacService` acts as the central thermal regulator. Its `on_finalize` loop performs the following steps:
 
-1.  **Fluid Cooling**: Calculates heat exchange between the robot's body and its internal fluid reservoirs.
-2.  **Environmental Exchange**: Exchanges heat with the ambient weather temperature (provided by `ErisService`).
-3.  **Component Aggregation**: Polls all `HvacSubscriber` components (devices, internal systems) to calculate the unit's weighted average temperature.
-4.  **Reporting & Internal Exchange**: Distributes the unit's thermal state back to components. During this step, components exchange heat with the main body based on their individual conductivity.
-5.  **Persistence**: Saves the robot's core temperature to the global stats system (`StatTypeEnum::TEMPERATURE`).
+0.  **Warm-Up Regulator** (§2.1): Injects synthetic heat below `MAINTENANCE_TEMP` so the system reaches operating temperature within ~`WARMUP_TIME_SECONDS`. Gated by the `$warmUpComplete` latch — only fires during the initial boot climb.
+1.  **Cooling State Machine** (§4.0): Resolves the IDLE / ENGAGED / COMMITTED state up-front so every downstream circuit decides consistently.
+2.  **Fluid Cooling** (§2.3, §4.1, §4.2): Two-step body↔fluid then fluid↔environment heat exchange via coolant + lubricant reservoirs.
+3.  **Environmental Exchange** (§2.2, §4.3, §4.6): `PASSIVE_ENV_CONDUCTIVITY` baseline runs always; active fan output (§4.4) is *added* on top when the state machine is ENGAGED/COMMITTED, and active fan + radiator outputs are scaled by the weather-aware multiplier (§4.6).
+4.  **Component Aggregation**: Polls all `HvacSubscriber` components (devices, internal systems) to calculate the unit's weighted average temperature.
+5.  **Reporting & Internal Exchange**: Distributes the unit's thermal state back to components. During this step, components exchange heat with the main body based on their individual conductivity.
+6.  **Persistence**: Saves the robot's core temperature to the global stats system (`StatTypeEnum::TEMPERATURE`).
 
-##### 2.1 Critical Order of Operations
+##### 2.0 Operating Constants Quick-Reference
+
+| Constant | Value | Purpose |
+|---|---|---|
+| `MAINTENANCE_TEMP` | 40.0 °C | Warm-up target and cooling-engage threshold |
+| `WARMUP_TIME_SECONDS` | 90.0 s | Nominal cold-start time |
+| `WARMUP_TAPER_BAND` | 0.0 °C | Full power right up to target (no asymptote) |
+| `WARMUP_REARM_DELTA` | 5.0 °C | Latch re-arms when body is within this of ambient |
+| `PASSIVE_ENV_CONDUCTIVITY` | 0.01333 | Always-on body↔env baseline; balances `NORMAL_USE_W` at target |
+| `NORMAL_USE_W` | 373.0 W | Nominal "normal use" device load (calibration point) |
+| `HYSTERESIS_DELTA` | 3.0 °C | Commit floor = target − this (37 °C) |
+| `COMMITMENT_SECONDS` | 30.0 s | Min fan runtime after dropping below target |
+| `COOLING_TIME_FACTOR` | 3.0 | t_cool = COOLING_TIME_FACTOR × t_heat (clamped ≥ 30 s) |
+| `RATE_BOOST_MULTIPLIER` | 0.5 | Rate-based cooling pushback (<1.0 damps, >1.0 reverses) |
+| `PROPORTIONAL_MAX_K_FAN` | 0.08 | Fan proportional-excess ceiling |
+| `PROPORTIONAL_MAX_K_FLUID` | 0.1 | Fluid-circuit proportional-excess ceiling |
+| `HUMID_COOLING_MULTIPLIER` | 0.7 | Active cooling output multiplier under WET weather |
+| `PowerService::CHARGE_RATE_LIMIT_W_PER_DEG` | 1 000 000 | Charge thermal-smoothing rule: ΔT/s ≤ inputPower_W / this |
+| `AbstractPowerDevice::BATTERY_SPECIFIC_HEAT` | 1000 J/kg°C | Battery cell specific heat |
+
+##### 2.1 Internal Warm-Up Regulator
+Real systems don't sit at 0 °C — they self-warm to operating temperature. The regulator injects synthetic heat into the body whenever its temperature is below the maintenance target *during the initial boot climb only*.
+
+- **`MAINTENANCE_TEMP` = 40 °C** is the single operating-temperature constant; both the warm-up regulator (below) and the cooling state machine (above) reference it.
+- **`WARMUP_TIME_SECONDS` = 90 s** ("within a minute or two" from cold start under normal use).
+- **Base power**: `(target − ambient) × capacity / time`. For 70 kg × 100 J/kg°C body, 90 s, and 0 °C ambient this is ≈ **3111 W**.
+- **No taper (`WARMUP_TAPER_BAND` = 0)**: the regulator runs at full power right up to the target and switches off when the body crosses `MAINTENANCE_TEMP`.
+- **One-shot latch (`$warmUpComplete`)**: the regulator latches off the moment the body first reaches the target. From that point on, device power alone drives temperature dynamics. Without this latch, lower device power left the body briefly below target → triggered another full warm-up burst → mean temperature drifted *upward* with lower power (opposite of intuition).
+- **Auto-rearm**: if the body cools to within `WARMUP_REARM_DELTA = 5.0` °C of ambient (extended shutdown), the latch resets so a subsequent boot still gets a fast climb.
+- **Ambient-aware**: `baseW` re-scales against the current ambient so the regulator never injects more than necessary in a warm environment.
+- **Cold-start behaviour**: body climbs from 0 °C to ~40 °C in ~95 s. After the latch fires, body settles on whatever device-power-vs-cooling balance applies.
+
+Implemented as a pure static helper `HvacService::applyWarmUpHeat(ThermalStat, ambient, elapsed)`; the latch state lives on the service instance.
+
+##### 2.2 Passive Body↔Environment Conductivity
+`HvacService::PASSIVE_ENV_CONDUCTIVITY = 0.01333` is the always-on baseline for body↔env heat exchange. It's not a fan output — it represents chassis radiation, convection, and incidental conductive losses. The value is sized so `NORMAL_USE_W` (373 W) balances passive loss at exactly `MAINTENANCE_TEMP` above ambient:
+
+```
+1 − exp(−0.1 × k) = NORMAL_USE_W / (capacity × ΔT) ≈ 0.001332
+→ k ≈ 0.01333 for 7000 J/°C body at 40 °C delta
+```
+
+The fan now **adds** to this baseline rather than replacing it (previous logic discarded the passive value when the fan engaged). Even at minimum CFM the body is still bleeding heat to env at the calibrated baseline rate.
+
+##### 2.3 Critical Order of Operations (Fluid Cooling)
 **Heat transfer order matters!** The system uses a two-step process:
 
 **STEP 1: Body → Fluids (Heat Absorption)**
@@ -187,143 +233,168 @@ Calculation:
 Fluid temperatures are stored directly on reservoir models (`ControllerReservoirModelImpl`), separate from global stats to reduce overhead.
 
 #### 4. Smart Regulation & Active Cooling
-The system is tuned to maintain an operating temperature target of **60°C**. When the temperature exceeds this threshold, the system transitions from a passive state to an active cooling state, which explains the sudden steep temperature drop-offs seen on thermal graphs.
 
-##### 4.1 Progressive Cooling (Smooth Scaling)
-To prevent temperature oscillations, conductivity scales smoothly with temperature excess. **Coolant is the PRIMARY cooling circuit** - lubricant acts as passive thermal mass.
+The system maintains `MAINTENANCE_TEMP` (40 °C). When the body temperature exceeds this threshold the cooling state machine (§4.0) engages active circuits — body→coolant (§4.1), coolant→radiator (§4.2), and body→env fan (§4.3 / §4.4). Below the target everything falls back to passive baselines (`PASSIVE_ENV_CONDUCTIVITY` baseline runs always — see §2.2) and the warm-up regulator (§2.1) takes over until the latch fires.
 
-**Body → Coolant Transfer (ACTIVE COOLING):**
-- **Baseline** (< 60°C): 0.08 conductivity (passive circulation)
-- **Active** (> 60°C): Dynamic conductivity using `calculateFanConductivity()` (see §4.4)
-  - Range: 5.0 (baseline) → 170.0 (emergency maximum)
-  - Uses coolant temperature as the environment reference for the formula
-  - Includes rate-based boost when temperature is rising rapidly
-- **Flow-Rate Limited**: Only `flowRate × elapsedTime` ml participates in cooling
-- **Reverse Flow Protection**: 0.001 when coolant is hotter than body (prevents backflow heating)
+The dynamic-conductivity math driving the three active circuits is shared (§4.5). The weather multiplier scales fan + radiator outputs (§4.6). End-to-end performance numbers are in §4.7.
 
-**Body ↔ Lubricant Transfer (PASSIVE THERMAL MASS - Heat Induction):**
-Lubricant does NOT actively cool the system. Instead, it provides **thermal inertia** through heat induction:
-- **Constant Conductivity**: 0.05 (heat conducts through reservoir walls)
-- **Full Volume**: Entire lubricant reservoir acts as thermal mass (not flow-rate limited)
-- **Bidirectional Heat Flow**: Heat naturally flows from hotter to cooler
-- **Effect**: A full lubricant tank means the system can "tank" more heat because it must also heat up the lubricant reservoir
+##### 4.0 Cooling State Machine (Hysteresis & Commitment)
 
-**Key Differences - Coolant vs Lubricant:**
+Active cooling is gated by a small state machine so the fan doesn't chatter at the 40 °C boundary. The resolver `HvacService::resolveCoolingState()` is a pure static helper consumed once per cycle:
+
+- **IDLE**: body ≤ target; only passive baselines run.
+- **IDLE → ENGAGED** when body > target. Fan engages, runs at a speed derived from `calculateTargetFanSpeed()`.
+- **ENGAGED → COMMITTED** the instant body ≤ target. `committedUntil = now + COMMITMENT_SECONDS` (30 s) is latched; the fan keeps running.
+- **COMMITTED → ENGAGED** if body crosses back above target — commit deadline cleared, fresh ENGAGED phase.
+- **COMMITTED → IDLE** *only* when `now ≥ committedUntil` AND `bodyTemp ≤ target − HYSTERESIS_DELTA` (37 °C). Either condition alone keeps the fan running.
+
+The resolver returns `[state, committedUntil, isActiveCooling]`; the boolean is cached on `HvacService::$activeCoolingThisCycle` and drives the **fan** branch in `on_finalize`. Body→coolant and coolant→radiator dynamic conductivities are gated on **actual excess** (`bodyTemp > target`, not the commitment flag) — otherwise the fluid circuit pulls the body well below ambient demand during the commit window and the warm-up regulator has to fight it.
+
+##### 4.1 Body ↔ Fluid Transfer
+
+**Coolant is the PRIMARY cooling circuit** — lubricant acts as passive thermal mass.
+
+**Body → Coolant (ACTIVE COOLING)** — `HvacService::applyFluidCooling()`:
+- **Below target (body ≤ 40 °C)**: conductivity = **0** (fully decoupled). The cold coolant reservoir does *not* siphon body heat during steady-state operation. This was changed from 0.08 in the 2026-05-21 (rev. 3) tuning so that lower device power produces lower body temperature (see §9 changelog).
+- **Above target (body > 40 °C AND body > coolant)**: dynamic conductivity via `calculateFluidConductivity()` clamped to **[0.5, 170.0]**. The 0.5 floor is intentionally gentle (was 5.0 previously) so charging produces visible heating before the fluid circuit clamps the rise.
+- **Reverse case (coolant > body)**: no transfer (the `bodyTemp > coolantTemp` guard short-circuits).
+- **Flow-rate limited**: only `flowRate × elapsedTime` ml of coolant participates per cycle (see §3.3).
+- Output scaled by `coolantLevel` (effective volume / capacity).
+
+**Body ↔ Lubricant (PASSIVE THERMAL MASS)** — `HvacService::applyFluidCooling()`:
+- **Constant conductivity**: 0.05 — heat conducts through reservoir walls.
+- **Full volume**: entire lubricant reservoir acts as thermal mass (not flow-rate limited).
+- **Bidirectional**: heat flows from hotter to cooler; lubricant temperature naturally follows body temperature.
+- **Effect**: a full lubricant tank means the system can "tank" more heat because it must also heat up the lubricant reservoir.
+
+**Coolant vs Lubricant comparison:**
 | Aspect | Coolant (Active) | Lubricant (Passive) |
 |--------|------------------|---------------------|
-| Purpose | Active cooling | Thermal inertia |
-| Volume Used | Flow-rate limited | Full reservoir |
-| Conductivity | Variable (0.08-170.0) | Constant (0.05) |
-| Heat Dissipation | Active radiator | Passive through walls |
-| Effect on Body | Reduces temperature | Adds thermal mass |
+| Purpose | Active cooling above target | Thermal inertia (always) |
+| Volume used | Flow-rate limited | Full reservoir |
+| Conductivity below target | 0 | 0.05 (constant) |
+| Conductivity above target | 0.5–170 (dynamic) | 0.05 (constant) |
+| Heat dissipation to env | Active radiator (§4.2) | Passive wall conduction (§4.2) |
 
-⚠️ **Design Note**: Lubricant temperature will naturally follow body temperature through heat conduction. This is expected behavior - the lubricant is absorbing some of the system's thermal energy, slowing down overall temperature changes.
+##### 4.2 Fluid → Environment (Radiator + Lubricant Walls)
 
-##### 4.2 Radiator Cooling
-**Coolant → Environment (Active Radiator):**
-- **Passive** (< 60°C): 0.0001 conductivity (minimal passive radiator)
-- **Active** (> 60°C): Dynamic fan speed using `calculateFanConductivity()` (see §4.4)
-  - Range: 0.35 (baseline) → 70.0 (maximum)
-  - Conductivity is calculated to return system to target in ~1.5× the heating time, with rate-based boost
-  - Uses the highest temperature between body and coolant as the reference
-- **Scaling**: Automatically scales by fluid level (`× fluidLevel`)
-  - Prevents overcooling of small fluid volumes
-  - Balances dissipation with available thermal mass
+**Coolant → Environment (Active Radiator)** — `HvacService::applyFluidCooling()`:
+- **Below target (max(body, coolant) ≤ 40 °C)**: conductivity = **0.0001** (minimal passive radiator).
+- **Above target**: dynamic conductivity via `calculateFluidConductivity()` clamped to **[0.05, 70.0]**. The 0.05 floor was lowered from 0.35 (rev. 2 tuning) to keep coolant→env from instantly dumping 4 kJ/s the moment the body crosses target.
+- Uses `max(bodyTemp, coolantTemp)` as the reference for the conductivity calculation.
+- **Scaling**: `× coolantLevel × weatherMultiplier` (humidity reduces radiator effectiveness — see §4.6).
 
-**Lubricant → Environment (Passive Dissipation):**
-- **Constant**: 0.01 conductivity (heat dissipates through reservoir walls)
-- **Not Pumped**: Lubricant is not circulated through a radiator circuit
-- **Scaling**: Scales by lubricant level (`× lubricantLevel`)
-- **Effect**: Much slower heat dissipation than coolant (35x less)
+**Lubricant → Environment (Passive Dissipation)** — `HvacService::applyFluidCooling()`:
+- **Constant conductivity**: 0.01 — heat dissipates slowly through reservoir walls.
+- Not pumped through any radiator circuit.
+- **Scaling**: `× lubricantLevel` (no weather multiplier — passive wall conduction).
+- ~10× slower than active coolant radiator at the same temperature.
 
-⚠️ **Design Note**: Radiator conductivity is now dynamically calculated via `calculateFluidConductivity()` (see §4.5) rather than using static emergency boost thresholds. The conductivity range (0.35–70.0) allows proportional cooling response based on both time above target and rate of temperature change.
+##### 4.3 Body ↔ Environment (Passive Baseline + Active Fan)
 
-##### 4.3 Environmental Body Cooling
-- **Passive** (< 60°C): 0.00045 conductivity (natural convection)
-- **Active** (≥ 60°C): `SystemFan`-based CFM cooling (see §4.4)
-  - HvacService manages zero or more `SystemFan` instances (default: one fan)
-  - Target fan speed is calculated via `calculateTargetFanSpeed()` to return to target in ~1.5× the heating time
-  - Conductivity is derived from the fans' CFM output: `conductivity = 0.035 × CFM`
-  - Default fan: 5000 RPM max, 500 CFM max → conductivity range 0.875 (min speed) to 17.5 (max speed)
+The body's exchange with the weather is **additive**: passive chassis radiation/convection runs continuously, and active fan output is added on top when the cooling state machine is ENGAGED or COMMITTED.
+
+- **Passive baseline** (always present): `PASSIVE_ENV_CONDUCTIVITY = 0.01333` — see §2.2. At 7000 J/°C body and 40 °C ΔT to ambient this dissipates exactly 373 W (= `NORMAL_USE_W`), so the body equilibrates at `MAINTENANCE_TEMP` above ambient with no fan engagement.
+- **Active fan** (only when `$activeCoolingThisCycle` is true): sum of CFM-based conductivities across all fans, scaled by the humidity multiplier — see §4.4 and §4.6.
+- Combined: `fanConductivity = PASSIVE_ENV_CONDUCTIVITY + activeFanConductivity`.
 
 ##### 4.4 SystemFan Class & CFM-Based Cooling
 
 The `SystemFan` class (`src/classes/types/SystemFan.php`) encapsulates fan properties and derives cooling effectiveness from airflow (CFM) rather than abstract conductivity values.
 
 **SystemFan Properties**:
-| Property | Default | Description |
-|----------|---------|-------------|
+| Property | Class default | Description |
+|----------|---------------|-------------|
 | `maxSpeed` | 5000 RPM | Maximum fan speed |
-| `minSpeed` | 250 RPM (5% of max) | Minimum allowed speed; auto-calculated if not provided |
+| `minSpeed` | 250 RPM (5% of max), auto-calculated | Minimum allowed speed |
 | `maxCfm` | 500 CFM | Maximum airflow at max speed |
-| `currentSpeed` | starts at `minSpeed` | Current speed, set via `setSpeed()` (clamped to [min, max]) |
+| `currentSpeed` | starts at `minSpeed` | Set via `setSpeed()` (clamped to [min, max]) |
+| `CFM_CONDUCTIVITY_FACTOR` | 0.035 | Conductivity = factor × CFM |
 
-**CFM Calculation**: `currentCfm = maxCfm × (currentSpeed / maxSpeed)` (linear scaling)
+**CFM Calculation**: `currentCfm = maxCfm × (currentSpeed / maxSpeed)` (linear scaling).
+**Conductivity from CFM**: `conductivity = CFM_CONDUCTIVITY_FACTOR × currentCfm`.
 
-**Conductivity from CFM**: `conductivity = 0.035 × currentCfm` (`CFM_CONDUCTIVITY_FACTOR`)
+**HvacService default fan**: `new SystemFan(minSpeed: 1.0)`. The explicit `minSpeed = 1.0` (much lower than the class default of 250) lets the fan trickle-cool at near-zero CFM during steady-state maintenance — at the class default 250 RPM minimum the fan would dump ~23 kJ/s of cooling whenever the state machine was engaged, drowning the 373 W normal-use load.
 
-**Fan Management** (`HvacService`):
-- `addFan(SystemFan)` — Adds a cooling fan to the system
-- `removeFan(int $index)` — Removes a fan by index
-- `getFans()` — Returns all fans
-- Default: One `SystemFan` with default parameters is created in `on_created()`
-- Multiple fans: Conductivity from all fans is summed for total cooling
+**Fan management API** on `HvacService`:
+- `addFan(SystemFan)` — adds a cooling fan.
+- `removeFan(int $index)` — removes a fan by index.
+- `getFans()` — returns all fans.
+- Multiple fans: target fan speed is computed once; each fan's CFM-derived conductivity is summed for total cooling.
 
-##### 4.5 Dynamic Fan Speed & Fluid Conductivity Control
+##### 4.5 Dynamic Conductivity Calculation
 
-Fan speed and fluid conductivity are calculated dynamically based on how far above target the system is, how long it has been overheating, and the rate of temperature change.
+`calculateTargetFanSpeed()` and `calculateFluidConductivity()` share the same math. Both take the **maximum** of three boost terms — time-based, rate-based, and proportional excess — then convert to either an RPM target or a clamped conductivity value.
 
-**Fan Speed** (`HvacService::calculateTargetFanSpeed()`):
-- Computes the required conductivity from the exponential cooling model, then converts to RPM:
-  ```
-  requiredConductivity = −10 × ln((T_target − T_env) / (T_current − T_env)) / t_cool
-  targetSpeed = (requiredConductivity / (CFM_CONDUCTIVITY_FACTOR × totalMaxCfm)) × maxSpeed
-  ```
-- `SystemFan::setSpeed()` clamps the result to [minSpeed, maxSpeed]
-- **Cooling time target**: 1.5× the heating duration (`COOLING_TIME_FACTOR = 1.5`)
-- **Heating duration**: Estimated by `getTimeAboveTarget()`, which walks the `ThermalStat` 60-minute history backwards
-
-**Fluid Conductivity** (`HvacService::calculateFluidConductivity()`):
-- Used for body→coolant and radiator cooling circuits (not fan-based)
-- Same exponential model and rate-based boost as fan speed, but returns conductivity directly
-- Clamped to configured min/max bounds:
-
-| Cooling Path | Min Conductivity | Max Conductivity |
-|--------------|-----------------|------------------|
-| Radiator (fluid) | 0.35 | 70.0 |
-| Body → Coolant (fluid) | 5.0 | 170.0 |
-
-**Rate-based Boost** (applied when temperature is rising, for both fans and fluids):
+**Time-based** (exponential cooling model):
 ```
-k_rate = 2 × (ΔT / Δt) / (0.1 × (T_current − T_env))
+t_heat = getTimeAboveTarget(target)                   // walks ThermalStat 60-min history
+t_cool = max(COOLING_TIME_FACTOR × t_heat, 30.0)      // COOLING_TIME_FACTOR = 3.0
+ratio  = (T_target − T_env) / (T_current − T_env)
+k_time = −10 × ln(ratio) / t_cool
 ```
-- The 2× multiplier ensures cooling not only halts the rise but actively reduces temperature
-- The final value is the **maximum** of the time-based, rate-based, and proportional calculations
 
-**Proportional Excess Boost** (applied when temperature exceeds target, for both fans and fluids):
+**Rate-based boost** (active only when body is rising):
 ```
-excessFraction = min((T_current − T_target) / (T_maxAllowed − T_target), 1.0)
-k_proportional = excessFraction × maxConductivity
+k_rate = RATE_BOOST_MULTIPLIER × (ΔT / Δt) / (0.1 × (T_current − T_env))     // RATE_BOOST_MULTIPLIER = 0.5
 ```
-- `T_maxAllowed` = 100°C (maximum allowed system temperature)
-- Ensures fans ramp to max speed and fluids use max conductivity as temperature approaches the danger zone
-- Critical for steady-state scenarios where `tempDelta ≈ 0` (rate-based boost inactive) but continuous heat input keeps temperature elevated
-- At 100°C (40°C above 60°C target), all cooling circuits operate at maximum capacity
+`RATE_BOOST_MULTIPLIER < 1` means cooling *damps* the rise rather than reversing it — a value of 0.5 deliberately lets some heating through so charging produces a visible climb.
 
-**Behavior**:
-- If the system just crossed above target, cooling time is short → higher fan speed / conductivity
-- If temperature is rising rapidly, rate-based boost kicks in → speed/conductivity scaled to counteract
-- If the system has been above target with stable temps, proportional excess boost maintains high cooling output
-- If the environment is hotter than the system, fans run at max speed / max conductivity
-- Multiple fans sum their CFM-based conductivity for stronger cooling
-- Under sustained 1MJ/s charging, system stabilizes below 100°C with default fan configuration
+**Proportional excess boost** (active above target):
+```
+excessFraction       = min((T_current − T_target) / (T_maxAllowed − T_target), 1.0)   // T_maxAllowed = 100 °C
+k_proportional_fan   = excessFraction × PROPORTIONAL_MAX_K_FAN                       // 0.08
+k_proportional_fluid = excessFraction × min(PROPORTIONAL_MAX_K_FLUID, maxConductivity) // 0.1
+```
+The proportional ceilings are intentionally well below each circuit's absolute max so steady-state cooling doesn't drown the heat input at small excess. The time-based and rate-based terms still escalate to the absolute max under emergency conditions.
 
-##### 4.6 Performance Targets
-⚠️ *Note: Performance targets below predate the dynamic fan speed changes and may need re-validation.*
-- **Normal Operation** (313W steady state): System reaches ~89.4°C without fluids, ~60°C with adequate coolant
-- **High-Power Charging** (750W for 5 minutes): Peak temperature remains manageable with 1L coolant
-- **Response Time**: System temperature rises ~5.4°C every 2 minutes at 313W input (0°C ambient, no fluids)
-- **Equilibrium**: Body and coolant reach thermal equilibrium when heat input ceases (temperatures equalize)
+**Final conductivity**: `k = max(k_time, k_rate, k_proportional)`, then clamped per circuit.
+
+**Per-circuit clamps**:
+| Circuit | Min k | Max k |
+|---------|-------|-------|
+| Fan (body → env) — converted to RPM | — (no floor; runs at fan's `minSpeed` clamp) | — (capped at fan's `maxSpeed`) |
+| Body → Coolant (fluid) | 0.5 | 170.0 |
+| Radiator (coolant → env) | 0.05 | 70.0 |
+
+**Fan speed conversion** (`calculateTargetFanSpeed`):
+```
+targetSpeed = (k / (CFM_CONDUCTIVITY_FACTOR × totalMaxCfm)) × referenceMaxSpeed
+```
+`SystemFan::setSpeed()` clamps the result to `[minSpeed, maxSpeed]`.
+
+**Behaviour summary**:
+- Just crossed above target → small `t_heat`, `t_cool` floors at 30 s, modest k.
+- Temperature rising rapidly → rate-based boost dominates, scales with the heating rate.
+- Sustained excess with stable temps → proportional boost provides a steady-state floor.
+- Environment hotter than current/target → all paths short-circuit to max.
+
+##### 4.6 Weather-Aware Active Cooling
+
+`ErisService` exposes a `WeatherTypeEnum` (DRY/WET) and an ambient temperature. The body's thermal exchange uses the ambient temperature directly, and active fan + radiator outputs additionally scale by `HUMID_COOLING_MULTIPLIER = 0.7` under WET conditions (model: humid air carries less heat removal capacity per unit airflow, and evaporative effects diminish).
+
+**Applied to:**
+- Active fan conductivity (`HvacService::on_finalize` — body↔env).
+- Active radiator conductivity (`HvacService::applyFluidCooling` — coolant→env).
+
+**Not applied to:**
+- Body ↔ coolant transfer (internal — unaffected by external humidity).
+- Lubricant passive wall conduction.
+- `PASSIVE_ENV_CONDUCTIVITY` baseline (chassis-level loss, treated as humidity-insensitive in the model).
+
+##### 4.7 Performance Targets (current)
+
+Measured from the inline simulator in `tests/ThermalMaintenanceTest.php` under default conditions (0 °C ambient, DRY, full coolant, default `SystemFan`):
+
+| Scenario | Behaviour |
+|---|---|
+| Cold start, 373 W device load | Reaches 40 °C in ~95 s; peak hits 40.00 °C exactly. |
+| Steady state, 373 W device load | Hovers at ~39.6–40.0 °C; range < 0.5 °C across the maintenance window. |
+| Power response, 313 W vs 373 W vs 500 W (20-min steady state) | 313 W → ~34.5 °C, 373 W → ~39.0 °C, 500 W → ~39.4 °C (high end capped by fan engaging just above 40 °C). |
+| 1 MJ/s charging from pre-warmed body, 60 s | +5 °C in 15 s, +21 °C in 60 s. Visible heat climb. |
+| 1 MJ/s charging from pre-warmed body, 120 s | +36 °C, peak ~76 °C, fan at ~14 RPM (0.3 %). Approaching ~80 °C equilibrium. |
+| Sustained 1 MJ/s charging | Stays below 100 °C ceiling indefinitely under default conditions (not guaranteed at >30 °C ambient or WET — disclaimer baked into design). |
+| Charging without coolant (zero fluids) | Fan alone handles the rate-capped 7 kW effective body heat; peaks well under 100 °C. |
 
 #### 5. Energy to Heat Conversion
 The system models the conversion of electrical energy into thermal energy with distributed logic:
@@ -335,6 +406,31 @@ The system models the conversion of electrical energy into thermal energy with d
   - ⚠️ *Updated 2026-02-09*: Reduced from 5%/15% to 2%/5% to support high-power charging (~58 MJ/s) without exceeding 200°C.
 - **High-Power Charging**: At 58 MJ/s charge rate, heat generation is now ~2.9 MW (was ~8.7 MW at 15%).
 - **Total Calibration**: These coefficients ensure manageable thermal loads during both normal operation and high-power charging scenarios.
+
+##### 5.1 Charge Heat Rate-Cap (Thermal Smoothing)
+High-power charging used to spike the body temperature into hundreds-to-thousands of °C in a single cycle because the raw `chargeAmount × thermalLoss` was routed straight into the battery's tiny `ThermalStat` and aggregated into the body. The rate-cap enforces the rule:
+
+> Body temperature rises no faster than **1 °C/s per 1000 kJ/s** of input power (i.e. `ΔT/s ≤ inputPower_W / 1_000_000`).
+
+Because `chargeAmount` is already integrated over a cycle, the per-cycle joule cap simplifies to:
+
+```
+maxJoules = (chargeAmount / CHARGE_RATE_LIMIT_W_PER_DEG) × bodyCapacityJoules
+appliedHeat = min(rawHeat, maxJoules)
+```
+
+`CHARGE_RATE_LIMIT_W_PER_DEG = 1_000_000.0` is a public constant on `PowerService`. The cap is implemented as the pure static helper `PowerService::rateCappedChargeHeat(float, float, float)` and invoked from `AbstractPowerDevice::applyCharge()`. The applied heat is added to **both** the HVAC body stat and the battery's own stat (capped value); the rejected portion is dropped — modelling the battery's internal heat-management hardware.
+
+Example values (body capacity 7000 J/°C):
+
+| chargeAmount/cycle | raw heat (5%) | maxJoules | applied | ΔT |
+|---|---|---|---|---|
+| 1 kJ | 50 J | 7 J | 7 J | 0.001 °C |
+| 681 kJ | 34 050 J | 4767 J | 4767 J | 0.68 °C |
+| 1 MJ | 50 000 J | 7000 J | 7000 J | 1.00 °C |
+| 20 MJ | 1 000 000 J | 140 000 J | 140 000 J | 20.0 °C |
+
+The cap also bumps the battery cell specific heat to `BATTERY_SPECIFIC_HEAT = 1000` J/kg°C (lithium-ion realism range 700–1500) so the battery's own thermal stat display remains sane even when uncapped scenarios occur.
 
 #### 6. Integration Guide for New Components
 To make a component part of the thermal system:
@@ -348,96 +444,186 @@ To make a component part of the thermal system:
 
 #### 7. Testing & Validation
 
-Comprehensive test suites validate thermal behavior:
+Comprehensive test suites validate thermal behaviour. All thermal tests run in PHPUnit isolation (no service bootstrap required) — they exercise the pure-function helpers (`HvacService::applyWarmUpHeat`, `::resolveCoolingState`, `PowerService::rateCappedChargeHeat`) directly and inline-simulate the cooling chain when end-to-end behaviour is being validated.
 
-**`tests/ThermalCalculationTest.php`** - Core thermal calculations:
-- **Energy Input Tests**: Verify 313W reaches target temperatures in specified timeframes
-- **Fluid Volume Tests**: Confirm temperature rise is inversely proportional to fluid volume
-- **Equilibrium Tests**: Body and coolant reach expected thermal equilibrium
-- **High-Power Tests**: System handles 750W charging loads without exceeding 120°C
-- **Smooth Cooling Tests**: No temperature oscillations during cooling cycles
-- **Disabled State Tests**: Zero fluids and disabled fluids produce identical behavior
+**`tests/ThermalWarmUpTest.php`** — Warm-up regulator (5 tests):
+- Cold-start reaches target within `WARMUP_TIME_SECONDS`.
+- At/above target → no heat applied (noop).
+- Full power right up to target (no taper).
+- Hot ambient still completes in time (`baseW` re-scales).
+- Zero elapsed time is a noop.
 
-**`tests/ThermalFluidCoolingTest.php`** - Flow rate, fluid purity, thermal mixing, lubricant heat induction, and emergency radiator boost (31 tests):
-- **Effective Volume Tests**: Verify `min(flowRate × elapsedTime, totalVolume)` formula
-- **Purity Ratio Tests**: Confirm fluid composition affects cooling proportionally
-- **Combined Effect Tests**: Both flow rate and purity multiply to reduce capacity
-- **Heat Absorption Tests**: Flow-limited coolant absorbs less heat
-- **Comparison Tests**: Different flow rates produce different cooling capacities
-- **Realistic Scenario Tests**: End-to-end validation with mixed fluids and flow limits
-- **Thermal Mixing Tests**: Verify heated fluid mixes correctly with reservoir
-  - Large reservoir = slow temperature rise (more thermal inertia)
-  - Small reservoir = faster temperature rise
-  - Temperature rise inversely proportional to reservoir volume
-  - Multiple cooling cycles accumulate with diminishing returns
-- **Lubricant Heat Induction Tests**: Verify passive thermal mass behavior
-  - Lubricant warms up through heat conduction (not active cooling)
-  - More lubricant = more thermal inertia = slower system heating
-  - At thermal equilibrium, no heat flows (passive, not active)
-  - Lubricant uses full volume (not flow-rate limited like coolant)
-- **Emergency Radiator Boost Tests**: Verify high-temperature cooling
-  - Progressive conductivity scaling from 100°C to 200°C (pre-dynamic fan speed; tests may validate legacy thresholds)
-  - High-power charging scenario (58 MJ/s) heat calculations
-  - Reduced charging heat coefficients (5%/2% vs old 15%/5%)
+**`tests/ChargeHeatRateCapTest.php`** — `PowerService::rateCappedChargeHeat` (7 tests):
+- Low charge passes through uncapped.
+- High charge clamps to `chargeAmount / 1e6 × bodyCapacity`.
+- Hourly-full-charge scenario (~681 kJ/cycle → +0.68 °C).
+- Zero / negative charge guard.
+- Negative or zero capacity guard.
+- Negative charge uses absolute value.
+- Raw heat below cap passes unchanged.
 
-**`tests/SystemFanTest.php`** - SystemFan class unit tests (12 tests):
-- **Construction Tests**: Default and custom parameters, auto-calculated min speed
-- **Speed Clamping Tests**: Speed clamped to [minSpeed, maxSpeed] range
-- **CFM Tests**: Linear scaling of CFM with speed, edge cases (zero max speed)
-- **Conductivity Tests**: CFM-to-conductivity conversion, proportional scaling, zero elapsed time
-- **Multiple Fan Tests**: Two fans produce 2× the cooling conductivity of one
+**`tests/FanHysteresisTest.php`** — `resolveCoolingState` state machine (8 tests):
+- IDLE → ENGAGED on first crossover.
+- ENGAGED → COMMITTED when temp drops; commit deadline set.
+- COMMITTED stays active during commitment window.
+- COMMITTED → IDLE only when expired AND below `target − HYSTERESIS_DELTA`.
+- COMMITTED stays active at expiry if still above floor.
+- COMMITTED re-engages on temp rebound.
+- IDLE stays IDLE when below target.
+- Full lifecycle: fans hold for full commitment after a synthetic heat/cool curve.
 
-**`tests/ThermalDurationTest.php`** - Sustained high-power duration tests (4 tests):
-- **Sustained Charging Test**: 1MJ/s for 60 seconds stays below 100°C with default fan + fluid cooling
-- **Max Speed Test**: Fan reaches max RPM under extreme heat load (200°C+)
-- **Max Conductivity Test**: Fan at max speed provides ≥30% of 1MJ/s cooling requirement
-- **Stabilization Test**: Temperature stabilizes (last 10s range < 20°C) under continuous 1MJ/s for 120s
+**`tests/WeatherCoolingTest.php`** — Humidity multiplier (2 tests):
+- WET vs DRY peak-temperature differential under sustained 1 MJ/s charging.
+- `HUMID_COOLING_MULTIPLIER` is in the expected (0, 1) range.
 
-**`tests/FluidAttritionTest.php`** - Fluid attrition by type and temperature (22 tests):
-- **Coolant Stability Tests**: Verify coolant remains stable (1.0x-1.2x) across all temperatures
-- **Lubricant Scaling Tests**: Confirm lubricant attrition increases with temperature
-- **Organic Sensitivity Tests**: Verify organic fluids have highest temperature sensitivity
-- **Unknown Default Tests**: Confirm unknown fluids use lubricant-like behavior
-- **Comparison Tests**: Different fluid types at same temperature produce correct ordering
-- **Edge Case Tests**: Negative temperatures and extreme high temperatures handled correctly
+**`tests/ThermalMaintenanceTest.php`** — End-to-end behaviour (3 tests):
+- `testWarmUpAndMaintenanceFromColdStart` — body climbs 0 → 40 °C in ~95 s under 373 W normal use, then hovers within ±5 °C of target across the next 25 minutes.
+- `testChargingPeakStaysBelow100UnderDefaultConditions` — 1 MJ/s charging for 120 s from a pre-warmed body climbs visibly (peak > 70 °C) and stays below the 100 °C ceiling.
+- `testLowerDevicePowerProducesLowerBodyTemperature` — runs the simulator at 313 / 373 / 500 W and asserts monotonic temperature response.
+
+**`tests/ThermalDurationTest.php`** — Sustained high-power duration (5 tests, inline simulator):
+- 1 MJ/s for 60 s stays below 100 °C with default fan + fluid cooling.
+- Fan reaches max RPM under extreme heat load.
+- Max-fan conductivity provides ≥ 30 % of 1 MJ/s cooling at 100 °C.
+- Temperature stabilizes under continuous 1 MJ/s for 120 s.
+- `testRateCappedSustainedChargingClimbsAtMostOneDegreePerSecond` — body climbs no faster than 1 °C/s at 1 MJ/s input even without active cooling.
+
+**`tests/SystemFanTest.php`** — SystemFan class unit tests (12 tests): construction, speed clamping, CFM linearity, conductivity, multiple-fan summing.
+
+**`tests/ThermalCalculationTest.php`** — Core `ThermalStat` calculations: energy input → temperature, equilibrium, smooth cooling without oscillation, disabled-state behaviour.
+
+**`tests/ThermalFluidCoolingTest.php`** — Flow-rate limiting, fluid purity, thermal mixing, lubricant heat induction, historical emergency radiator boost behaviour (31 tests).
+
+**`tests/ThermalStatHistoryTest.php`** — `ThermalStat::getHistory()` minute-averaged history bookkeeping (3 tests). Note: `testHistoryLogging` is a known timing flake — it depends on `microtime(true)` returning distinct floats across two near-consecutive calls within microseconds. Passes on retry. Not related to thermal model correctness.
+
+**`tests/FluidAttritionTest.php`** — Closed-system fluid attrition by type and temperature (22 tests).
+
+**`tests/FluidFlowCalculationTest.php`** — Flow rate distribution math across multiple fluids in a reservoir.
+
+**Full thermal-suite count**: 162 tests, 100 % passing (modulo the `ThermalStatHistoryTest::testHistoryLogging` flake described above, which passes on retry).
 
 ---
 
 #### 8. Troubleshooting Guide
 
-**Symptom**: System overheating (>500°C) while coolant stays cool (~10°C)
+**Symptom**: Lower device power produces *higher* body temperature
+
+**Cause**: This was a real bug fixed in the 2026-05-21 (rev. 3) tuning. If you see it now, check:
+1. **`$warmUpComplete` latch not being set** — the warm-up regulator should latch off once the body first reaches `MAINTENANCE_TEMP`. Confirm `HvacService::on_finalize()` is setting `$this->warmUpComplete = true` after the threshold check.
+2. **Latch is auto-rearming inappropriately** — re-arm condition is `body ≤ ambient + WARMUP_REARM_DELTA` (5 °C). If ambient is unexpectedly high or `WARMUP_REARM_DELTA` was bumped, the latch may rearm in normal operation.
+3. **Body↔coolant passive conductivity is non-zero below target** — the fix relies on this being 0; the cold coolant siphoning body heat is what re-introduced the warm-up burst loop.
+
+**Symptom**: Body doesn't reach 40 °C with 373 W normal use
 
 **Likely Causes**:
-1. **Low Coolant Level**: Check reservoir levels. Below ~100ml provides minimal cooling.
-2. **Fluids Disabled**: Verify `FluidsHelper::isEnabled()` returns true.
-3. **Order Bug** (historical): Ensure HVAC applies body→fluid transfer BEFORE radiator cooling.
+1. **`PASSIVE_ENV_CONDUCTIVITY` mis-calibrated** — should be 0.01333 for a 7000 J/°C body to equilibrate at 40 °C above 0 °C ambient under 373 W. Check the `1 − exp(−0.1 × k) = 0.001332` derivation in §2.2.
+2. **`NORMAL_USE_W` constant doesn't match actual device power consumption** — if the system's idle device load is higher or lower than 373 W, the passive baseline won't balance at exactly 40 °C.
+3. **Lubricant heat induction draining the body** — full lubricant adds thermal mass and at startup pulls the body slightly below target until lubricant warms.
 
-**Symptom**: Temperature oscillations (rapid up/down)
+**Symptom**: Charging produces no visible heat (body sits at ~40 °C during 1 MJ/s)
 
 **Likely Causes**:
-1. **Threshold-Based Conductivity** (historical): System now uses smooth progressive scaling.
-2. **Radiator Too Powerful** (historical): Conductivity reduced from 10.0 to 2.0.
+1. **Proportional ceilings too high** — `PROPORTIONAL_MAX_K_FAN` and `PROPORTIONAL_MAX_K_FLUID` should be 0.08 and 0.1 respectively. Higher values clamp the body at +1 °C above target.
+2. **`RATE_BOOST_MULTIPLIER` reverted to 2.0** — should be 0.5. Values ≥ 1.0 cancel the rise instead of damping it.
+3. **`COOLING_TIME_FACTOR` reverted to 1.5** — should be 3.0. Lower values make time-based cooling dominate in the first 30 s of charging.
+4. **Active baseline floors too high** — body→coolant `min` should be 0.5 (not 5.0); radiator `min` should be 0.05 (not 0.35). Higher floors siphon kJ/s the moment the body crosses target.
+
+**Symptom**: Charging spikes to hundreds-to-thousands of °C
+
+**Cause**: Charge rate-cap not engaged. Verify `AbstractPowerDevice::applyCharge()` routes capped heat through `PowerService::rateCappedChargeHeat()` to the *body* stat, not just the battery. Check `CHARGE_RATE_LIMIT_W_PER_DEG = 1_000_000`.
+
+**Symptom**: Fan chatters on/off at the 40 °C boundary
+
+**Cause**: Cooling state machine bypass. The fan branch in `on_finalize` should consult `$activeCoolingThisCycle` (set by `resolveCoolingState()`), not check `bodyTemp > target` directly. The state machine provides the hysteresis + commitment that keeps the fan engaged for `COMMITMENT_SECONDS` past the down-crossing.
+
+**Symptom**: Temperature oscillates wildly during steady state
+
+**Likely Causes**:
+1. **Body→coolant passive non-zero below target** — see "lower power → higher temp" above; the cold coolant pulls body below target, warm-up regulator fires, overshoots, body crosses target → cooling engages → over-cools → cycle.
+2. **`WARMUP_TAPER_BAND` set high** — at 0 (current), warm-up runs at full power right up to target and switches off cleanly. Non-zero taper bands cause asymptotic approach + overshoot.
 
 **Symptom**: Coolant cools while body heats (inverse relationship)
 
 **Likely Causes**:
-1. **Wrong Operation Order** (historical): Fixed - body→fluid now happens before radiator.
-2. **Extremely Low Coolant**: With tiny volumes, radiator can overpower heat absorption.
+1. **Wrong operation order** (historical): body→fluid must happen BEFORE radiator dissipation. Confirm `applyFluidCooling()` runs steps in the order documented in §2.3.
+2. **Extremely low coolant**: with tiny volumes, the radiator can overpower heat absorption. Refill coolant.
 
-**Symptom**: System won't cool below ambient + 89°C at 313W
-
-**Expected Behavior**: Without fluids, body thermal capacity (7000 J/°C) naturally equilibrates here. Add coolant for lower operating temperatures.
-
-**Symptom**: Temperature changes seem too slow or too fast
+**Symptom**: Temperature changes seem unrealistic in either direction
 
 **Likely Causes**:
-1. **Time Delta Not Factored**: System now accurately tracks elapsed time without artificial caps
-2. **Thermal Capacity Mismatch**: Body thermal capacity is 7000 J/°C - adjustments may be needed
-3. **Expected Behavior**: With 7000 J/°C capacity, 5000W for 1s adds 0.71°C (very resistant to change)
+1. **Body thermal capacity unexpected** — should be 7000 J/°C (70 kg × 100 J/kg°C). Adjust `ThermalStat::fromTemperature` arguments in `HvacService::on_created` if changed.
+2. **Time delta accuracy** — `AbstractKorState::getElapsedTime()` should return raw seconds since last request, no artificial cap.
 
 ---
 
 #### 9. Key Changes Log
+
+**2026-05-22**: Documentation audit — reconciled doc with implementation
+- Fixed duplicate `§2.1` section number (Critical Order of Operations is now `§2.3`).
+- Added `§2.0` "Operating Constants Quick-Reference" table — all tunable constants in one place.
+- Rewrote `§4.0`–`§4.7` to match current values and reorder sections (`§4.7` Performance Targets was previously interleaved before `§4.1`).
+- `§4.1 Body↔Fluid Transfer`: updated body→coolant baseline to **0** below target (was "0.08 (passive circulation)"), updated dynamic range to **[0.5, 170]** (was [5, 170]), removed the historical "reverse flow protection 0.001" note.
+- `§4.2 Fluid→Environment`: updated radiator dynamic range to **[0.05, 70]** (was [0.35, 70]).
+- `§4.3 Body↔Environment`: rewrote to describe the **additive** model — `PASSIVE_ENV_CONDUCTIVITY = 0.01333` always present, fan adds on top (was "passive 0.00045 below 60 °C, active replaces passive above 60 °C").
+- `§4.4 SystemFan`: clarified that `HvacService` overrides the class default `minSpeed = 250 RPM` with an explicit `minSpeed = 1.0` so the fan can trickle-cool.
+- `§4.5 Dynamic Conductivity Calculation`: updated `COOLING_TIME_FACTOR` to **3.0** (was 1.5), introduced `RATE_BOOST_MULTIPLIER = 0.5` and `PROPORTIONAL_MAX_K_FAN / FLUID = 0.08 / 0.1` ceilings (were `2.0` and `0.5 / 2.0`).
+- `§4.7 Performance Targets`: replaced the stale "313 W → 89.4 °C" note with the current measured values from `tests/ThermalMaintenanceTest.php`.
+- `§7 Testing & Validation`: added inventory entries for `ThermalWarmUpTest`, `ChargeHeatRateCapTest`, `FanHysteresisTest`, `WeatherCoolingTest`, `ThermalMaintenanceTest`, `ThermalStatHistoryTest`, `FluidFlowCalculationTest`. Total thermal-suite count is now 162 tests.
+- `§8 Troubleshooting`: replaced the historical-bug-centric entries with diagnostics for the current behaviour (lower power → higher temp regression, charging produces no visible heat, fan chatter, etc.).
+- No code changes — implementation is unchanged from 2026-05-21 (rev. 3).
+
+**2026-05-21 (revision 3)**: Power-response direction — less device power now produces a lower body temperature
+- **Symptom**: with 313 W of device load (lower than the calibrated 373 W), the mean body temperature drifted *upward* instead of downward. Cause: the warm-up regulator was a permanent thermostat firing at full power (3111 W) any time the body dipped below 40 °C. With less device power, the body spent more time below target → more frequent warm-up bursts → higher mean temperature than at 373 W.
+- **`$warmUpComplete` latch** added to `HvacService`. The warm-up regulator now only fires during the initial boot climb. Once the body first reaches `MAINTENANCE_TEMP`, the regulator latches off and device power alone drives temperature dynamics. Re-arms automatically if the body cools to within `WARMUP_REARM_DELTA = 5.0` °C of ambient (extended shutdown scenario).
+- **Body→coolant passive transfer suppressed below target** (was 0.08, now 0). The cold coolant reservoir was siphoning body heat continuously, which both depressed body temperature in steady state and disguised the device-power response. Coolant's role re-emerges fully when body crosses target via the dynamic conductivity path — charging behaviour is unchanged.
+- **New test**: `testLowerDevicePowerProducesLowerBodyTemperature` runs the simulator at 313 / 373 / 500 W and asserts monotonic temperature response. Observed (20-minute steady state at 0 °C ambient): **313 W → 34.5 °C, 373 W → 39.0 °C, 500 W → 39.4 °C** (high end capped by the fan engaging just above 40 °C).
+- **Maintenance**: body still reaches 40 °C during initial warm-up, then settles at ~39.6 °C in steady state under 373 W (no fan engagement). The slight asymptote below target is the residual lubricant heat induction (not simulated in the inline test) and the brief dynamic body→coolant transfer that fires while body overshoots target during warm-up.
+
+**2026-05-21 (revision 2)**: Visible charging graduation — body climbs to ~75 °C under sustained 1 MJ/s
+- **Goal**: users need to see the system *doing something* during charging. The earlier tuning made the cooling response so aggressive that 1 MJ/s sustained charging only nudged the body ~1 °C above 40 °C — invisible.
+- **`COOLING_TIME_FACTOR` 1.5 → 3.0** — the time-based term was the dominant cooler in the first 30 s of charging; stretching `t_cool` from 1.5× to 3× the heating duration lets the body climb visibly while the term still catches eventually.
+- **`RATE_BOOST_MULTIPLIER` (new) = 0.5** (was hard-coded 2.0) — rate-based cooling now *damps* a rising body rather than *reversing* it. Combined with the time-factor change this is the main "visible heating" lever.
+- **`PROPORTIONAL_MAX_K_FAN` 0.2 → 0.08** and **`PROPORTIONAL_MAX_K_FLUID` 0.8 → 0.1** — the proportional excess boost now ramps gently from 40 °C upward and only reaches its ceiling near 100 °C. The combined cooling power still exceeds 1 MJ/s of effective body heat at the upper end, so the body is steered toward ~80 °C equilibrium rather than getting clamped at 41 °C.
+- **Body→coolant floor 5.0 → 0.5** and **radiator floor 0.35 → 0.05** — both were "active baseline" minimums that fired immediately on crossing target, siphoning ~5 kJ/s into coolant the moment the body warmed above 40 °C. Lowering them to gentle baselines lets the dynamic conductivity terms drive the response.
+- **Result**: 1 MJ/s charging from a pre-warmed 40 °C body now produces +5 °C in 15 s, +21 °C in 60 s, +35 °C in 120 s, settling toward ~80 °C equilibrium with the fan at ~14 RPM. Maintenance behaviour is unchanged (mean 40.10 °C, 0.40 °C range).
+
+**2026-05-21**: Maintenance-temp reachability — body actually hits 40 °C
+- **`PASSIVE_ENV_CONDUCTIVITY` = 0.01333** introduced as a public constant. Sized so `NORMAL_USE_W = 373 W` of device load balances passive body↔env loss at exactly `MAINTENANCE_TEMP` above ambient. The previous baseline (0.00045) was so weak that 373 W against it would have driven the body well past 100 °C in steady state — only the warm-up regulator's diminishing taper held things in check, which is why the body never quite reached 40 °C.
+- **Passive baseline is now additive with the fan**: `on_finalize` does `passive + active` instead of overwriting passive with the fan-derived value. The fan adds on top of chassis conduction/radiation; even at min CFM the calibrated baseline runs.
+- **`WARMUP_TAPER_BAND` = 0** (was 2.0). With passive loss now balancing 373 W at the target, the regulator can run at full power right up to crossing — no asymptote.
+- **`NORMAL_USE_W = 373.0`** introduced as a public constant on `HvacService` so tests and external docs can reference the calibration point.
+- **Result**: 0 °C cold start reaches 40 °C in ~95 s, peaks at exactly 40.00 °C, mean **39.91 °C** with **0.25 °C** range across the steady-state window. 1 MJ/s charging from a pre-warmed body still peaks at ~40.7 °C with the fan barely engaged.
+
+**2026-05-14 (revision 2)**: Maintenance-target rework — lowered set-point, gentler steady-state cooling
+- **`MAINTENANCE_TEMP` constant** introduced; both the warm-up regulator and the cooling state machine now reference it (single source of truth at **40 °C**, dropped from 50 °C warm-up + 60 °C cooling).
+- **`WARMUP_TIME_SECONDS` 60 → 90** — "within a minute or two" cold-start expectation.
+- **`HYSTERESIS_DELTA` 5 → 3** so the commit floor is 37 °C (close to maintenance).
+- **`PROPORTIONAL_MAX_K_FAN = 0.5`** / **`PROPORTIONAL_MAX_K_FLUID = 2.0`** — replace the previous "proportional × full max" boost which over-engaged at +1 °C excess and caused thermostat-bang oscillation around the set-point.
+- **Default fan `minSpeed: 1.0`** in `HvacService` — lets the fan trickle-cool at near-zero CFM when the body sits just above target.
+- **Active body→coolant and radiator dynamic conductivity gated on `bodyTemp > target`** (not the state-machine commitment flag). The fan still rides the commitment for hysteresis, but cranking fluid circuits while the body is already below target was pulling it well under maintenance demand.
+- **New tests**: `tests/ThermalMaintenanceTest.php` (2 tests):
+  - `testWarmUpAndMaintenanceFromColdStart` — body climbs from 0 °C to ~40 °C in 90 s and hovers within ±5 °C of target across the next 4 minutes under 373 W normal-use load.
+  - `testChargingPeakStaysBelow100UnderDefaultConditions` — under default conditions, 1 MJ/s charging for 60 s peaks at ~41 °C with the fan barely engaged (≈ 1 % of max), well below the 100 °C ceiling.
+
+**2026-05-14**: Thermal dynamics rework — warm-up regulator, charge rate-cap, hysteresis, humidity-aware cooling
+- **Internal Warm-Up Regulator** in `HvacService.php`:
+  - New static helper `applyWarmUpHeat(ThermalStat, ambient, elapsed)` injects synthetic heat below `WARMUP_TARGET_TEMP` (50 °C) so the system reaches operating temp in ~`WARMUP_TIME_SECONDS` (60 s) under normal idle use.
+  - Base power = `(target − ambient) × capacity / time`; linear taper across `WARMUP_TAPER_BAND` (2 °C) prevents overshoot.
+- **Charge Heat Rate-Cap** in `PowerService.php` / `AbstractPowerDevice.php`:
+  - New `PowerService::rateCappedChargeHeat()` enforces `ΔT/s ≤ inputPower_W / 1_000_000`.
+  - `AbstractPowerDevice::applyCharge()` now routes the capped heat to **the HVAC body stat** (not just the battery) so the system temperature reflects actual charging-induced heat without runaway.
+  - Battery cell specific heat bumped from default 10 → `BATTERY_SPECIFIC_HEAT = 1000` J/kg°C for display sanity.
+- **Fan Hysteresis & Commitment** in `HvacService.php`:
+  - New cooling state machine `resolveCoolingState()` (IDLE → ENGAGED → COMMITTED) with `COMMITMENT_SECONDS = 30.0` and `HYSTERESIS_DELTA = 5.0`. Fans/coolant ride below the target instead of chattering.
+  - The cached `activeCoolingThisCycle` flag drives both the on_finalize fan branch and the body→coolant + radiator branches.
+- **Weather-Aware Active Cooling** in `HvacService.php`:
+  - New `getWeatherCoolingMultiplier()` returns `HUMID_COOLING_MULTIPLIER = 0.7` under WET conditions (DRY = 1.0). Applied to fan + radiator paths only.
+- **New Tests**:
+  - `tests/ThermalWarmUpTest.php` (5 tests) — warm-up regulator behaviour.
+  - `tests/ChargeHeatRateCapTest.php` (7 tests) — rate-cap math at the boundaries.
+  - `tests/FanHysteresisTest.php` (8 tests) — state-machine transitions.
+  - `tests/WeatherCoolingTest.php` (2 tests) — DRY vs WET peak temp delta.
+  - `tests/ThermalDurationTest.php`: added `testRateCappedSustainedChargingClimbsAtMostOneDegreePerSecond`.
 
 **2026-03-19**: Moved `getCoolingConductivity()` from SystemFan to HvacService
 - **Refactored**: `getCoolingConductivity()` removed from `SystemFan` and added to `HvacService` as a private method accepting `SystemFan` as a parameter
@@ -662,4 +848,4 @@ Comprehensive test suites validate thermal behavior:
 **2025-12-30**: Initial documentation
 
 ---
-*Last Updated: 2026-03-19*
+*Last Updated: 2026-05-22*

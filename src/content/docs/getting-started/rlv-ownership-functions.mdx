@@ -1,68 +1,136 @@
 ---
-title: "RLV Ownership Functions"
+title: "RLV ownership functions, operators and following"
+description: "Decide who can operate your unit, manage a Master, review teleport tethers and start or stop following someone."
+# Source: ext_docs/players/access-and-follow.md (npm run sync:handbook)
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, LinkButton, Steps } from '@astrojs/starlight/components';
 
+<span class="legacy-anchor" id="relinquishing-control-and-safe-word-commands"></span>
 
-<Aside type="note">
-Owners and Masters can access their submenu via the following commands:
-**Command:** `/#### relay` (Replace `####` with the last four digits of your unit's serial number)
+## Regaining control
+
+Use the row that matches what happened. The wearer can use the [serial channel](/general-information/model-numbers-serials/) when chat redirection is off. Replace `1234` with your serial’s last four digits. **If your commands appear in local chat, stop before entering any personal word.**
+
+| I need to… | What to do | What to check |
+| --- | --- | --- |
+| Leave a Master assignment | As the wearer, use `!go-rogue` or `/1234 go-rogue` and confirm. | KOR notifies the former Master and removes their separate Owner grant, if any. Check [Operators](#add-change-or-remove-an-operator) and [teleport tethers](#check-teleport-tethers). |
+| Release an object | Use `!relay RED` or `/1234 relay RED` with your exact relay word. | Refresh [Active restrictions](/getting-started/menu-structure/manage/rlv-relay/#find-what-is-still-affecting-you). In **Settings → RLV**, check **Permissions** before using the object again. |
+| Restore ordinary chat or turn redirection back on | Use `!releasechat` to turn it off. Use `/1234 grabchat` or **Settings → RLV → Chat redirection** to restore it. | Wait for the [routing confirmation](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat). |
+| Stop following | Type `!unfollow` to request a stop. | If a name remains, use [Follow → Unfollow](/getting-started/menu-structure/follow/#if-a-target-is-still-listed). Check other holds if you still cannot move. |
+| Leave a charger | End the session at the station. If RLV leaves you stuck, use the [`!charger release` failsafe](/getting-started/command-reference/#charger-release) with chat redirection active. | Check [Charger, Charging and Servos](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction). A seat or relay can hold you independently. |
+
+### Using the RLV safe word
+
+`RED` is the default. A custom word is case-sensitive. The relay safeword releases object restrictions. Leaving a Master assignment requires the separate confirmation above.
+
+<span id="changing-the-safe-word" class="legacy-anchor"></span>
+
+Change the word in **Manage → RLV → Safeword** or [Settings → RLV → Configuration](/getting-started/menu-structure/manage/rlv-relay/#choose-how-objects-ask) and save. Keep the exact spelling somewhere private.
+
+## Who can control the unit?
+
+An **operator** can use controls on the active [profile](/general-information/profiles-cold-swapping/). **Follow** moves the unit after a chosen resident. You can follow someone without making them an operator. An **Owner** grant can also let the viewer automatically accept that resident's teleport offers.
+
+<span id="access-tiers" class="legacy-anchor"></span>
+
+## Choose an access level
+
+| Choice | What it grants |
+| --- | --- |
+| **Basic** | Ordinary unit menus, including controls that change the unit. A **Revoke** button can appear when the user accesses it. |
+| **Power** | Ordinary menu access. KOR also uses this level for its **15 Minute** approval. A Power grant you add yourself can be permanent. |
+| **Owner** | Can manage the user list and use the serial channel. With RLV, KOR can add a teleport tether for this operator. |
+| **Master** | Transfers control of the active profile to one person. You give up your usual owner access. The browser can become read-only for you. |
+
+<Aside type="caution" title="Choosing an access level">
+
+If you only want to give someone access to ordinary controls, start with **Basic**. Assign **Master** only if you intend to hand over control.
+
 </Aside>
 
-This page details the RLV functions available in the system concerning Ownership. It covers the different tiers of access and how to manage these settings.
+<span id="rlv-functions-for-owner-and-master-access-tiers" class="legacy-anchor"></span>
 
-### Access Tiers
+A **Basic** operator can change ordinary settings without a fresh approval for every action.
 
-| Tier | Description |
-| :--- | :--- |
-| **Master** | **Control Level: Highest.** Unit requires assistance for most actions and has no system access unless using a safeword command to relinquish control. |
-| **Owner** | **Control Level: Full.** Complete access to unit functions and settings, but the unit retains self-control. |
-| **Power** | **Control Level: Moderate.** Access to specific areas once confirmed, and the unit retains self-control. |
-| **Basic** | **Control Level: Limited.** Prompts the unit for permission each time someone accesses a menu, and the unit retains self-control. (View only mode with constant prompts). |
+### Owner and Master controls
 
-### RLV Functions for Owner and Master Access Tiers
+An assigned Master or an operator with an active Owner grant can use `/1234 relay` **without a word** to request the operator dialog. Its buttons still check permissions. **Subsystem** and **Core** open their menus. **Bolts** controls detachment. **Sit** lists objects within 5 m, **Stand** requests unsit and **Follow** opens the [resident list](/getting-started/menu-structure/follow/) within 15 m. The viewer, current state and other restrictions can affect the result.
 
-**Owner Access:**
-- **Force Teleport:** Teleport the unit to your location from anywhere, overriding their control.
-- **Force Sit/Unsit:** Make the unit sit on or stand from objects without their consent.
-- **Forced Animations:** With some controllers, you can make the unit perform specific animations. The unit cannot stop these animations unless the controlling user ends them.
+Only an **active Owner grant** creates a [teleport tether](#check-teleport-tethers). A Master needs that separate grant too. The tether asks the viewer to accept teleport offers from that operator automatically. See the [serial command list](/getting-started/command-reference/#ownermaster-commands) for speech, menu and shutdown syntax.
 
-**Master Access:**
-- Full Control: Includes all Owner access functions plus additional restrictions.
-- No Self-Control: The unit cannot regain control without assistance, unless using a safeword command.
+Only the [Nexus Key (Doll Key)](/kor-controllers/nexus-key/#start-or-stop-a-pose) lets the key holder pose the wearer. The holder chooses **Pose → Stop** to end the animation. An Owner grant or Master assignment alone does not give you the holder’s **Pose** menu.
 
-### Relinquishing Control and Safe-Word Commands
+## Add, change or remove an operator
 
-**Relinquishing Control:**
-If the unit needs to regain control from their Master, they can use the following commands:
-- **Command:** `!go-rogue`
-- **Alternative:** `/#### go-rogue` (Replace `####` with the last four digits of your serial number)
+In the browser, go to **Settings → Operators**. If you already have operators, their portraits on **Dashboard → Operators** also open this page. Use the full **Trusted operators** list to check levels and expiration times.
 
-### Using the RLV Safe-Word
-In case the unit gets stuck on RLV furniture or devices, they can use a safe-word to regain control. The default safe-word is **"RED"**, but it can be changed. 
+<Steps>
 
-- **Command:** `!relay RED`
-- **Alternative:** `/#### relay RED` (Replace `####` with the last four digits of your serial number)
+1. Select **Add nearby**. The scan covers 20 m and skips people already on the list.
+2. Check **Nearby user**, choose **Access level** and optionally set a future expiration in your local time. Leaving the field blank grants access without an expiration.
+3. Select **Add operator**, review the list and choose **Save changes**. Wait for **Operators updated**. **Reset** discards pending edits.
+4. To change an existing level, use the selector next to the name. To withdraw access, select the trash icon. Save and reopen **Operators** to verify the list. To replace an expiration, remove and save the entry first, then add the resident again.
 
-### Changing the Safe-Word
-To set a new safe-word, navigate through the menu structure:
-**Path:** `Menu` > `Manage` > `RLV` > `Safeword`
+</Steps>
 
----
+In Second Life, use **Manage → Users → Add User** to choose a resident within 15 m. **Manage → Users → List Users** shows only entries without an expiration. Selecting a name there removes it. **Report** inside that list announces those entries in nearby chat. **Clear Users** targets the whole list, so check the saved list again after using it.
 
-## KOR Permission System
+Expiration checks vary by control. If access needs to end now, remove the entry explicitly. For an Owner, also check [the tether](#check-teleport-tethers).
 
-When another user clicks on the back of any of the KOR Controllers, the unit will be prompted with an access dialog.
+<span id="kor-permission-system" class="legacy-anchor"></span>
+<span id="access-types" class="legacy-anchor"></span>
 
-### Access Types
+## Respond to an access prompt
 
-Below is a chart of how the permission system is structured:
+<Aside type="caution" title="Permanent grants Owner access">
+  Choose **Permanent** only if you want this resident to manage users and issue [serial commands](/getting-started/command-reference/#ownermaster-commands). With RLV enabled, a [teleport tether](#check-teleport-tethers) can automatically accept their teleport offers. You keep control of your profile. Assigning a [Master](#assign-or-leave-a-master) is a separate step.
+</Aside>
 
-| Access Type | What it does |
-| :--- | :--- |
-| **One Time** | One-time access allows step-by-step menu navigation, requiring permissions for each menu accessed. |
-| **15 Minute** | Grants the user 15 minutes of basic access. |
-| **Permanent** | Provides permanent access without prompting the unit. |
-| **Blacklist** | Prevents a user from ever accessing the controller. |
-| **Whitelist** | Allows a user to always access the controller. |
+**Manage → Users → Consent** controls who can ask for access. With consent **on**, a new visitor can prompt you unless blacklisted. With it **off**, only whitelisted visitors can prompt you. These lists apply across your account. Existing grants are separate.
+
+When a prompt appears, check the resident's identity. You have 20 seconds to respond.
+
+- **One Time** lets the current request proceed. Use **Revoke** when offered to end that access. It can last beyond a single button press.
+- **15 Minute** adds a temporary Power entry. **Permanent** grants **Owner** access.
+- **Blacklist** denies the request and adds the resident to the blacklist. **Whitelist** lets the current request proceed and allows future prompts under the whitelist policy.
+
+Open **Blacklist** or **Whitelist** under **Users** and select an entry to remove it.
+
+<Aside type="note" title="To end access now">
+  **Whitelist** and **Blacklist** govern who can ask for access. Changing either list leaves existing grants in place. For **One Time**, use **Revoke** when offered. For a **15 Minute** Power grant or a saved operator, [remove the entry in Settings → Operators](#add-change-or-remove-an-operator), save your changes and reopen the list to verify removal.
+</Aside>
+
+## Assign or leave a Master
+
+When no other Master is assigned, the wearer can choose **Manage → Users → Add User**, select a resident and choose **Master**. Read the confirmation and check the name before accepting. This changes who controls the profile. Adding an **Owner** instead keeps your own control.
+
+To end the assignment as the wearer, use `!go-rogue` with [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active and confirm. KOR clears the Master assignment and sends the former Master an instant message. Check **Operators** separately for any remaining grants.
+
+If the former Master also had an **Owner** grant on this profile, confirming `!go-rogue` removes that grant too. Check **Settings → Operators** to verify the removal. Reconnect the HUD and [check teleport tethers](#check-teleport-tethers). If the grant is still listed, [remove it in Operators](#add-change-or-remove-an-operator).
+
+If chat redirection is off, use [`/1234 go-rogue`](#regaining-control) with your own serial suffix. The relay safeword alone leaves the Master assignment in place.
+
+## Check teleport tethers
+
+With [RLV](/getting-started/menu-structure/manage/rlv-relay/) active, KOR asks the viewer to accept teleport offers automatically from current **Owner** operators. After changing that list, reconnect the HUD so it can recheck the tethers. In **Settings → RLV → Active restrictions**, look for `@accepttp` with the resident's ID. Removing an operator and stopping Follow are separate actions.
+
+Use [Regaining control](#regaining-control) to distinguish a tether from following, a relay or a Master assignment.
+
+## Follow someone nearby
+
+<Steps>
+
+1. In the [browser](/general-information/kor-hud/user-interface/), choose **Controller → Sensory → Refresh Sensory**. The scan covers 20 m. Check the resident’s name and ID before choosing **Follow**.
+2. Look for the **Following** row. It keeps the target's ID even if the name drops out of range.
+3. Choose **Stop following** and check that the row disappears. If the in-world **Follow** menu still shows a target instead of nearby names, choose **Unfollow** there and reopen the menu.
+
+</Steps>
+
+In-world, choose **Follow** on the running unit's main menu and select someone within 15 m. KOR tells that resident you are following. Reopen **Follow → Unfollow** to stop before choosing another target.
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/general-information/profiles-cold-swapping/" icon="right-caret">Account and profiles</LinkButton>
+  <LinkButton variant="minimal" href="/getting-started/menu-structure/subsystems/" icon="right-caret">Subsystems</LinkButton>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+</nav>

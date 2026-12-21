@@ -1,25 +1,33 @@
 ---
 title: "Report"
+description: "Read weather, power and connected devices in the in-world status whisper."
 ---
 
+Choose **Report** on the running unit or use `!status` with [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) on. **People nearby can hear this whisper.** For a private reading, open [Diagnostics](/general-information/kor-hud/user-interface/#find-a-control).
 
-This will spit out the units current status, and attachments within local chat. This is only within whisper distance. See below output.
+| In the report | What it means |
+| --- | --- |
+| Weather | [Local air temperature](/general-information/environment/) in °C and °F. |
+| Power Source | The cell or spring currently supplying the unit. |
+| Turns or charge | Remaining energy. A Nexus estimates [spring time](/general-information/controllers-and-power/#the-nexus-key). |
+| Power Rate and Remaining Time | Present draw and an estimate that can change as you move. |
+| Temperature under Power Source | The cell reading. For chassis temperature, open [Diagnostics → Thermal](/general-information/thermal-system/). |
+| Connected devices | Equipment the unit recognizes. Check [Light Bus](/general-information/light-bus/) for missing items. |
 
-**Kocore Industrial Sentient Systems** 
+## Example report
 
-**Weather**: 0.0°C (32.0°F) 
+Here is a shortened example for a Nexus with an attached HUD. The number of turns estimates time left. It does not count how many times another resident must wind the key.
 
-**Power Source**: Spring Power Key 
+```text
+Weather: 0.0°C (32.0°F)
+Power Source: Spring Power Key
+Turns: ~348
+Power Rate: 373 W
+Remaining Time: 0 days, 5 hours and 48 minutes
+Temperature: 0.3°C (32.5°F)
+Connected Device(s):
+- Spring Power
+- KOR HUD
+```
 
-**Turns**: ~348 Power Rate: 373 W 
-
-**Remaining Time**: 0 days, 5 hours and 48 minutes 
-
-**Temperature**: 0.3°C (32.5°F)
-
-**Connected Device(s)**:
-* Spring Power
-* Flosk 'Kobot' (KOR-50B-00-2705) (chassis)
-* NS Nanoconnectivity Interface 1.10
-* Flosk 'Kobot' (KOR-50B-00-2705) (horns)
-* KOR HUD
+On a battery or plasma model, look for **Power Level** with a percentage and stored energy in kJ. If a reading changes quickly, compare it with [controller history](/general-information/controller-history/).

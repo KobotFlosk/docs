@@ -1,19 +1,39 @@
 ---
-title: "Updating the System"
+title: "Updating the system"
+description: "Identify automatic service updates, in-world LSL updates and replacement HUDs or Overhead Titlers."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+Check **which part of KOR changed** before replacing any item.
 
+| What changed | What to do | How to confirm |
+| --- | --- | --- |
+| Service or backend | Wait for deployment to finish. Server changes apply automatically. | Check the completion notice and try the affected feature again. |
+| Controller scripts (LSL) | If prompted, visit the KOR Main Store in Koishuma. | Wait for the names of the updated scripts. Follow any reattachment prompt. |
+| HUD or Overhead Titler | Both require **26.02.14 or later**. KOR automatically requests a replacement for an older attachment. | Check your inventory, then wear the current version. |
+| Dashboard | Open a fresh session inside Second Life from the [worn HUD](/general-information/kor-hud/). | Verify a current reading and check **Customize** for hidden panels. |
 
-KOR performs all updates on the backend environment, so constant updating is not required. You will always have the latest updates when attaching the system.
+## LSL script updates
 
-### LSL Script Updates
-When LSL scripts require updating, the system prompts you upon attaching the controller. 
+1. Go to the **KOR Main Store in the Koishuma region**. The controller searches the region you are in.
+2. With [chat redirection enabled](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat), type [`!update`](/getting-started/command-reference/#update). Use `!update force` only to repeat the update when KOR reports that the controller is current.
+3. **Searching for update satellite** means discovery has started. Wait for the list of updated scripts and follow any reattachment prompt.
 
-If prompted:
-1. Go to a designated update location.
-2. Run the command `!update`.
+If you still see only the search notice, check that you’re in Koishuma and [ask support](/overview/need-help/#ask-for-help) for help locating the satellite.
 
-<Aside type="caution">
-If you do not update the controller, the system will prompt you to update on every attach, and your user experience may be degraded.
-</Aside>
+If a unit won't start during installation, let the installer finish and check [boot readiness](/general-information/controllers-and-power/#read-the-boot-checks) again.
+
+## HUD and Overhead replacement
+
+The [HUD](/general-information/kor-hud/) and [Overhead Titler](/secondary-systems-optional/kor-overhead/) each require **version 26.02.14 or later**. When an older attachment tries to connect, KOR automatically requests a replacement for that item.
+
+1. Look for the new attachment in your Second Life inventory. The request can happen before the item arrives.
+2. Take off the older copy and wear the new one. Touch the HUD to open its dashboard. For the titler, check **Devices → KOR Overhead**.
+3. If the replacement never arrives, [contact support](/overview/need-help/#ask-for-help) with the attachment name and version.
+
+Use `!update` only for the controller’s LSL scripts. It does not replace the HUD or titler.
+
+## Service announcements
+
+A **KOR Deploy** message announces a change to the service. The browser dashboard and in-world scripts have their own update schedules. Compare [feature availability and release notes](/development-docs/current-progress/) with the label on your installed model and HUD.
+
+For help, include the model, time, command and exact notice. Follow the [support checklist](/overview/need-help/#ask-for-help) before sharing a report.

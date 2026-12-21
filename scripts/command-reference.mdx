@@ -1,0 +1,18 @@
+import CommandList from '../../../components/CommandList.astro';
+
+<details id="try-a-command">
+<summary>How to use chat and serial commands</summary>
+
+<!-- chat intro -->
+
+**Serial commands** start with `/` and the [last four digits of your serial](/general-information/model-numbers-serials/). If your serial ends in `-1234`, type `/1234 menu` to open the menu or `/1234 grabchat` to restore chat redirection. Leave off `!` and `|`. Enter `/` and your four digits in **Find a command** to copy commands with your own suffix. **Show all** restores the example.
+
+</details>
+
+<Aside type="tip" title="Need to regain control?">
+  [Master assignment](/getting-started/rlv-ownership-functions/#regaining-control) · [Relay safeword](/getting-started/menu-structure/manage/rlv-relay/#release-relay-restrictions) · [Chat redirection](/getting-started/menu-structure/manage/rlv-relay/#chat-redirect-commands) · [Charger release](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction)
+</Aside>
+
+<CommandList />
+
+For a command that seems to do nothing, check the current state and active profile first. A widget or accessory command also needs its corresponding widget or device.

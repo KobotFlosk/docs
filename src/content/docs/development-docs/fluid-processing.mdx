@@ -1,60 +1,72 @@
 ---
-title: "Fluid Processing"
-description: "Work-in-progress documentation for KOR reservoirs, fluid collection, filtering, and disposal. Not yet released."
+title: "Fluid storage and transfers"
+description: "How KOR stores reservoirs, routes retainer intake, filters mixed fluids and calculates losses."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
-<Aside type="caution" title="Work in progress — not released">
-  Fluid processing is still in development and is **not available in the released system**. The behavior and settings described here may change before release.
-</Aside>
+Fluid processing is [released](/development-docs/current-progress/#feature-availability). Automatic transfers, fluid cooling and movement lubrication require both the service and active profile to enable fluids. Stored levels can remain visible with simulation off. Heat exchange also requires [HVAC](/development-docs/thermal-system/).
 
-The fluid system manages how fluids are collected, stored, used, and disposed of. It also works with the unreleased [Thermal System](/development-docs/thermal-system) to model cooling and the effects of mixed fluids.
+See [Managing coolant and lubricant](/general-information/fluid-processing/) for the in-world menus.
 
 ## Reservoirs and components
 
-| Part | Purpose |
-| --- | --- |
-| **Reservoir** | Stores fluid such as coolant or lubricant. Each reservoir has a primary fluid type. |
-| **Retainer component** | Collects fluid from external sources and holds it until a matching reservoir can accept it. |
-| **Disposal component** | Accepts unwanted fluid removed from a reservoir. |
+| Part | Scope | Purpose |
+| --- | --- | --- |
+| Reservoir | Controller | Holds fluid for one intended type. A new standard tank has 1,000 mL capacity, a 5 mL/s rate and the Ignoring filter. |
+| Retainer | Profile | Holds incoming fluid until a reservoir can accept it. Some profiles start with a 10 mL Consumer. |
+| Disposal | Profile | Collects separated fluid until it fills. |
+| Fluid definition | Profile | Defines a formulation, including properties such as color and scent. |
 
-The [Synthetic Womb](/secondary-systems-optional/synthetic-womb) is an optional attachment with a retainer component in the development implementation.
+Switching profiles changes the components and preferred formulations. The controller keeps its reservoirs and their contents.
 
 ## How fluids move
 
-The normal transfer path is **external source → retainer → reservoir → disposal**. Cooling and lubrication use the fluids held in reservoirs.
+Each running update uses elapsed time to process these steps in order.
 
-1. **Use and losses:** The system models coolant and lubricant use. The thermal design recirculates these fluids, with small losses from evaporation, leaks, or degradation. Lubricant consumption also increases with arousal.
-2. **Filtering:** A reservoir handles foreign fluids according to its filter setting, either leaving them alone, converting them, or moving them to disposal components.
-3. **Collection:** A retainer transfers matching fluid to a reservoir. If the reservoir is full, the fluid stays in the retainer until space is available.
+<Steps>
+
+1. Apply ongoing losses to the tanks.
+2. Convert same-type batches toward the profile formulation and apply each tank's filter.
+3. Transfer disposal offers to components with free space.
+4. Draw from retainers into the available reservoir space.
+
+</Steps>
+
+Disposal can free space for intake in the same update. Newly received fluid reaches the filter on a later pass. Walking and flying use lubricant separately.
 
 ## Reservoir filters
 
-Each reservoir can handle fluids other than its primary type in one of three ways:
+A **matching** batch has the intended fluid type even if its formulation differs from the active profile's. **Foreign** is the remaining volume. All filters gradually normalize matching batches to the profile's formulation.
 
-| Filter | Behavior |
+| Filter | Effect on foreign fluid |
 | --- | --- |
-| **Ignoring** | Leaves foreign fluids in the reservoir. |
-| **Converting** | Gradually turns foreign fluids into the reservoir's primary fluid type. |
-| **Disposing** | Pumps foreign fluids into available disposal components. |
+| Ignoring | Leaves the foreign volume in place. |
+| Converts | Converts the foreign share of a proportional sample into the intended formulation. |
+| Disposes | Offers foreign fluid only, up to the tank's rate limit, to disposal components. |
 
-Disposing prioritizes foreign fluids instead of removing a proportional sample of the entire mixture. Similarly, a reservoir draws matching fluid from a mixed retainer and leaves unwanted fluid behind.
+In a 90% coolant and 10% organic mixture, a 10 mL proportional sample converts 1 mL of organic fluid. Disposal can instead offer 10 mL of organic fluid if that much remains and the destination can accept it.
 
 ## Flow rates and capacity
 
-Each reservoir and component has a **flow rate**, which limits how quickly fluid can move. Transfers depend on the rate, elapsed time, available fluid, and free space at the destination.
+The mount dialog accepts capacities of 100–10,000 mL and initial rates above 0.0001 and up to 10 mL/s. The later rate selectors offer 1, 2, 5, 10, 15 or 20 mL/s.
 
-For example, if a reservoir can send **1 ml/s** but a disposal component can accept only **0.5 ml/s**, a transfer over **10 seconds** moves at most **5 ml**. The slower component sets the limit.
-
-The thermal development notes specify a default flow rate of **5 ml/s**, with a configurable range of **1–20 ml/s** per reservoir or component. These values are provisional.
+Each disposal requests at most its free space or rate × elapsed seconds, whichever is smaller. A tank sending 2 mL/s to a single disposal rated at 1 mL/s can move up to 10 mL in ten seconds. With only 3 mL free, it moves at most 3 mL.
 
 ## Mixed fluids
 
-A mixture of different fluids is called an **amalgam**. Its properties depend on the proportions of the fluids it contains.
+Retainers offer proportional samples. Non-full tanks divide the total by their relative rates before checking fluid types. A tank excludes types assigned to other installed tanks, even if those tanks are full. Organic and Unknown fluid can enter either standard tank.
 
-- **Cooling and lubrication:** The system uses weighted properties for mixtures. Contaminating a coolant reservoir changes its heat capacity and can reduce cooling effectiveness.
-- **Selective transfers:** Filters and retainers select the relevant fluid types at the available flow rate.
-- **Volume conservation:** Transfers account for the fluid removed from the source and added to the destination, including near-empty containers and high flow rates.
+For example, one retainer offers 8 mL of coolant and 2 mL of organic fluid to two equally rated tanks. Each receives an allocation of 4 mL coolant and 1 mL organic. The coolant tank accepts 5 mL and the lubricant tank accepts only 1 mL organic. The other 4 mL of coolant stays in the retainer.
 
-See [Thermal System](/development-docs/thermal-system) for coolant circulation, lubricant thermal mass, temperature-dependent losses, and cooling behavior.
+## Losses and movement
+
+The base loss rate is the reservoir rate divided by 10,000. Above 40% arousal the lubricant tank can add up to 0.004 mL/s at the default settings. KOR applies the result to each stored entry separately, scaled by elapsed seconds and its temperature multiplier. For reservoir temperature `T` in °C, let `x = max(T − 20, 0) / 40`.
+
+| Fluid | Multiplier |
+| --- | --- |
+| Coolant | 0.01 through 80 °C, increasing linearly to 0.012 at 200 °C and higher. |
+| Lubricant or Unknown | `0.1 × (1 + x)` |
+| Organic | `1 + 1.5 × x` |
+
+Walking or flying normally draws 0.01 mL per meter proportionally from the lubricant tank. Each uncovered meter adds 0.001 °C when a thermal stat exists. [Thermal exchange](/development-docs/thermal-system/#coolant-and-lubricant) uses circulating coolant and the full lubricant volume.

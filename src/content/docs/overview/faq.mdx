@@ -1,60 +1,104 @@
 ---
-title: "F.A.Q"
+title: "FAQ – Frequently asked questions"
+description: "Fix a failed boot, reconnect the dashboard, restore chat, and check batteries and other accessories."
 ---
 
+import { Aside } from '@astrojs/starlight/components';
 
+<Aside type="tip" title="Need to regain control right now?">
+  Open [Regaining control](/getting-started/rlv-ownership-functions/#regaining-control) for the wearer’s relay safeword, Master release, chat, follow and charger commands. Each releases a different kind of hold.
+</Aside>
 
-  <details>
-<summary>How do I get my NS battery to work with KOR?</summary>
+## Boot and connection
 
-    If you use an NS Battery, click on the battery to ensure it is inserted. If it is inserted, try reattaching it or running the command `|probe`. The system automatically detects the KOR Lith Battery during initial start-up and does not require a probe.
-  </details>
+<details>
+<summary>Can I still use my BYOC build?</summary>
 
-  <details>
-<summary>Is the KOR Controller NS compatible?</summary>
+[BYOC controllers](/kor-controllers/byoc/) stop working after **December 21, 2026**. Keep your build intact and use a [current KOR controller](/kor-controllers/overview/#check-the-release) instead. The free BYOC kit has no replacement offer. [Support](/overview/need-help/#ask-for-help) can help with setup.
+</details>
 
-    KOR is approximately 95% compatible with all Nanite System products. If an item does not function as expected, contact support.
-  </details>
+<details>
+<summary>Why won't my unit start?</summary>
 
-  <details>
-<summary>Does the KOR Controller have an RLV Relay?</summary>
+Touch the controller and look for an installer, update notice or failed condition. Open **Diagnostics → Power & boot**. Check installation, integrity, the model’s power source and its charge before trying again. A failed attempt can spend the reserve. If HERO took you offline, let [integrity repair](/secondary-systems-optional/hero-combat-system/#get-back-online) finish first.
 
-    Yes. The RLV Relay provides full customization for what objects, owners, creators, and sims have permissions over you.
-  </details>
+If the readings are stale, wait for a fresh connection. Follow a reattachment prompt after the installer finishes. If a [boot check](/general-information/controllers-and-power/#read-the-boot-checks) still fails, send [support](/overview/need-help/#ask-for-help) the exact notice and controller release.
+</details>
 
-  <details>
-<summary>Weather & Temperature?</summary>
+<details>
+<summary>What does “matrix connected…” mean?</summary>
 
-    KOR uses NS Weather stations and calculates heat based on your attachments. Temperature is not fully implemented yet.
-  </details>
+A running controller can announce **matrix connected on** followed by the region when it receives a new address for the KOR service. You may see this after a region change. Check **Online** and a fresh HUD reading separately. The message alone does not confirm an update or a successful boot.
+</details>
 
-  <details>
-<summary>What does 'matrix connected...' mean?</summary>
+<details>
+<summary>How do I reopen a missing or expired dashboard?</summary>
 
-    When you log in or teleport, you receive this message indicating that the controller has obtained a new URL to communicate with the back-end.
-  </details>
+Allow media in your viewer, then touch the main surface of the [KOR HUD](/general-information/kor-hud/). Keep the launch link private. Check [the window and connection](/general-information/kor-hud/user-interface/#fix-the-window-or-connection) if the page stays blank or read-only. Use **Customize** if only one panel is missing.
+</details>
 
-  <details>
-<summary>What about my Hive/Collective?</summary>
+<details>
+<summary>Can I open the dashboard in my own browser?</summary>
 
-    KOR supports Hives/Collectives. You can communicate with other members using `|hive` from anywhere across the Second Life Grid.
-  </details>
+No. The dashboard opens **only inside Second Life through the HUD**. Allow media in your viewer, wear the [KOR HUD](/general-information/kor-hud/) and touch its main surface. If your session expires, [open it again from the HUD](/general-information/kor-hud/user-interface/#fix-the-window-or-connection). Keep the launch link private.
+</details>
 
-  <details>
-<summary>How do I turn off the chat Redirect?</summary>
+<details>
+<summary>Does a KOR Deploy message mean my scripts are current?</summary>
 
-    Run the command `!releasechat` to release the RLV redirect. To turn this feature back on, use the last 4 digits of your serial number like this: `/2705 grabchat` (where 2705 is your serial number).
-  </details>
+A **KOR Deploy** notice is about the service. If the controller asks for new scripts, [run the update](/general-information/updating-the-system/#lsl-script-updates) at the **KOR Main Store in the Koishuma region**. A successful script update lists the scripts that changed.
+</details>
 
-  <details>
-<summary>Can I load the KOR Dashboard in my own browser?</summary>
+## Chat, control and permissions
 
-    Currently, you can only open the dashboard within Second Life. Future updates may allow users to manage their units outside of Second Life.
-  </details>
+<details>
+<summary>Does my KOR controller include an RLV relay?</summary>
 
-  <details>
-<summary>Help! My controller will not start up</summary>
+Yes. Verify [Viewer RLV](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) first. Under **Settings → RLV**, check **Enable relay**, the access mode, permissions and safeword. The object relay is optional. It is separate from chat redirection and the [operator list](/getting-started/rlv-ownership-functions/#choose-an-access-level).
+</details>
 
-    In most cases, the system auto-corrects errors. If it does not, reattach the system. Because the system runs on a server outside of Second Life, old data from a previous session may persist, requiring a second reattachment.
-  </details>
+<details>
+<summary>How do I stop an object's restrictions?</summary>
 
+Use your relay safeword or switch off **Enable relay** in **Settings → RLV**. Refresh **Active restrictions** and check which rules remain. [Release relay restrictions](/getting-started/menu-structure/manage/rlv-relay/#release-relay-restrictions) explains how to use the serial channel when chat redirection is off. Before using the object again, review **Settings → RLV → Permissions** and your access mode.
+</details>
+
+<details>
+<summary>How do I switch chat redirection on or off?</summary>
+
+Use **Settings → RLV → Chat redirection**. To stop redirecting while it is on, use `!releasechat`. To restore it as the wearer, use `/1234 grabchat` with your own [serial suffix](/general-information/model-numbers-serials/). Wait for the [routing confirmation](/getting-started/menu-structure/manage/rlv-relay/#chat-redirect-commands) and try `!menu` before entering anything private.
+</details>
+
+<details>
+<summary>How do I talk to my Hive or Collective?</summary>
+
+With the unit running, Hive available and chat redirected, use `!hive <message>` or `|hive <message>`. Replace the placeholder with your text. The first 300 bytes can be broadcast beyond nearby chat. Keep private details out. See [speech and Hive commands](/getting-started/command-reference/#communication) for local alternatives.
+</details>
+
+## Batteries, accessories and weather
+
+<details>
+<summary>How do I get an NS battery to work with KOR?</summary>
+
+First [match your model and release](/general-information/controllers-and-power/#which-power-source-do-i-need). [Trailblazer RC-2](/kor-controllers/trailblazer/) has a built-in battery. Legacy Trailblazer BETA and RC-1 units use an external battery. Nexus Key uses a spring.
+
+On an external-battery model, go offline, check that the cell is inserted and attached, then wait for its charge report. If the battery is missing, check [discovery and calibration](/general-information/light-bus/#check-an-external-battery). With chat redirection available, `!probe` requests discovery. A detected device can still be waiting for charge and capacity.
+</details>
+
+<details>
+<summary>Is KOR compatible with Nanite Systems accessories?</summary>
+
+Compatibility depends on the individual device and operation. Check the [Light Bus device list](/general-information/light-bus/#find-a-device), request **Info** and try the control you need. If a product appears but does not respond, include its name, release and the missing action in a [support request](/overview/need-help/#ask-for-help).
+</details>
+
+<details>
+<summary>Why do weather and temperature disagree with my viewer?</summary>
+
+**Ambient** comes from compatible local reports. The sky alone cannot supply it. **Chassis** and **Power cell** are separate temperatures. A dry 0 °C reading can indicate a missing report. After a region change, allow time for a [fresh reading](/general-information/environment/#check-the-air-around-the-unit).
+</details>
+
+<details>
+<summary>Why are my fans running below 40 °C?</summary>
+
+Where cooling is active, the fans can stay committed until the 30-second timer ends and the chassis reaches 37 °C or lower. Check **Diagnostics → Thermal** for the current state. See [how the fan stops](/general-information/thermal-system/#why-the-fan-is-still-running).
+</details>

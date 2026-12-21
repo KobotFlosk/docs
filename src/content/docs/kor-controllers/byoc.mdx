@@ -1,73 +1,87 @@
 ---
 title: "KOR BYOC (Build Your Own Controller)"
+description: "BYOC service pauses after December 21, 2026. Find the original build instructions and encrypted date stamp for system.main."
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
+<span id="service-pause" class="legacy-anchor"></span>
 
-This kit allows the user to make their own controller.
+<Aside type="caution" title="BYOC service pause">
+  **BYOC controllers stop working after December 21, 2026.** Keep your build intact. To continue using KOR, use a [current KOR controller](/kor-controllers/overview/#check-the-release) in its place. [Contact support](/overview/need-help/#ask-for-help) for setup help.
 
-<Aside type="caution">
-  All instructions must be followed exactly else the system will not function or unexpected behaviors may ensue. Perform all steps below on the ground.
+  The BYOC kit was free. No replacement controller is offered as part of the pause.
 </Aside>
 
-<Aside type="note">
-  **AS OF JAN 4, 2026:** BYOC does not require an external battery. BYOC is now a plasma-based system.
-</Aside>
+The original construction instructions and [encrypted date stamp in step 5](#encrypted-date-stamp) remain here for reference. Rebuilding the housing, adding a battery or reapplying the stamp cannot restore service during the pause.
+
+The **January 4, 2026** update switched Generic (BYOC) to an [internal plasma cell](/general-information/controllers-and-power/). Earlier builds use that cell too. The change required no external battery or rebuild. A compatible ionization charger supplies a full charge.
+
+## Original construction guide
+
+Build on the ground. Complete all six steps in order before wearing the controller. A misplaced script, duplicate prim name or missing description can prevent startup. Check the instructions supplied with the scripts for your version.
 
 ### Requirements
 
 <Aside type="caution">
-  **Minimum of 7 prims linked together.** (6 + 1 Root Prim)
-  
-  Prim(s) must have Next Owner permission set to **'Modify'** and **'Copy'** ONLY.
-  *(Else scripts will throw a debug message of "failed to start" upon dropping in)*
+  **Link at least seven prims** including one root and six children.
 
-  **Next owner permissions:**
-  * [x] Modify
-  * [x] Copy
-  * [ ] Transfer
+  Set **Next Owner** permissions on the prims to **Modify** and **Copy** only.
+  If a script reports “failed to start” when added, check permissions first.
+
+  <figure>
+    <img src="/images/gitbook/byoc-display.png" width="241" height="38" alt="Next owner permissions in the viewer with Modify and Copy checked and Transfer unchecked." />
+    <figcaption>Under **Next owner**, check **Modify** and **Copy**. Leave **Transfer** unchecked.</figcaption>
+  </figure>
 </Aside>
 
-- All prims containing scripts must have unique names:
-  - One prim must be named `'system.main'`.
-  - One prim must be named `'K_Surface'` (This is how others and yourself access the controller by touching).
-  - One prim must be named `'K_Storage'`.
-  - Rename the remaining 3 prims to something unique (e.g., `DS1`, `DS2`, `DS3`). They **CANNOT** all be named 'Object'.
+Name every scripted prim uniquely. Enter the names exactly, without quotation marks. Keep the three gateway prims separate from the other children.
 
-### Installation Steps
+| Prim | Purpose |
+| --- | --- |
+| Root | Default script location, with the exceptions below |
+| `system.main` | Main scripts and encrypted date stamp |
+| `K_Surface` | Touchable surface for the wearer and visitors |
+| `K_Storage` | Content, input, updater, animations and cards |
+| Three separate gateways | Give each a different name such as `DS1`, `DS2` and `DS3`. Do not leave them all named `Object`. |
 
-All scripts prefixed with 'KOR' (and 'KOCORE') should be placed in the **root prim** unless otherwise specified.
+## Installation Steps
+
+**For reference only.** [BYOC service pauses](#service-pause) after December 21, 2026. The date stamp is in step 5.
+
+Place scripts prefixed `KOR` or `KOCORE` in the **root prim** unless a step below names a different prim.
 
 <Steps>
 
-1. **'system.main' prim**
+1. **`system.main` prim**
 
    Place `system.main` and `keep.alive` scripts.
 
 1. **Gateway Prims**
 
-   Place `KOR.gateway` script in three separate prims without any other scripts.
+   Place one `KOR.gateway` script in each of the three gateway prims. Leave all other scripts out of those prims.
 
-1. **'K_Surface' prim**
+1. **`K_Surface` prim**
 
    Place `KOR.interact` script here.
 
-1. **'K_Storage' prim**
+1. **`K_Storage` prim**
 
    Place `KOR.content` and `KOR.input` scripts. Also place updater prim, animations, and notecards here.
 
-1. **Description**
+1. <strong id="encrypted-date-stamp">Description and encrypted date stamp</strong>
 
-   Place your encrypted token in the `system.main` prim description.
-   ```text title="Encrypted Token"
+   This stamp is for the original kit. It cannot restore [paused BYOC service](#service-pause). Copy the encrypted date stamp below, including the final `=`. In Second Life, edit the controller, enable **Edit Linked**, and select the `system.main` prim. Paste the token into its **Description** field.
+
+   ```text title="Encrypted Token" wrap
    z8/uKDmPH6iFLs5sEJqUeeX0ZIOd+eBLHHvIWtSAlME=
    ```
 
 1. **Finalize**
 
-   Pick up the object and attach to the **Chest** attachment point.
-
+   Pick up the object, attach it to **Chest** and [check the power source before booting](/getting-started/ready-to-begin/).
 
 </Steps>
+
+**Original build check.** With BYOC service active, touching `K_Surface` opened the menu. The original checks were the six child prims, script placement, next-owner permissions and the final `=` in the `system.main` description. Keep your build intact during the pause. For a separate character on an existing controller, use [Profiles and Cold-Swapping](/general-information/profiles-cold-swapping/).
 

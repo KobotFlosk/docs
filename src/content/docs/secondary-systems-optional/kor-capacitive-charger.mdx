@@ -1,58 +1,44 @@
 ---
-title: "KOR Capacitive Charger"
+title: "KOR capacitive charger"
+description: "Choose the charging mode for a compatible battery and check the connection before disconnecting."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
-
-### How does it work?
-This easy-to-use charger provides two functions of charging by simply sitting on the charger:
-
-- **Charge:** This allows for slow direct charging to the unit. (Less battery degradation).
-- **Capacitive Charge:** This allows for instant charging in a pinch. Any percentage your unit is at will be charged to 100% within seconds. 
-  <Aside type="note">K.I.S.S is not liable for damages!</Aside>
-- **Disconnect:** This will unlock motors and allow the unit to get off the charger.
-
-### Tweak the Charge Speed
-By sitting on the charger and clicking on **Settings** → **Toggle Charge Speed**, you can change how many KJ's will be charged to the unit per second.
-
-### Group Access
-First, you need to set a group on the charger. Once this is done, you can sit on the charger and navigate to **Settings** → **Group Access** to toggle the option **ON**.
-
-### Setting the Charger Color
-By default, the charger takes on the unit's Primary Color when the unit is placed on it. To change the charger's color:
-1. Set the unit's Primary Color to the desired color.
-2. Click **"Set Color"** on the charger. 
-3. The charger will save this color. 
-
-To revert to the unit's Primary Color, set the unit's color to white to reset the charger.
+Check [which power source your model uses](/general-information/controllers-and-power/#which-power-source-do-i-need) before sitting on the charger. Internal batteries support capacitive charging. Plasma cells use ionization for a full charge. A Nexus runs on spring tension.
 
 <figure>
-  <img alt="Kor capacitive charger" src="/images/gitbook/capacitive-charger.png" />
+  <img alt="KOR capacitive charging station" src="/images/gitbook/capacitive-charger.png" />
 </figure>
+
+<span class="legacy-anchor" id="how-does-it-work-1"></span>
 
 ## How does it work?
 
-This very easy to use charger provides two functions of charging by simply sitting on the charger.
+<Steps>
 
-* **Charge**: This allows for slow direct charging to the unit. Less battery degradation.
-* **Capacitive Charge**: This allows for instant charging in a pinch, any percentage your unit is at will be charged to 100% within seconds. K.I.S.S is not liable for damages!
-* **Disconnect**: This will unlock motors and allow the unit to get off the charger.
+1. Sit on the charger and choose **Charge** for ordinary charging or **Capacitive Charge** for a fast transfer to a compatible battery.
+2. Open **ACS → Interface status**. Check **Charger** and **Charging** separately. Confirm that the charge actually increases under **Diagnostics → Power & boot**.
+3. Choose **Disconnect** on the station. If you still can't move, [check the charger connection and servo restrictions](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction).
 
-### Can I tweak the charge?
-
-By sitting on the charger and clicking on **Settings** then clicking on the toggle **Charge Speed** you can change how many KJ's will be charged to the unit per second.
-
-### Can I have only a certain group control it?
-
-First you need to set a group on the charger. Once this is done you can sit on the charger and navigate to **Settings** then click on **Group Access** to toggle the option **ON**.
+</Steps>
 
 ## Settings
 
-### Setting the Charger Color
+<span class="legacy-anchor" id="can-i-tweak-the-charge"></span>
 
-By default, the charger takes on the unit's [*Primary Color* ](/getting-started/menu-structure)when the unit is placed on it. To change the charger's color, follow these steps:
+### Tweak the charge speed
 
-Set the unit's [*Primary Color* ](/getting-started/menu-structure)to the desired charger color. Click "**Set Color**" on the charger. The charger will save this color.
+Sit on the charger and use **Settings → Toggle Charge Speed** to change the rate.
 
-If you want the charger to revert to the unit's [*Primary Color*](/getting-started/menu-structure), set the unit's color to white to reset the charger.
+<span class="legacy-anchor" id="can-i-have-only-a-certain-group-control-it"></span>
+
+### Group access
+
+Assign a group to the charger before enabling **Settings → Group Access**.
+
+<span class="legacy-anchor" id="setting-the-charger-color-1"></span>
+
+### Setting the charger color
+
+Set your [primary color](/getting-started/menu-structure/manage/colors/) and select **Set Color** on the charger to save it. Use white to reset it to the unit's color.

@@ -10,7 +10,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "sync:handbook": "node scripts/handbook.mjs --write",
+    "check:handbook": "node scripts/handbook.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:search": "node scripts/check-search.mjs",
+    "validate": "npm run check:handbook && npm run check && npm run build && npm run check:docs && npm run check:search"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.0",
@@ -19,6 +24,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "parse5": "^7.3.0",
     "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,66 @@
+---
+title: "RLV ownership functions, operators and following"
+---
+
+<!-- start -->
+<span class="legacy-anchor" id="relinquishing-control-and-safe-word-commands"></span>
+
+## Regaining control
+
+Use the row that matches what happened. The wearer can use the [serial channel](/general-information/model-numbers-serials/) when chat redirection is off. Replace `1234` with your serial’s last four digits. **If your commands appear in local chat, stop before entering any personal word.**
+
+| I need to… | What to do | What to check |
+| --- | --- | --- |
+| Leave a Master assignment | As the wearer, use `!go-rogue` or `/1234 go-rogue` and confirm. | KOR notifies the former Master and removes their separate Owner grant, if any. Check [Operators](#add-change-or-remove-an-operator) and [teleport tethers](#check-teleport-tethers). |
+| Release an object | Use `!relay RED` or `/1234 relay RED` with your exact relay word. | Refresh [Active restrictions](/getting-started/menu-structure/manage/rlv-relay/#find-what-is-still-affecting-you). In **Settings → RLV**, check **Permissions** before using the object again. |
+| Restore ordinary chat or turn redirection back on | Use `!releasechat` to turn it off. Use `/1234 grabchat` or **Settings → RLV → Chat redirection** to restore it. | Wait for the [routing confirmation](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat). |
+| Stop following | Type `!unfollow` to request a stop. | If a name remains, use [Follow → Unfollow](/getting-started/menu-structure/follow/#if-a-target-is-still-listed). Check other holds if you still cannot move. |
+| Leave a charger | End the session at the station. If RLV leaves you stuck, use the [`!charger release` failsafe](/getting-started/command-reference/#charger-release) with chat redirection active. | Check [Charger, Charging and Servos](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction). A seat or relay can hold you independently. |
+
+### Using the RLV safe word
+
+`RED` is the default. A custom word is case-sensitive. The relay safeword releases object restrictions. Leaving a Master assignment requires the separate confirmation above.
+
+<span id="changing-the-safe-word" class="legacy-anchor"></span>
+
+Change the word in **Manage → RLV → Safeword** or [Settings → RLV → Configuration](/getting-started/menu-structure/manage/rlv-relay/#choose-how-objects-ask) and save. Keep the exact spelling somewhere private.
+
+## Who can control the unit?
+
+<!-- before ## Choose an access level -->
+<span id="access-tiers" class="legacy-anchor"></span>
+
+<!-- before ## Add, change or remove an operator -->
+<span id="rlv-functions-for-owner-and-master-access-tiers" class="legacy-anchor"></span>
+
+A **Basic** operator can change ordinary settings without a fresh approval for every action.
+
+### Owner and Master controls
+
+An assigned Master or an operator with an active Owner grant can use `/1234 relay` **without a word** to request the operator dialog. Its buttons still check permissions. **Subsystem** and **Core** open their menus. **Bolts** controls detachment. **Sit** lists objects within 5 m, **Stand** requests unsit and **Follow** opens the [resident list](/getting-started/menu-structure/follow/) within 15 m. The viewer, current state and other restrictions can affect the result.
+
+Only an **active Owner grant** creates a [teleport tether](#check-teleport-tethers). A Master needs that separate grant too. The tether asks the viewer to accept teleport offers from that operator automatically. See the [serial command list](/getting-started/command-reference/#ownermaster-commands) for speech, menu and shutdown syntax.
+
+Only the [Nexus Key (Doll Key)](/kor-controllers/nexus-key/#start-or-stop-a-pose) lets the key holder pose the wearer. The holder chooses **Pose → Stop** to end the animation. An Owner grant or Master assignment alone does not give you the holder’s **Pose** menu.
+
+<!-- before ## Respond to an access prompt -->
+<span id="kor-permission-system" class="legacy-anchor"></span>
+<span id="access-types" class="legacy-anchor"></span>
+
+<!-- after ## Respond to an access prompt -->
+<Aside type="caution" title="Permanent grants Owner access">
+  Choose **Permanent** only if you want this resident to manage users and issue [serial commands](/getting-started/command-reference/#ownermaster-commands). With RLV enabled, a [teleport tether](#check-teleport-tethers) can automatically accept their teleport offers. You keep control of your profile. Assigning a [Master](#assign-or-leave-a-master) is a separate step.
+</Aside>
+
+<!-- before ## Assign or leave a Master -->
+<Aside type="note" title="To end access now">
+  **Whitelist** and **Blacklist** govern who can ask for access. Changing either list leaves existing grants in place. For **One Time**, use **Revoke** when offered. For a **15 Minute** Power grant or a saved operator, [remove the entry in Settings → Operators](#add-change-or-remove-an-operator), save your changes and reopen the list to verify removal.
+</Aside>
+
+<!-- before ## Check teleport tethers -->
+If the former Master also had an **Owner** grant on this profile, confirming `!go-rogue` removes that grant too. Check **Settings → Operators** to verify the removal. Reconnect the HUD and [check teleport tethers](#check-teleport-tethers). If the grant is still listed, [remove it in Operators](#add-change-or-remove-an-operator).
+
+If chat redirection is off, use [`/1234 go-rogue`](#regaining-control) with your own serial suffix. The relay safeword alone leaves the Master assignment in place.
+
+<!-- before ## Follow someone nearby -->
+Use [Regaining control](#regaining-control) to distinguish a tether from following, a relay or a Master assignment.

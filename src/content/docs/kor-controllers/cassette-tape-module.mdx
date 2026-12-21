@@ -1,31 +1,32 @@
 ---
 title: "KOR Cassette Tape Module"
+description: "Boot the KOR Cassette Tape Module, control movement, eject the cassette and check its internal battery."
 ---
 
-
-**KOR CTM v1.1**
+The KOR Cassette Tape Module (CTM) uses an **internal battery**. Look for a compatible [capacitive charger](/secondary-systems-optional/kor-capacitive-charger/).
 
 <figure>
-  <img alt="KOR CTM v1.1" src="/images/gitbook/ctm-display.png" width="334" />
-
-<figcaption>KOR CTM v1.1</figcaption>
+  <img alt="KOR cassette controller and its face buttons" src="/images/gitbook/ctm-display.png" width="334" />
+  <figcaption>KOR CTM v1.1</figcaption>
 </figure>
 
----
+<span id="what-am-i-able-to-do" class="legacy-anchor"></span>
 
-### What am I able to do?
+<span id="buttons-on-a-running-unit" class="legacy-anchor"></span>
 
-Other users in-world will be able to interact with your tape module by simply touching the buttons on your back, or if they are an owner they can run the [commands](/getting-started/command-reference) to access your menus.
+## Cassette buttons
 
-**Buttons on the face of the controller:**
-* Play (starts/boots the unit)
-* Stop (halts the unit)
-* Eject (shuts down the unit and the cassette falls out)
+Other residents can touch the buttons on the module. A button press can announce the resident’s name in nearby chat.
 
----
+| Button | What happens |
+| --- | --- |
+| **Play** | Boots an offline unit. On a running unit, releases the cassette’s servo halt. [Other movement restrictions](/getting-started/menu-structure/subsystems/#choose-a-movement-level) can still apply. |
+| **Stop** | Halts the servos and leaves the unit running. Press **Play** to resume. |
+| **Eject** | Shuts down the unit and drops the cassette. If you see no cassette, check the power state and the region’s rez permissions. |
+| **Rewind**, **Forward**, **Record** | Announce a touch while the unit is running. These buttons do not record or play media. |
 
 ## Must knows
 
-This controller has **OPTIONAL** position saving which must be enabled by running the command [**!prsxyz**](/getting-started/command-reference) after booting and positioning your controller. Otherwise if you choose to not save the position you are free to move it about your avatar with no issue.
+Look for **CTM** on the module. Use [`K_Cassette` for notecards](/kor-controllers/overview/#where-to-put-notecards). Check the [power source table](/general-information/controllers-and-power/#which-power-source-do-i-need) before connecting equipment.
 
-* This controller has a **NON-REMOVABLE** Electric Battery.
+You can also use **Boot** on the controller or **Boot System** in the dashboard to [start an offline unit](/getting-started/ready-to-begin/). See [position saving](/kor-controllers/overview/#position-saving) for compatible housings.

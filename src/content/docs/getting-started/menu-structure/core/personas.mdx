@@ -1,31 +1,25 @@
 ---
 title: "Personas"
+description: "Load a speech notecard and use a dot shortcut to speak a saved line."
 ---
 
+Create a notecard named `persona.Dock` in the controller's inventory. Put a shortcut, a vertical bar and the spoken line on each row.
 
-Creating a custom persona enhances your chat tone and quick chat lines. The controller includes pre-loaded example personas in the '**K_Storage**' or '**K_Memory**' prim, depending on your controller model. These examples can be accessed for reference and modification to help you create your own personalized persona. 
+```text
+.ready|Ready for departure.
+.status|All systems online.
+```
 
-Use these as a starting point to understand the format and possibilities, and then tailor them to fit your unique style and preferences.
+For a voice sound, add the following optional line. Replace the whole placeholder with your sound’s UUID. The `talk` entry supplies audio when the unit speaks. A dot shortcut supplies text.
 
-1. **Creating a Persona Notecard:**
-    * When creating or modifying a persona notecard, it's important to name it correctly. Start with 'persona.' followed by a name of your choice. 
-    * For example, `persona.flosk` or `persona.my persona`. This naming convention ensures that your controller recognizes and correctly processes the notecard for your custom persona settings.
-2. **Customizing Your Persona:**
-    * Add elements like 'Talk' for chat tones (sound cues). Insert the UUID of your chosen sound. Example: `talk | UUID`.
-    * Personalize quick chat commands. Example: `.command | response`. This allows a typed command like `.ok` to produce a predefined chat response.
-    * Example: `.timber | Help I've fallen and can't get up!`
-3. **Uploading to the Controller:**
-    * Access the controller's edit menu and select 'Edit'.
-    * Check '**Edit Linked**' and navigate to the memory component, now labeled '**K_Storage**' (or '**K_Memory**' in Trailblazer controllers).
-    * In the '**Content**' tab, add your persona notecard.
-    * Activate the controller interface and navigate to the Personas section to select your custom persona.
+```text
+talk|<sound-UUID>
+```
 
-## Loading Custom Personas
+Use **Edit → Edit Linked** and select the [storage prim for your model](/kor-controllers/overview/#where-to-put-notecards), such as `K_Memory` on a Trailblazer or `K_Processor` on a Helix. Drop the card into **Content**. The menu uses the last part of the filename, so `persona.Dock` appears as **Dock**. Each line uses the first two fields. A later entry with the same key replaces the earlier one.
 
-To load the persona notecard you created, follow these steps in the menu:
+## Loading custom personas
 
-* Go to the '**Core**' section in your controller's menu.
-* Navigate to '**Personas**'.
-* Select the name of the notecard you created, like `persona.flosk` would be shown as flosk in the dialog button.
+Choose **Core → Personas → Dock** in-world or **Settings → Personas → Load** in the browser. **Persona requested** confirms that the request was sent. Wait for the in-world activation message.
 
-This action activates your custom persona, setting it as the new default. Remember, the name of the notecard you choose here is what determines which persona settings are loaded.
+With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) on, type `.ready` exactly. Nearby residents should hear *Ready for departure.* The shortcut skips [speech filters](/getting-started/menu-structure/core/filters/). A newly selected persona replaces the previous one across [profiles](/general-information/profiles-cold-swapping/).

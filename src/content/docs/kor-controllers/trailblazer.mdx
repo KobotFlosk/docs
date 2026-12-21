@@ -1,19 +1,28 @@
 ---
 title: "KOR Trailblazer"
+description: "Current Trailblazer RC-2 has a built-in battery. Find external battery instructions for legacy BETA and RC-1 releases."
 ---
 
+import { Aside } from '@astrojs/starlight/components';
 
-KOR's Flagship Controller.
+<Aside type="tip" title="Current release · RC-2">
+  **Trailblazer RC-2 has a built-in battery.** You do not need to buy or attach an external battery. Use a compatible [capacitive charger](/secondary-systems-optional/kor-capacitive-charger/).
+</Aside>
+
+**Spine** is the recommended attachment point for the controller. Check the release on the controller or its notecard. If you only know the controller ID, [ask support](/overview/need-help/#ask-for-help) to confirm the release.
 
 <figure>
-  <img alt="KOR's Flagship Controller" src="/images/gitbook/trailblazer-display.png" />
-
-<figcaption>KOR's Flagship Controller</figcaption>
+  <img alt="KOR Trailblazer controller" src="/images/gitbook/trailblazer-display.png" />
 </figure>
 
-### Must Knows
+## Must knows
 
-This controller has **OPTIONAL** position saving which must be enabled by running the command [**!prsxyz**](/getting-started/command-reference) after booting and positioning your controller. Otherwise if you choose to not save the position you are free to move it about your avatar with no issue.
+Use [`K_Memory`](/kor-controllers/overview/#where-to-put-notecards) for persona and filter cards. Open [Power & boot](/general-information/controllers-and-power/#read-the-boot-checks) to confirm the source, charge and reserve status. See [position saving](/kor-controllers/overview/#position-saving) for compatible housings.
 
-* This controller **REQUIRES** a battery. Battery is only included as a 'kit' if purchased in-world. Otherwise Marketplace sales require a separate purchase.
-* Nanite System Batteries are compatible.
+## Legacy BETA and RC-1
+
+Only these earlier Trailblazers need a compatible external battery. Some original in-world kits included one. The original Marketplace listing required a separate battery.
+
+1. With the unit **offline**, attach the external battery to **Chest**. For a Nanite Systems battery, check that the cell is inserted. If both a linked and a separate battery are present, the linked source takes priority.
+2. If you see **Waiting for battery calibration**, wait for the [Light Bus charge and capacity report](/general-information/light-bus/#check-an-external-battery). With chat redirection on, use [`!probe`](/getting-started/command-reference/#probe) if the battery never appears.
+3. Check **Diagnostics → Power & boot** before booting. A newly discovered battery can still be calibrating.

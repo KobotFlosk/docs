@@ -1,40 +1,24 @@
 ---
 title: "KOR Echo"
+description: "Adjust the Echo plasma cell's capacity and check its charge."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import AdjustPlasma from '../../../components/AdjustPlasma.mdx';
 
+The Echo uses an **internal plasma cell**. For a full charge, use a compatible ionization charger. [Ordinary charging](/development-docs/what-is-efficacy/#plasma-cells-and-direct-transfers) slows near 70% and can stop earlier.
 
-<figure>
-  <img alt="Echo" src="/images/gitbook/echo-display.png" width="334" />
-</figure>
-
-### Increasing Time
-
-<Aside type="note">
-By default every KOR Echo will be preloaded to 1 day capacity.
-</Aside>
-
-You can either click on the controller itself, or you can run the command **!menu** *(You will need to click on devices within the menu)* or **!menu devices** to bring you straight there.
-
-Look for the device named '**Internal Power Cell**' once located click on the device.
-
-Within this menu you will have the option to **Adjust Power** inside this menu you will be presented with this dialog.
+The Echo’s ring changes speed and glow as you move. The housing and ring use PBR materials. Check **Power Core** on the HUD dashboard for the actual charge.
 
 <figure>
-  <img alt="Power Capacity Adjuster" src="/images/gitbook/power-cell-adjuster.png" />
-
-<figcaption>Power Capacity Adjuster</figcaption>
+  <img alt="KOR Echo plasma controller" src="/images/gitbook/echo-display.png" width="334" />
 </figure>
 
-<Aside type="note">
-If increasing the capacity beyond the original 24 hours, you will be required to charge. There is no maximum to how long your controller can last.
-</Aside>
+## Increasing time
 
-## Must Knows
+The Echo’s factory capacity is **one day (24 hours)**. Actual runtime depends on the charge left and how much power you use. Check **Diagnostics → Power & boot** for your current reading.
 
-This controller has **OPTIONAL** position saving which must be enabled by running the command [**!prsxyz**](/getting-started/command-reference) after booting and positioning your controller. Otherwise if you choose to not save the position you are free to move it about your avatar with no issue.
+<AdjustPlasma />
 
-* This controller has a **NON-REMOVABLE** Plasma Cell.
-* This being a plasma based controller electric chargers are not effective at charging this controller to 100%. You will only be able to reach an approx. 70% (68.6% actual) of charge with **ANY** electric charger.
-* Plasma based chargers from K.I.S.S are required for this controller to be charged to 100%.
+## Must knows
+
+Use [`K_Storage`](/kor-controllers/overview/#where-to-put-notecards) for persona and filter cards. See [position saving](/kor-controllers/overview/#position-saving) to keep the unit aligned after fitting it.

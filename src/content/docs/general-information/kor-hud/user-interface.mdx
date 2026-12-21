@@ -1,20 +1,108 @@
 ---
-title: "User Interface"
+title: "Use the HUD dashboard"
+description: "Arrange the browser dashboard, find a control and tell a lost HUD connection from read-only access."
+# Source: ext_docs/players/dashboard.md (npm run sync:handbook)
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { LinkButton, Steps } from '@astrojs/starlight/components';
 
+The dashboard opens **only inside Second Life through the [KOR HUD](/general-information/kor-hud/)**. In this guide, “browser” means the HUD’s built-in browser. External browsers and standalone sign-in are unavailable. For a missing or expired session, [reopen the dashboard from the HUD](#fix-the-window-or-connection).
 
-<Aside type="note">
-  The User Interface is still under development. This is a simple dashboard with select features enabled for customization.
-</Aside>
+Touch the main surface of your Second Life HUD to open the browser. Look for **System Overview** and **Last sync**. Use the circular arrow **Refresh telemetry** for a new reading. If the page list is hidden, open **Navigation**. Select the **KOR** logo to return to the dashboard.
+
+Touch the **controller itself** for the in-world menu. If it shows **Boot**, [start the unit](/getting-started/ready-to-begin/) to reach **Manage**, **Subsystem**, **Core** and **Devices**. The browser’s **Controller** page opens different tools.
+
+[Page list](#find-a-control) · [Panel shortcuts](#open-details-from-a-dashboard-panel) · [Storage and Sensory](#find-a-notecard-or-nearby-resident) · [HUD buttons](#open-a-dialog-from-the-hud) · [Layout](#make-the-readings-you-need-easier-to-see) · [Connection help](#fix-the-window-or-connection)
+
+## Find a control
+
+| Where | What you can do |
+| --- | --- |
+| **Dashboard** | Boot, shut down or switch [subsystems](/getting-started/menu-structure/subsystems/) under **System Controls**. Check [power and runtime](/general-information/controllers-and-power/) under **Power Core**. |
+| **Devices** | Check [equipment](/getting-started/menu-structure/devices/), save supported device fields or ask a [Light Bus accessory](/general-information/light-bus/) for details. |
+| **Controller** | Look for a notecard in **Storage**. **Sensory** scans for nearby residents within 20 m and offers [Follow](/getting-started/rlv-ownership-functions/). |
+| **Diagnostics** | Read the event log under **Overview**, then choose **Thermal**, **Power & boot**, **Integrity**, **Fluids** or [History](/general-information/controller-history/). |
+| **ACS** | Inspect [interference](/secondary-systems-optional/hero-combat-system/) and filter the signal list. |
+| **Tesseracts** | Check [travel history](/general-information/tesseracts/). |
+| **Settings** | Choose [Operators](/getting-started/rlv-ownership-functions/), [Personas](/general-information/profiles-cold-swapping/) or [RLV](/getting-started/menu-structure/manage/rlv-relay/). |
+| **Account menu** | Select your avatar beside the bell to open [Profile](/general-information/profiles-cold-swapping/), toggle **Sound** or **Sign out**. The bell opens **Notifications**. |
+
+For a name such as *PowerService* or *HvacService* in an in-world notice, look it up in the [service guide](/general-information/services/).
+
+## Open details from a dashboard panel
+
+| Select on the dashboard | What opens |
+| --- | --- |
+| **Power Core → Power draw** | A list of consumers in watts. Choose **Power & boot diagnostics** to see [boot readiness](/general-information/controllers-and-power/#read-the-boot-checks). |
+| **Devices** → a device name | That device's card. **View all** opens the full list. |
+| **Thermal Monitor → Cooling** | [Thermal diagnostics](/general-information/thermal-system/), including fan state and sensor readings. |
+| **HERO Integrity → Impacts** | [Integrity and impact history](/secondary-systems-optional/hero-combat-system/). |
+| **Fluids → Details** | [Fluid readings](/general-information/fluid-processing/). To change a tank's settings, use **Manage → Fluids** on the running controller. |
+| **Input Activity → View input history** | [Saved input totals](/general-information/controller-history/). For a single recent sample, move over the live chart or focus it and use the arrow keys. |
+
+## Find a notecard or nearby resident
+
+Open **Controller**. Choose **Refresh Storage** after adding a notecard or **Refresh Sensory** to scan for residents again. Each list offers **Search by name or ID** when it has more than five entries. If a refresh fails, the list can still show earlier results.
+
+- **Storage** shows the full notecard name and ID. To load a [persona](/general-information/profiles-cold-swapping/#choose-a-persona-or-speech-filter), open **Settings → Personas**. For a speech filter, use **Core → Filters** in-world. Testers can use chat for [widgets](/general-information/widgets/).
+- **Sensory** offers **Follow**. To grant access instead, use **Settings → Operators → Add nearby**. [Following and operator access](/getting-started/rlv-ownership-functions/) work independently.
+
+## Open a dialog from the HUD
+
+When your running unit's HUD shows two rows of six buttons, count from the left within each row. These buttons open Second Life dialogs. Touch the main HUD surface away from the buttons and gauges for the browser.
+
+| Position | Upper row | Lower row |
+| --- | --- | --- |
+| 1 | **Manage** for unit settings | **Subsystem** |
+| 2 | **Core** for speech cards and QT History | **Devices** |
+| 3 | **Resources** and a help display | **Follow** |
+| 4 | **Subsystem** | **HERO** |
+| 5 and 6 | **Subsystem** | No action |
+
+Touch the help display to dismiss it. If the buttons are hidden, touch the running controller and choose **Devices → your HUD → Maximize**. If you see **Access denied**, check [who controls the profile](/getting-started/rlv-ownership-functions/#assign-or-leave-a-master).
+
+## Make the readings you need easier to see
+
+<Steps>
+
+1. Choose **Customize**. Drag panels or use the up and down arrows.
+2. Pick **Auto** for panels that can share a row, **Full width** for a graph you want to inspect, or **Hidden** to take a panel off the dashboard. Leave at least one available panel visible.
+3. Select **Save layout**. For the original arrangement choose **Reset**, then **Save layout**.
+
+</Steps>
+
+The layout stays in this browser when it can save local preferences. Hiding **Thermal Monitor** leaves cooling unchanged. If a panel is missing even from **Customize**, check **Diagnostics** for the corresponding readings. Some panels depend on which systems are reporting.
+
+On **Input Activity**, choose the last 15, 30 or 60 **samples** and select a label to show or hide a line. For a time range such as the last hour, use **View input history**.
 
 ## Moving the UI
-By clicking and holding the top or the sides, you are able to drag the interface around your screen. Wherever you leave it is where it will stay until moved again.
 
-<Aside type="tip">
-  If you lose the UI or it goes off-screen, use the command `!reset ui` to reset it back to the middle of your screen.
-</Aside>
+If your HUD shows a draggable frame, press and hold the track at the edge of the window for more than half a second, drag the surface and release. Older HUDs use the top or sides. A quick tap can close the surface. Reopen it to check the saved position.
+
+With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, `!reset ui` recenters the surface. A **Move Media** button is not available on every HUD. Use **Customize** to rearrange panels *inside* the window.
 
 ## Resizing the UI
-If you want to resize the UI interface, refer to the SL dialog that pops up when you open the interface. When you click on **Scale**, it allows you to scale it on the X or Y axis if the window is too small for your monitor.
+
+<Steps>
+
+1. Open the HUD browser and keep it visible. Use the media dialog or enter `!hud menu` with chat redirection active.
+2. Choose **Scale Media** (called **Scale** on some versions). Adjust one axis with **X+**, **X−**, **Y+** or **Y−**. Use **XY+** or **XY−** to adjust both together.
+3. Choose **Save** to remember the scale or **Restore** to return to the saved setting. Reopen the surface and check the fit.
+
+</Steps>
+
+If those buttons are missing, check your HUD version with [support](/overview/need-help/#ask-for-help).
+
+## Fix the window or connection
+
+- **Window missing or off center** — Check that your viewer allows media. With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, use `!show hud` once the unit is running and `!reset ui` to recenter the browser. While the window is open, `!hud menu` opens its media controls.
+- **Session expired** — Reopen the dashboard from the HUD to start a new session. Keep the launch link private. Use **Sign out** to end the browser session.
+- **Connection lost** — The dashboard can still show old values. Check the HUD, select **Retry** and wait for fresh readings before repeating an action.
+- **Access check unavailable** — Use **Retry** to refresh your identity.
+- **Access denied or read-only** — If another resident is the [Master of your profile](/getting-started/rlv-ownership-functions/), the HUD can block a new launch. An open dashboard can switch to **Read-only access**.
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/getting-started/ready-to-begin/" icon="right-caret">Getting started</LinkButton>
+  <LinkButton variant="minimal" href="/overview/need-help/" icon="right-caret">Help and updates</LinkButton>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+</nav>

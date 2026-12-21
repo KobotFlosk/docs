@@ -1,0 +1,68 @@
+---
+title: "HERO damage, repair and ACS interference"
+---
+
+<!-- start -->
+<span id="what-is-hero" class="legacy-anchor"></span>
+
+**HERO** stands for **Hybridized Elite Robotic Operatives**. It tracks a controller’s integrity in combat. The default is off until enabled. On a running unit choose **Manage → HERO** and check the setting before entering combat. For a depleted unit, jump to [Get back online](#get-back-online).
+
+<!-- before ## Check a hit -->
+<span id="how-does-it-work" class="legacy-anchor"></span>
+
+<!-- after ## Get back online -->
+Check **Diagnostics → Integrity → Boot minimum**. Use the [legacy recovery steps](#legacy-recovery-at-10-integrity) only if your kit’s own instructions specify 10% integrity. HERO checks integrity separately from [battery charge and auxiliary power](/general-information/controllers-and-power/#read-the-boot-checks).
+
+### Recovery at 20% integrity
+
+<!-- before ## Read the ACS Monitor -->
+### Legacy recovery at 10% integrity
+
+**Only for kits whose instructions specify 10% recovery.** At zero integrity, the unit repairs itself and automatically reboots at **10% integrity** within 20 seconds. Repair further as soon as you can, then recheck integrity before returning to combat.
+
+## Damage multipliers
+
+The default impact estimate is a game calculation. Use the projectile’s mass up to the target’s mass. If the projectile’s mass is unavailable or nonpositive, KOR uses the target’s mass. Head-on motion increases the effective speed, and moving together reduces it.
+
+| Projectile material | Factor | Estimate at an impact value of 200 |
+| --- | ---: | ---: |
+| Flesh | 10% | 0.25 |
+| Glass | 90% | 2.25 |
+| Metal | 200% | 5.00 |
+| Plastic | 50% | 1.25 |
+| Rubber | 30% | 0.75 |
+| Stone | 120% | 3.00 |
+| Wood | 100% | 2.50 |
+| Other or unknown | 75% | 1.875 |
+
+**Estimated points = limited mass × effective speed × material factor ÷ 80.** The two scale factors are 10 and 8. An impact can appear in history even when no integrity is lost.
+
+### Reading the original impact diagram
+
+Use the paths A–D and the material legend in the artwork. **The red totals in the illustration precede the current scaling.** The table below shows each hit before a shield absorbs any damage. Compare these estimates with the impact history. Your actual integrity loss may be lower.
+
+<figure>
+  <a href="/images/hero-combat-system.png" aria-label="Open the original HERO impact diagram at full size">
+    <img src="/images/hero-combat-system.png" width="2284" height="1404" loading="lazy" alt="Four metal projectiles approach a moving unit from different angles. A is nearly head-on, B slightly head-on, C perpendicular and D slightly from behind." />
+  </a>
+  <figcaption>Original HERO diagram. Select the illustration to enlarge it.</figcaption>
+</figure>
+
+| Path | Mass × effective speed | Original metal total | Before shields |
+| --- | ---: | ---: | ---: |
+| A · nearly head-on | 2 × 109 = 218 | 436 | **5.45** |
+| B · slightly head-on | 2 × 103 = 206 | 412 | **5.15** |
+| C · perpendicular | 2 × 100 = 200 | 400 | **5.00** |
+| D · slightly from behind | 2 × 97 = 194 | 388 | **4.85** |
+
+For A, the unit’s movement contributes 90% of 10 m/s to the projectile’s 100 m/s. With both objects moving, the contribution is the target speed times `(angle − 90°) ÷ 90°`. With only one moving, use its speed. The default estimate for A is `218 × 2 ÷ 80 = 5.45` points.
+
+### Compatibility
+
+- The impact rule requires effective speed above 1. Recognized ATOS and VICE messages can use their own values. The `meleedamage` rule uses 30 points. A supported ATOS name can also carry a signed repair amount. A product name alone cannot establish that its repair table, weapon or other actions work.
+- On a compatible attached shield, state 0 provides no protection. State 1 blocks ACS interference. State 2 or higher can also absorb eligible HERO projectile damage. Direct adjustments take a different path.
+- The diagram assumes 1,000 points. Maximum integrity is the rounded product of base points and the capacity multiplier. For example, a base of 1,000 at 1.2 gives 1,200 points. At 75% a unit has 900 left. A 60-point loss leaves 840, or 70%.
+- Check the readings before and after using a repair device. A Light Bus `heal` value is a percentage, while numeric `repair` is a fraction. Report the model, release and observed result to [support](/overview/need-help/#ask-for-help) if they disagree.
+
+<!-- end -->
+For the wire format see [ACS protocol](/development-docs/acs-protocol/), the [charging exchange](/development-docs/charging/) and [charge efficacy](/development-docs/what-is-efficacy/).

@@ -1,23 +1,19 @@
 ---
-title: "Fetch Segments"
+title: "Kori fetch segments"
+description: "Select the fields your in-world object needs and distinguish controller data from device and subsystem readings."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+Supply names or single-key objects in the [Kori request](/development-docs/kor-api/#request-fields). Use `include` or `exclude` to limit fields. Several subscribers can contribute entries to one list. Check that the expected segment and fields are present after assembling the response.
 
+The examples below pair a request with **decoded** `data`. The values are illustrative. Replace `0123456789ab` with the last group of the owner's UUID and [assemble the reply](/development-docs/kor-api/#scripting-with-kor) before reading fields.
 
-<Aside type="caution">
-**Important Note:** The information on this page is subject to change as the API evolves. Please build in flexibility to accommodate potential updates.
-</Aside>
+**Choosing fields.** For an object such as `identify`, `include` selects keys and `exclude` removes keys afterward. For lists such as `devices` or `subsystems`, the outer keys are row numbers. A flat `include` of field names can give an empty result. Fetch the list and select fields within each row in your script.
 
-Each segment name or JSON object will be specified in response by key with returned value. Fetch segments as JSON objects can specify **"include"/"exclude"** params to limit the data that can be returned.
+## Colors
 
-### "colors"
-* color: Main system color
-* color-2: Secondary color
-* color-3: Tertiary color
-* color-4: Quaternary color
+The `colors` segment supplies the active profile's primary and three additional colors. For example, after decoding `data` you might see this palette.
 
-```json Example
+```json
 {
   "colors": {
     "color": "<1.00000, 0.00000, 0.00000>",
@@ -28,67 +24,138 @@ Each segment name or JSON object will be specified in response by key with retur
 }
 ```
 
-### "identify"
-* id: Uniquely assigned controller identifier
-* serial: KOR assigned Unit Serial
-* controller: Controller currently active
+## Identify
 
-```json Example
+Use `identify` for the controller ID, serial, model and designation. The [account serial](/general-information/model-numbers-serials/) persists across profile changes. The controller ID identifies the hardware. The displayed designation can change with the profile.
+
+```json
+{"id":"0123456789ab","handle":"unit-01","fetch":["identify"]}
+```
+
+```json
 {
   "identify": {
-    "id": "1444f86e-43ef-c7ad-674c-03166ab5198e",
-    "serial": "KOR-50B-00-2705",
-    "controller": "Echo"
+    "id": "00000000-0000-4000-8000-000000000001",
+    "serial": "KOR-50B-D1-1234",
+    "controller": "Echo",
+    "designation": "Demo"
   }
 }
 ```
 
-### "devices"
-#### All Devices:
-* uuid: Object Root
-* deviceName: Object Name
-* thermalStat: Thermals applied (managed by HVAC)
-* powerRate: Power utilized by device
-* isNanite: True if device was added via Lightbus
-#### Power Devices
-* charge: Current charge value in Joules
-* chargeCapacity: Maximum charge value in Joules
-* powerType: Plasma/Battery/Tension
+## Devices
 
-```json Example
+### All devices
+
+`devices` collects connected equipment. Inspect the object UUID, device name, thermal data and `powerRate` when supplied. Individual devices can return different fields. Check for a power source separately.
+
+```json
+{"id":"0123456789ab","handle":"gear-01","fetch":["devices"]}
+```
+
+```json
 {
   "devices": [
     {
-      "uuid": "b380fa85-3349-477d-5a60-0c21c33c71f0",
-      "deviceName": "Plasma Power Cell",
+      "uuid": "00000000-0000-4000-8000-000000000002",
+      "name": "Plasma Power Cell",
       "thermalStat": {
         "objectMass": 12,
-        "energyJoules": 20892,
-        "temperature": 0.9076666666666514
+        "energyJoules": 26711,
+        "temperature": 1.3925833333333342,
+        "temperatureHistory": []
       },
       "powerRate": 0,
       "isNanite": true,
-      "charge": 72875234,
-      "chargeCapacity": 85196800,
+      "charge": 9458330,
+      "chargeCapacity": 10000000,
       "powerType": "Plasma"
     }
   ]
 }
 ```
 
-### "subsystems"
-* id: Subsystem identifier
-* label: Subsystem label/name
-* running: True if subsystem is active
-* power: Joules per second
+Use `uuid` for the root object and `name` for the display label (previously documented as `deviceName`). `isNanite` identifies a Nanite device. A power device can add the last three fields. `thermalStat.energyJoules` records thermal energy separately from stored charge.
 
-```json Example
+### Power devices
+
+`power` reports source properties and consumption. Use `charge` and `chargeCapacity` in joules. A source can be a battery, plasma cell or spring. See [controller models](/general-information/controllers-and-power/) for the matching power source.
+
+```json
 {
-  "subsystems": {
-    "id": "subsys.audio",
-    "label": "Audio",
-    "running": true,
-    "power": 38
+  "id": "0123456789ab",
+  "handle": "power-01",
+  "fetch": [{"power": {"include": ["source"]}}]
+}
+```
+
+```json
+{
+  "power": {
+    "source": {
+      "charge": 9458330,
+      "chargeCapacity": 10000000,
+      "powerType": "PLASMA",
+      "capabilities": ["IONIZATION"],
+      "thermalStat": {
+        "objectMass": 12,
+        "energyJoules": 26711,
+        "temperature": 1.3925833333333342,
+        "temperatureHistory": []
+      }
+    }
   }
 }
 ```
+
+The active source uses the enum name (`BATTERY`, `PLASMA` or `TENSION`). Device rows use `Battery`, `Plasma` or `Tension`. Check that `source` exists and capacity is positive before computing `100 × charge ÷ chargeCapacity`. Omit the projection for available `metrics.current` and `metrics.usage`. Try the [multipart LSL reader](/development-docs/example-scripts/#read-a-multipart-power-report).
+
+## Subsystems
+
+For each row of `subsystems`, read `id`, `name`, `powerRate` and `running`. Use `name` where older samples read `label`. The active state can differ from the dashboard preference during a temporary restriction.
+
+```json
+{
+  "id": "0123456789ab",
+  "handle": "systems-01",
+  "fetch": ["subsystems"]
+}
+```
+
+Here is one of the rows you might receive. Match the ID instead of assuming Core is first.
+
+```json
+{"subsystems":[{"id":"subsys.core","name":"Core","powerRate":60,"running":true}]}
+```
+
+## Other segments
+
+| Segment | What to check |
+| --- | --- |
+| `diagnostics` or `diags` | HERO status and integrity. Compare the percentage with the [impact record](/secondary-systems-optional/hero-combat-system/). |
+| `rlv` | Relay and enforced restrictions. |
+| `AcsService` | Active interference. |
+| `components` | Fluid components. Reading a snapshot leaves the reservoir level unchanged. |
+| `services` | Active subscribers can supply service names. |
+| `config` | Controller configuration. |
+| `setting` | Read using the same scope and store as the write. Check persistence with a fresh request. |
+
+## Scoped settings
+
+Use `account`, `profile` or `controller` for the segment’s `store`. The scope is the object `creator`, `owner`, `combo` (creator and owner together) or `global`. An unrecognized scope falls back to global. The key can be a single string or a path. This read uses a default when the value is absent.
+
+```json
+{
+  "id": "0123456789ab",
+  "handle": "panel-02",
+  "fetch": [{"setting": {
+    "store": "profile", "scope": "combo", "key": ["panel","units"], "default": "J"
+  }}]
+}
+```
+
+Fetch accepts `def` or `default`. A `store` request uses `val` or `value`. Omitting both does not delete the key. The `stereotype` store has no backing handler here, even if the response looks successful.
+
+## Verify effects
+
+A successful reply alone cannot confirm an operation. In particular, a component deposit or generic fluid event is insufficient proof of a transfer. Use [supported intake and filtering](/general-information/fluid-processing/) and verify the resulting levels.

@@ -1,45 +1,30 @@
 ---
-title: "Filters"
+title: "Speech filters"
+description: "Create a filter notecard and test word replacement in redirected chat."
 ---
 
+import { Steps } from '@astrojs/starlight/components';
 
-Word Replacements modify how your unit speaks during conversation. These filters allow certain keywords or phrases to be automatically converted into synthetic-styled language. They are useful for flavoring dialog or maintaining character tone consistently across all responses.
+In **Edit → Edit Linked**, select your [controller’s storage prim](/kor-controllers/overview/#where-to-put-notecards) and open **Content**. Use a plain notecard with one vertical bar between the original and replacement.
 
-The controller supports a set of example replacements that are read from a notecard named:
+<Steps>
 
-`filters.WR`
+1. Add a notecard named `filter.Dock` to your controller inventory. Use the singular prefix `filter.` and put one pair on each line.
 
-You can find the example notecard already loaded in your controller's `K_Storage` , `K_Memory` or `K_Kore` prim depending on your controller model. Use this as a reference to build your own.
+   ```text
+   hello|Greetings
+   ready|standing by
+   I know|This Kobot knows
+   sorry|Kobot apologizes
+   ```
 
-**Format of Word Replacements:**
+2. On the running unit, choose **Core → Filters → Dock** and wait for activation.
+3. With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, say *hello crew*. Listen for *Greetings crew*.
 
-Each entry in the notecard follows this format:
+</Steps>
 
-```
-original | replacement
-```
+Ordinary words match without regard to capitalization. [Persona shortcuts](/getting-started/menu-structure/core/personas/) use exact spelling and skip word replacement. Loading another filter replaces the selection across your account, including other profiles.
 
-**Examples:**
+For instance, *HELLO crew* also becomes *Greetings crew*. An ordinary word is matched at word boundaries, so *ready* leaves *already* unchanged. A valid regular expression uses its own matching rules. Avoid putting a second vertical bar in the replacement. If the same key appears twice, the later value wins.
 
-```
-its | it is
-lol | haha
-I know | This Kobot knows
-Sorry | Kobot apologies
-```
-
-Be mindful that replacements are **case-sensitive**. If you want both “Sorry” and “sorry” to be filtered, list both.
-
-**Creating Your Own Filter Set:**
-
-To create a custom set, create a new notecard and name it:
-
-`filters.[yourname]`
-
-**Example:**
-
-```
-filters.flosk
-```
-
-This helps keep alternate word sets separate and organized. These can be swapped by selecting the desired filter set in the controller’s interface.
+If nothing comes through, check [Core, Audio and IMs Trns](/getting-started/menu-structure/subsystems/#filters-and-personas).

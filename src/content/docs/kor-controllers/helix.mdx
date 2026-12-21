@@ -1,41 +1,38 @@
 ---
 title: "KOR Helix"
+description: "Vent a warm Helix, check its plasma cell and identify the housing colors."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
-
-
-<Aside type="note">
-**Scifi-Con Release**
-</Aside>
-
-### New Commands
-
-| Command | Usage | Description |
-| :--- | :--- | :--- |
-| **vent** | `!helix vent` | Manually vent the controller, expelling heat within a 5-meter radius and affecting nearby KOR units. |
-| **size** | `!helix size` | Saves the current resize of the controller to ensure normal operation. |
-
-<Aside type="caution">
-Resize the controller first before running the `!helix size` command to save the new dimensions.
-</Aside>
-
-### Color Channels
-- **Primary Color:** This is your plasma color. Change it via <code>!color a &lt;color&gt;</code> or through the **Manage** menu.
-- **Secondary Color:** This is the outer ring and inner processor color. Change it via <code>!color b &lt;color&gt;</code> or through the **Manage** menu.
-
-### Side-Nubs
-The controller has optional side-nubs that can be removed at the user's own discretion.
-
-### Must Knows
-- **Optional Position Saving:** Enable by running `!prsxyz` after booting and positioning your controller. Otherwise, you can move it about your avatar freely.
-- **Non-Removable Plasma Cell:** This controller uses a built-in plasma cell.
-- **Charging:** Electric chargers are not effective at charging this controller to 100%. They will only reach approximately **70%** (68.6% actual). 
-- **Runtime:** A 70% charge provides roughly **2 Days, 21 Hours, and 15 minutes** of runtime.
-- **Plasma Chargers:** Plasma-based chargers from K.I.S.S. are required to reach a full 100% charge.
+Helix uses an **internal plasma cell**. [Ordinary charging](/development-docs/what-is-efficacy/#plasma-cells-and-direct-transfers) slows near 70% and can stop earlier. Use a compatible ionization source for a full charge. Check [charge and draw](/general-information/controllers-and-power/#compare-charge-capacity-and-draw) for a runtime estimate that reflects your equipment.
 
 <figure>
-  <img alt="KOR Helix (Scifi-Con Release)" src="/images/gitbook/helix-display.png" width="334" />
-
-<figcaption>KOR Helix (Scifi-Con Release)</figcaption>
+  <img alt="KOR Helix plasma controller" src="/images/gitbook/helix-display.png" width="334" />
+  <figcaption>KOR Helix, Scifi-Con edition</figcaption>
 </figure>
+
+<span id="new-commands" class="legacy-anchor"></span>
+
+## Vent heat
+
+With the unit online and [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, type [`!helix vent`](/getting-started/command-reference/#helix-vent). Venting can affect other KOR units **within 5 m** of your Helix.
+
+- **Your Helix.** With [HVAC enabled](/development-docs/current-progress/#feature-availability), venting a chassis hotter than the air closes half the temperature difference. A chassis at 60 °C in 20 °C air drops to 40 °C before other heating or cooling takes effect.
+- **Nearby units.** Venting sends a [weather report](/general-information/environment/#check-the-air-around-the-unit) of dry air at 100 °C for 10 seconds. A nearby unit can show this under **Ambient**. Its **Chassis** reading depends on its own heating and cooling.
+
+Check **Diagnostics → Thermal** and wait for the vents to close before using them again. See [temperature and cooling](/general-information/thermal-system/) for fan behavior.
+
+## Color channels
+
+Use **Manage → Color** to change the [primary color](/getting-started/menu-structure/manage/colors/) of the plasma and the secondary color of the outer ring and inner processor. Use `!color a red` for the plasma or `!color b #54e4fa` for the second channel with [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) on.
+
+### Side nubs
+
+The side nubs are optional housing pieces. Use **Edit Linked** to identify them separately from the inner processor before adjusting the fit.
+
+## Save the new size
+
+Resize the Helix to fit your avatar first. With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, type [`!helix size`](/getting-started/command-reference/#size) to save the new dimensions. This command is specific to Helix. To save the controller’s position, see [Position saving](/kor-controllers/overview/#position-saving).
+
+## Must knows
+
+The [storage prim](/kor-controllers/overview/#where-to-put-notecards) for notecards is `K_Processor`.

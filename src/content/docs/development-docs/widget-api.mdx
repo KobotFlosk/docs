@@ -1,0 +1,225 @@
+---
+title: "Widget API"
+description: "Choose notecard hooks, check PHP function signatures and read the limits for KOR widget execution."
+# Source tables reviewed against ext_docs/developers/widget-api.md and widgets.md.
+---
+
+import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Unreleased · Limited testing">
+  This reference covers the [notecard widget test](/general-information/widgets/). Only testers with access can load or run these functions.
+</Aside>
+
+A **hook** is a function that KOR calls when something happens. A **host function** is a function your widget calls to read a value, save a variable or change the unit. These signatures describe the [development version](/development-docs/current-progress/#feature-availability).
+
+<CardGrid>
+  <LinkCard title="Try the weather widget" href="/development-docs/example-scripts/#write-a-weather-widget" description="Copy a small notecard and test its command." />
+  <LinkCard title="Event fields" href="/development-docs/widget-events/" description="Look up the properties passed to each hook." />
+</CardGrid>
+
+<Aside type="caution" title="Test with a separate notecard name">
+  Loading a successor to a published revision can move other people's installs to a draft they cannot run. [Check your revision and installs](/general-information/widgets/#share-or-pause-a-revision) before uploading.
+</Aside>
+
+Choose a [hook](#hooks), check its [return value](#hook-results) and use only the listed [host functions](#host-functions). Review the [PHP subset](#stay-within-the-php-subset) and [limits](#check-limits-and-diagnostics) if validation fails.
+
+## Hooks
+
+The signatures below show the argument order and typical return types. KOR ignores return values on `void` hooks. See [results](#hook-results) for how multiple widgets contribute to the same event.
+
+### Lifecycle and commands
+
+| Signature | When KOR calls it |
+|---|---|
+| `on_created(): void` | Widget service creation, after building its initial runtime. |
+| `on_commence(): void` | Start of an execution, after rebuilding the runtime. |
+| `on_starting(): void` | Start phase following commencement. |
+| `on_system_init(): void` | The system receives initialization. |
+| `on_system_ping(): void` | A system ping arrives. |
+| `on_system_uuid(): void` | KOR receives the object's identity event. |
+| `on_stopping(): void` | The execution enters its stopping phase. |
+| `on_conclude(): void` | The execution concludes. |
+| `on_finalize(): void` | The widget service finalizes, just before discarding its runtime. |
+| `on_destroy(): void` | Widget service destruction, if a runtime already exists. |
+| `on_state_leave(string $nextState): void` | Before changing state. Receives the destination's short class name. |
+| `on_state_entry(string $pastState): void` | After changing state. Receives the previous state's short class name. |
+| `on_state_change(string $nextState, string $pastState): void` | After the transition. [Offline transitions](#choose-the-right-hook) suppress some hooks. |
+| `on_system_state(bool $running): void` | The system service reports its running state, subject to the same offline rule. |
+| `on_command(array $params): bool` | A command other than `widget` arrives. The array preserves word order and case, with the verb at index 0. |
+
+### Power, weather, damage and stats
+
+| Signature | Event |
+|---|---|
+| `on_report_power(): int` | Power service requests this widget's current rate. |
+| `on_power_report(int $rate, float $time, float $charge): void` | Resolved system rate, elapsed seconds and net charge change for the interval. |
+| `on_environment_changed(?string $condition, float $temperature): void` | Eris reports a weather change. The condition is `'dry'`, `'wet'` or `null`. Temperature is in °C. |
+| `on_report_temperature(): array` | HVAC requests a thermal declaration. |
+| `on_temperature_report(object $thermal): void` | HVAC sends a [body snapshot](/development-docs/widget-events/#thermal-payload). |
+| `on_projectile(object $projectile): void` | HERO reports a [collision](/development-docs/widget-events/#projectile-payload). |
+| `on_integrity(string $metric, int\|float $amount): void` | HERO reports a signed change in `metric.percent` or `metric.quantity`. |
+| `on_service_enabled(string $service, bool $enabled): void` | HERO or HVAC changes availability. The service is the short class name. |
+| `on_stat_change(string $stat, float $percent, float $before, float $change, float $amount): void` | Stat identifier, new fraction, previous fraction, difference and amount supplied to the setter. |
+
+### Devices, ACS and RLV
+
+| Signature | Event |
+|---|---|
+| `on_attachment(object $attachment): void` | An [attachment](/development-docs/widget-events/#attachment-payload) connects. |
+| `on_detachment(object $attachment): void` | An attachment disconnects. |
+| `on_light_bus(object $event): void` | A [Light Bus message](/development-docs/widget-events/#light-bus-payload) arrives on a monitored channel. |
+| `on_acs(object $event): void` | An [ACS message](/development-docs/widget-events/#acs-message-payload) arrives. |
+| `on_interferences_commenced(array $types, float $intensity): void` | ACS begins one or more effects identified by [interference codes](#acs-interference). |
+| `on_interferences_concluded(array $types): void` | Effects end for the supplied codes. |
+| `on_interference(string $type, float $intensity): void` | ACS updates one effect. |
+| `on_rlv_enabled(bool $enabled): void` | Viewer RLV availability changes. |
+| `on_rlv_enforce_command(object $command): void` | KOR enforces an [RLV command](/development-docs/widget-events/#rlv-command-payload). |
+| `on_rlv_release_command(object $command): void` | KOR releases a command. |
+| `on_rlv_handled_command(object $command): void` | KOR receives a response. The payload includes `message`. |
+
+### Kori interface
+
+The three interface hooks share an [event payload](/development-docs/widget-events/#kori-interface-payload). Use `?array` as the return type if your handler needs to decline an unfamiliar segment by returning `null`.
+
+| Signature | Event |
+|---|---|
+| `on_api_fetch(object $event): ?array` | Read a segment. |
+| `on_api_store(object $event): ?array` | Write a segment. |
+| `on_api_event(object $event): ?array` | Invoke an action. |
+
+## Hook results
+
+**Commands.** KOR offers the command to each loaded widget that implements `on_command`. A single strict `true` marks it handled. For any other verb, return `false`.
+
+**Kori.** The last array returned by a widget wins, even if empty. If no widget returns an array, `WidgetService` falls back to the parent implementation. The outer Kori service can still combine the result with other subscribers' responses.
+
+**Power.** Positive values represent consumption and negative values represent charging. KOR takes integer or float results, truncates floats toward zero, and clamps each contribution and the running total to ±1,000,000. Other result types are ignored. The previous rate determines elapsed use. The rate collected during finalization applies to the next interval.
+
+**Temperature.** Return an array like the following to declare a mass of 2 kg at 50 °C with a specific heat of 100 J/(kg·°C).
+
+```php
+<?php
+
+function on_report_temperature(): array
+{
+    return array('mass' => 2.0, 'temperature' => 50.0, 'specificHeat' => 100);
+}
+```
+
+KOR accepts finite numbers for each field, with `0 < mass ≤ 10000` kg, `−273.15 ≤ temperature ≤ 10000` °C and `1 ≤ specificHeat ≤ 1000000`. It accepts `objectMass` as a fallback for `mass`. Specific heat defaults to 10. Invalid declarations are skipped independently.
+
+The widget service weights temperature by heat capacity. Combining the example with 1 kg at 20 °C and the same specific heat gives 40 °C. During [HVAC finalization](/development-docs/thermal-system/#component-integration) KOR calculates the subscriber aggregate for reporting. The body keeps its own thermal state. Neither declaring mass here nor editing the detached report object directly changes body temperature.
+
+## Host functions
+
+Call these functions by name without a prefix. Pass actual numeric and boolean values where required. A numeric string such as `'1'` fails the service's numeric checks.
+
+| Function | Provider | Description |
+|---|---|---|
+| `getName(): string` | Widget | Return the current logical widget name, such as `demo`. |
+| `storeVariable(string $name, mixed $value): mixed` | Widget | Store a boundary-safe value for the current widget revision in this KOR session and return the value. |
+| `fetchVariable(string $name, mixed $default = null): mixed` | Widget | Fetch a stored value, or return `$default` without storing it when the name is absent. |
+| `doDebug(string $message, bool $public = false): void` | Output helper | Send prefixed debug output. |
+| `doNotice(string $message, bool $public = false): void` | Output helper | Send prefixed notice output. |
+| `doWarning(string $message, bool $public = false): void` | Output helper | Send prefixed warning output. |
+| `isRunning(): bool` | System | Report whether KOR is outside its offline state. |
+| `getPower(): int` | Power | Return the last resolved system power rate. |
+| `adjustPower(int $joules, float $efficiency = 1.0): int` | Power | Queue up to ±1,000,000 joules for the current power cycle. |
+| `getTemperature(bool $imperial = false): float` | HVAC | Return the current HVAC temperature. |
+| `getWeather(bool $imperial = false): array` | Eris | Return `condition`, `temperature`, and `unit`. |
+| `getStat(string $stat, string $metric = 'percent'): float` | Stats | Read an integrity, arousal, or temperature stat using `percent` or `quantity`. |
+| `setStat(string $stat, string $metric, int\|float $value): float` | Stats | Set and publish a validated stat value. |
+| `adjustStat(string $stat, string $metric, int\|float $amount): float` | Stats | Adjust and publish a validated stat value. |
+| `doDamage(int\|float $amount, string $metric = 'quantity'): void` | HERO | Apply integrity damage. |
+| `doRepair(int\|float $amount, string $metric = 'quantity'): void` | HERO | Apply integrity repair. |
+| `doLightBus(string $message, bool $public = false, ?string $target = null): void` | Light Bus | Send one message on the private light bus, or on the public bus when `$public` is `true`. Supply `$target` to address a single object. |
+| `isCharging(): bool` | ACS | Report whether an ACS charger is currently charging the unit. |
+| `canTravel(): bool` | ACS | Report whether ACS currently permits the unit to travel. |
+| `getInterference(string $type): float` | ACS | Return one interference type's intensity, or `0.0` when it is not active. |
+| `getInterferences(): array` | ACS | List the interference types currently active. |
+| `doInterference(array $types, float $intensity = 1.0, float $duration = 5.0): array` | ACS | Raise interference and return the types active afterward. |
+
+The two permitted native functions use PHP's JSON conventions. Use default or literal flags because symbolic constants are unavailable.
+
+| Function | Description |
+|---|---|
+| `json_encode(mixed $value, int $flags = 0, int $depth = 512): string\|false` | Encode a boundary-safe value as JSON. |
+| `json_decode(string $json, ?bool $associative = null, int $depth = 512, int $flags = 0): mixed` | Decode JSON. Pass `true` for `$associative` to produce nested arrays instead of objects. |
+
+### Shared call limits
+
+All widgets share two allowances in each runtime.
+
+- **Output** allows 20 calls to `doDebug`, `doNotice` and `doWarning` combined. Output goes to the owner unless `$public` is true. Messages truncate at 512 bytes. Empty messages still count. Silent mode can suppress output during state changes.
+- **System changes** allow 20 calls across `adjustPower`, `setStat`, `adjustStat`, `doDamage`, `doRepair`, `doLightBus` and `doInterference`. A call over the limit fails the current operation. Reads and [session variables](#keep-state-across-calls) use neither allowance.
+
+### Power, weather and stats
+
+- `adjustPower` accepts integer joules within ±1,000,000 and an efficiency between 0 and 1. It returns the requested joules. `PowerService::adjustCharge()` currently queues that full amount regardless of efficiency.
+- `getWeather()` returns `condition`, `temperature` and `unit`. The unit is `celsius` by default or `fahrenheit` when the flag is true. `getTemperature()` uses the same flag.
+- Stats accept `integrity`, `arousal` and `temperature`, or the event values `stat.integrity`, `stat.arousal` and `stat.temperature`. Metrics accept `percent` and `quantity`, with or without the `metric.` prefix.
+- `setStat` takes values from 0 to 1 for percent and 0 to 1,000,000 for quantity. `adjustStat` accepts a signed delta up to the same magnitude and clamps the new value to that range. Both return the resulting stat in the requested metric.
+- `doDamage` and `doRepair` take a nonnegative magnitude up to 1,000,000. HERO supplies the sign and applies the change when enabled.
+
+### Light Bus messages
+
+`doLightBus($message)` uses the unit's private nanite channel. Pass `true` as the second argument to use the public channel. To address a single object on the private channel, call `doLightBus($message, false, $target)` with a valid, nonzero object UUID. Omitting the target or passing `null` broadcasts on that channel.
+
+KOR trims whitespace, rejects a blank message or one over 512 bytes, and sends literal percent signs unchanged. Broadcasts use a whisper. Targeted messages use region-say-to. A successful call queues a message without confirming delivery.
+
+### ACS interference
+
+Use the single-letter codes reported in hooks or their case-insensitive enum names.
+
+| Code | Name |
+|---|---|
+| `M` | `MOTOR_CONTROL` |
+| `C` | `CORTEX_OPERATION` |
+| `S` | `SOUND_OUTPUT` |
+| `N` | `SENSORY_FUNCTION` |
+| `Y` | `MEMORY_ACCESS` |
+| `P` | `POWER_SOURCE` |
+
+`getInterference('M')` returns the same intensity as `getInterference('motor_control')`, or `0.0` when inactive. `doInterference` takes one to six entries, intensity 0–1 and duration 1–10 seconds. It validates the list, removes duplicate codes and consumes one system call. The returned list reflects active effects after any shield defense. Nested events skip widgets, so inspect the return value directly. Expired effects clear at the next ACS commencement.
+
+## Choose the right hook
+
+- Put behavior in top-level hook declarations. Setup statements outside hooks run on each source load, which can happen more than once. They are a poor place for a one-time charge or notification.
+- KOR takes a snapshot of eligible installs for each fresh runtime. A catalog command cannot replace a hook already in progress. Hooks run in install order. Unimplemented hooks are skipped.
+- If a widget action causes another event synchronously, the nested event skips widget dispatch. KOR does not replay it later. For example, read the value returned by `adjustStat()` instead of waiting for a nested `on_stat_change()`.
+- Use `on_state_leave()` for a final action before shutdown. KOR switches state between leave and entry. On Running → Offline only `on_state_leave('OfflineState')` reaches the widget. On Offline → Running expect `on_state_entry('OfflineState')` followed by `on_state_change('RunningState', 'OfflineState')`.
+- While offline, KOR skips every widget hook, including `on_created()`, command and API events. Widget power is zero and widgets contribute no heat capacity. Catalog commands remain available. Booting builds a fresh runtime as soon as a hook needs one.
+
+## Keep state across calls
+
+Local variables disappear after the function returns. `storeVariable()` saves a value under the current revision ID in the KOR session and returns that value. `fetchVariable()` takes an optional default. It uses the default only for an absent name and leaves storage unchanged.
+
+For example, after `storeVariable('mode', null)`, `fetchVariable('mode', 'automatic')` returns `null`. The name still occupies a slot. There is no delete function. Writes take effect immediately, even if the hook later fails. Resetting the session clears the values. A new revision starts with its own empty store, even when it takes over the old revision's installs.
+
+Names are case-sensitive. Start with an ASCII letter or underscore and continue with ASCII letters, digits or underscores. Store only the [values allowed across the widget boundary](/development-docs/widget-events/#values-and-snapshots).
+
+## Stay within the PHP subset
+
+Use scalar literals, `null`, arrays, local variables, named property access on snapshots, arithmetic, comparisons, branches and loops. The opening `<?php` tag is optional. Omit the closing tag. The loader joins lines with `\n` and removes an initial UTF-8 byte-order mark. It preserves case, comments, blank lines and indentation.
+
+Only declare top-level functions named in the [hook list](#hooks). Call the [host functions](#host-functions) directly with unqualified names. The only available native PHP functions are `json_encode()` and `json_decode()`. Even `count()` and `strlen()` are unavailable.
+
+The compiler rejects unsupported syntax, including nested or helper functions, classes, methods, dynamic calls and properties, namespaces, closures, references, casts, constants, globals, static variables, exception handling and PHP output statements. Use `doNotice()` or `doDebug()` for output. There is no direct access to settings, requests, environment variables, files, processes, networking or databases.
+
+## Check limits and diagnostics
+
+| Resource | Allowance |
+|---|---|
+| Widget and inventory names | 1–255 UTF-8 bytes for the logical name, 262 with the prefix. No blank names or control characters. |
+| Notecard source | 1–65,536 nonblank UTF-8 bytes per source, 262,144 bytes across selected scripts |
+| Installs | 32 per profile, one selected script per exact logical name |
+| Session variables | 64 names of 1–64 bytes per revision, 262,144 serialized bytes per revision, 1,048,576 serialized bytes per session |
+| One source load or hook invocation | 1 second and 2 MiB of memory growth |
+| All scripts in a runtime | 5 seconds and 8 MiB of memory growth |
+| Calls shared by all scripts in a runtime | 20 output calls and 20 separate [system changes](#shared-call-limits) |
+
+If an upload fails validation, fix the reported issue and reload. A runtime warning identifies the widget and phase. Draft warnings add the exception type, message and original card line when available. If the warning names a hook, check that its parameter types match the API. If it names a memory or time limit, check for a growing array or string and loops that lack a stopping condition.
+
+An individual failure discards that operation's result. Other widgets can still run. A combined limit stops remaining widget work. KOR reserves a full second before starting each operation, so it can stop before five seconds have elapsed.
+
+For a profile that is already running, compare the [current revision ID](/getting-started/command-reference/#widget-list) and the active notecard name. Save and load the card again after changes. Installing a different revision creates a separate variable store.

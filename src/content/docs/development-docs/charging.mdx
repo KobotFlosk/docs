@@ -1,68 +1,104 @@
 ---
-title: "Charging"
+title: "ACS charging example"
+description: "Follow a station from the shared ACS channel to a charging interface and back to disconnect."
 ---
 
+Compare a plasma station with an ordinary battery transfer. These are illustrative exchanges using the [ACS protocol](/development-docs/acs-protocol/). Traces below omit some trailing zeros.
 
-This is an example of the ACS protocol in action for charging.
+## Abbreviations
 
-#### **Abbreviations**
-* **RX** is received by Unit from Charger
-* **RX-i** is received by Unit from Charger on interface channel
-* **TX** is transmit to Charger from Unit
+**RX** means the controller receives a message from the station. **TX** means it sends a message to the station. Older logs use **RX-i** for messages received on the negotiated interface. Use the channel in the actual `interface` reply. The negative number below is illustrative.
 
-#### **CONNECT:**
-**The connect response may have an additional parameter called 'caps' which is short for capabilities.  Ionization controllers (ie. Helix, Echo, Prisma) will have 'ionization' as a value for 'caps'.**
+## Connect
 
 ```text
-AcsService RX:: ACS,hello,CHARGER
-AcsService TX[360]:: ACS,welcome,ccu,ver=KOR,remoteok=1,power=EL,caps=ionization
+RX [360] ACS,hello,CHARGER
+TX [360] ACS,welcome,ccu,ver=KOR,remoteok=1,power=EL,caps=ionization
+RX [360] ACS,interface,CHARGER
+TX [360] ACS,interface,-343851
 ```
 
-#### INTERFACE:
+## Interface
+
 ```text
-AcsService RX:: ACS,interface,CHARGER
-AcsService TX[360]:: ACS,interface,-343851
-AcsService TX[-343851]:: ACS,powertype:EL
-AcsService TX[-343851]:: ACS,maxcharge:130000.000000
-AcsService TX[-343851]:: ACS,chargeticks:129899.602000
-AcsService RX-i[-343851]:: ACS,chargersummary
-AcsService TX[-343851]:: ACS,chargersummary:1,99,100.3980
-AcsService RX-i[-343851]:: ACS,travel:0
-[Notice]: Servos: Halt
-AcsService TX[-343851]:: ACS,chargeticks:129899.602000
+TX [-343851] ACS,powertype:EL
+TX [-343851] ACS,maxcharge:10000
+TX [-343851] ACS,ionization:1
+TX [-343851] ACS,chargeticks:5000
+RX [-343851] ACS,chargersummary
+TX [-343851] ACS,chargersummary:1,50,5000
+RX [-343851] ACS,travel:0
 ```
 
-#### CHARGE:
+Here the controller advertises ionization support with `ionization:1`. The unit is running, half full and 5,000 kJ below capacity. The travel command applies a servo hold. A connection alone does not start charging.
+
+## Charge
+
 ```text
-AcsService RX-i[-343851]:: ACS,charging:1
-Charging Commenced
-AcsService TX[-343851]:: ACS,chargeticks:129899.602000
+RX [-343851] ACS,charging:1
+RX [-343851] ACS,ionization:1000
 ```
 
-**Electric or ionization:**
+Here the station requests 1,000 kJ through the advertised ionization capability. For an ordinary limited transfer, a message such as `ACS,chargeseconds:100` queues 100 kJ before limiting. Check the next `chargeticks` reading for the result.
+
+## Ordinary battery comparison
+
+Start a separate session with a 1,000 kJ battery, initially at 500 kJ. The welcome advertises `caps=capacitive`, but this example deliberately uses the **ordinary** path. The numbers below assume one adjustment per power report, enough free space, the default 1% limit and no other draw.
+
 ```text
-AcsService RX-i[-343851]:: ACS,chargeseconds:100
--- OR --
-AcsService RX-i[-343851]:: ACS,ionization:1000
+RX [360] ACS,hello,CHARGER
+TX [360] ACS,welcome,ccu,ver=KOR,remoteok=1,power=EL,caps=capacitive
+RX [360] ACS,interface,CHARGER
+TX [360] ACS,interface,-343852
+TX [-343852] ACS,powertype:EL
+TX [-343852] ACS,maxcharge:1000
+TX [-343852] ACS,capacitive:1
+RX [-343852] ACS,chargersummary
+TX [-343852] ACS,chargersummary:1,50,500
+RX [-343852] ACS,charging:1
+RX [-343852] ACS,chargeseconds:500
+TX [-343852] ACS,chargeticks:510
 ```
 
-#### STOP:
+The 500 kJ request is limited to 10 kJ, exactly **2%**. The next request exceeds that threshold in size and falls below it in [efficacy](/development-docs/what-is-efficacy/#battery-example).
+
+### Stop
+
 ```text
-AcsService TX[-343851]:: ACS,stopcharge:
-AcsService TX[-343851]:: ACS,chargeticks:129899.602000
+RX [-343852] ACS,chargeseconds:600
+TX [-343852] ACS,stopcharge:
 ```
 
-#### STOPPED:
+KOR queues the adjustment before testing `10 ÷ 600`, about **1.67%**. A stop suppresses subsequent ordinary ticks. It does not reverse the queued one. Check the next reading before calculating the net gain.
+
+### Stopped
+
 ```text
-AcsService RX-i[-343851]:: ACS,charging:0
-Charging Concluded
+TX [-343852] ACS,chargeticks:520
+RX [-343852] ACS,charging:0
+RX [-343852] ACS,chargersummary
+TX [-343852] ACS,chargersummary:1,52,480
 ```
 
-#### DISCONNECT:
+The first number in the summary indicates a running controller. It can remain 1 after charging ends. The last number is the remaining 480 kJ. Use the actual power report if the controller also consumed energy during the interval.
+
+### Disconnect
+
 ```text
-AcsService RX-i[-343851]:: ACS,travel:1
-[Notice]: Servos: Full Power
-AcsService RX-i[-343851]:: ACS,disconnect
-AcsService TX[360]:: ACS,goodbye:
-AcsService RX-i[-343851]:: ACS,disconnect
+RX [-343852] ACS,travel:1
+RX [-343852] ACS,disconnect
+TX [360] ACS,goodbye:
 ```
+
+## Stop and disconnect
+
+Returning to the plasma example, the station can end the session and release the travel hold without an efficacy stop. Keep using the negotiated channel until disconnect.
+
+```text
+RX [-343851] ACS,charging:0
+RX [-343851] ACS,travel:1
+RX [-343851] ACS,disconnect
+TX [360] ACS,goodbye:
+```
+
+Check the [ACS Monitor](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction) for the connection and charging flags. Confirm movement separately in Second Life.

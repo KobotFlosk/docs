@@ -1,17 +1,64 @@
 ---
-title: "Current Progress"
+title: "Feature availability and release notes"
+description: "Check which features are available on your controller and how to recognize a service update."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-
-## Current Development
-
-*   **Arousal System**: Currently under development and integration.
-*   **[Thermal System](/development-docs/thermal-system)**: Work in progress and not released. Temperature simulation, coolant circulation, and fan cooling are being refined.
-*   **[Fluid Processing](/development-docs/fluid-processing)**: Work in progress and not released. Covers reservoirs, collection, filtering, and disposal.
-*   **External Dashboard**: Looking into making the KOR Dashboard accessible via external browsers.
-
-<Aside type="note">
-  Thermal and fluid documentation updated September 21, 2026. Both systems remain unreleased.
+<Aside type="note" title="KOR is in continuous development">
+  These guides describe the controls in the reviewed development version of KOR. Your controller scripts, service and browser dashboard can update at different times. Check the controls and readings on your unit to see which features are active.
 </Aside>
+
+<span class="legacy-anchor" id="current-development"></span>
+
+## Feature availability
+
+**Status reviewed December 21, 2026.** A released feature may still need a compatible controller, a service setting or an option on your profile.
+
+<div class="feature-status">
+
+| Feature | Status | What that means for your unit |
+| --- | --- | --- |
+| [Build Your Own Controller (BYOC)](/kor-controllers/byoc/) | <Badge text="Service pause" variant="caution" /> | BYOC controllers stop working after **December 21, 2026**. Keep your build intact and use a [current controller](/kor-controllers/overview/#check-the-release). |
+| [Trailblazer RC-2](/kor-controllers/trailblazer/) | <Badge text="Current" variant="success" /> | The battery is built in. Use a compatible [capacitive charger](/secondary-systems-optional/kor-capacitive-charger/). |
+| [Trailblazer BETA and RC-1](/kor-controllers/trailblazer/#legacy-beta-and-rc-1) | <Badge text="Legacy" variant="note" /> | Connect a compatible external battery while offline and wait for its charge report. |
+| [Managed attachment catalog](/getting-started/menu-structure/devices/#managed-attachments) | <Badge text="Unreleased" variant="caution" /> | The catalog and its profile commands are unavailable. Use [Devices](/getting-started/menu-structure/devices/#open-a-device) for connected equipment. |
+| [Thermal system and HVAC](/development-docs/thermal-system/) | <Badge text="Released" variant="success" /> | Both the service and controller must enable HVAC. Check [cooling and fan speeds](/general-information/thermal-system/). [Venting](/kor-controllers/helix/#vent-heat) is specific to Helix. |
+| [Fluid processing](/development-docs/fluid-processing/) | <Badge text="Released" variant="success" /> | Both the service and active profile must enable fluids. Check [Manage → Fluids](/general-information/fluid-processing/). Saved tank levels can appear when simulation is off. |
+| [Project Arousal 1/2](/secondary-systems-optional/arousal-system/) | <Badge text="Released" variant="success" /> | Requires a compatible accessory and a running unit. Set **Direction** and compare readings on both devices. |
+| [Synthetic Womb](/secondary-systems-optional/synthetic-womb/) | <Badge text="Released" variant="success" /> | Optional attachment. **Lay Egg** needs rez permission. The display and the [Uterus retainer](/secondary-systems-optional/synthetic-womb/#fluid-and-thermal-integration) work separately. |
+| [Dashboard access](/general-information/kor-hud/user-interface/) | <Badge text="HUD only" variant="note" /> | Open the dashboard inside Second Life through the worn HUD. External browsers and standalone sign-in are unavailable. |
+| [Notecard widgets](/general-information/widgets/) | <Badge text="Unreleased" variant="caution" /> | Limited testing only. Publishing a widget revision makes it available to other testers with access. |
+| [Controller history](/general-information/controller-history/) | <Badge text="Released" variant="success" /> | On supported dashboards, **Diagnostics → History** shows saved readings for the attached controller for up to seven days. |
+| [WAU Flower](/kor-controllers/wau-flower/) | <Badge text="Limited distribution" variant="note" /> | Existing owners only. Check the internal plasma cell under **Power Core**. Use `K_Storage` for notecards. |
+| [Rubber Kingdom RK1](/kor-controllers/rk1/) | <Badge text="Retired" variant="default" /> | The guide remains available to existing owners. See the [April 2025 release of 25.4.19.1](/development-docs/release-notes/#20250420---release). |
+
+</div>
+
+**Work in progress (WIP)** means the feature can still change. For **alpha**, **beta** or **release candidate** builds, match the label to the [model instructions](/kor-controllers/overview/#check-the-release). A label on one controller applies only to that release. Check older hardware against its supplied notes before replacing it.
+
+## Check a feature
+
+| Feature | Where to look |
+| --- | --- |
+| [Dashboard](/general-information/kor-hud/user-interface/) | Launch it from the HUD. Open **Customize** to restore hidden panels. |
+| [Cooling](/general-information/thermal-system/) | Check **Manage → HVAC** and **Diagnostics → Thermal**. The service can disable HVAC. |
+| [Fluids](/general-information/fluid-processing/) | **Diagnostics → Fluids** can show stored tank levels even when the service or profile has simulation off. |
+| [History](/general-information/controller-history/) | Check the controller and time window. **Current HUD session** and the ACS tab list cover shorter periods than saved history. |
+| [Widgets](/general-information/widgets/) | Testers can check the installed revision ID and status on the active profile. Boot the controller to run widgets. |
+| [Project Arousal](/secondary-systems-optional/arousal-system/) | Check direction and the actual readings on each device. |
+
+## Check for updates
+
+A **KOR Deploy** announcement refers to the service. Look for a list of updated scripts to confirm an [in-world controller update](/overview/need-help/#update-a-controller). The [system update guide](/general-information/updating-the-system/) explains how to check the service, scripts and HUD separately.
+
+## Release notes
+
+The [release archive](/development-docs/release-notes/) contains 23 announcements from October 2022 through April 2025. The links below open the latest entry for each year. Use the controller's own notice or [ask support](/overview/need-help/#ask-for-help) about later releases.
+
+<CardGrid>
+  <LinkCard title="2025 release notes" href="/development-docs/release-notes/#20250420---release" description="RK1, HUD adjustments and the retro controllers." />
+  <LinkCard title="2024 release notes" href="/development-docs/release-notes/#20240727---bug-fixes" description="Updates and corrections from January through July." />
+  <LinkCard title="2023 release notes" href="/development-docs/release-notes/#20231228---bug-fixes" description="Major releases, fixes and quality-of-life updates." />
+  <LinkCard title="2022 release notes" href="/development-docs/release-notes/#20221124---release" description="The earliest two announcements in this archive." />
+</CardGrid>

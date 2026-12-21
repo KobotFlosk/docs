@@ -1,223 +1,125 @@
 [
+  { "slug": "" },
   {
-    "label": "Overview",
+    "label": "Start here",
     "items": [
-      {
-        "slug": ""
-      },
-      {
-        "slug": "overview/what-is-kor"
-      },
-      {
-        "slug": "overview/our-features"
-      },
-      {
-        "slug": "overview/need-help"
-      },
-      {
-        "slug": "overview/faq"
-      }
+      { "slug": "overview/what-is-kor" },
+      { "slug": "overview/our-features", "label": "Our features" },
+      { "slug": "getting-started/ready-to-begin", "label": "Requirements and setup" },
+      { "slug": "general-information/kor-hud", "label": "KOR HUD" },
+      { "slug": "general-information/kor-hud/user-interface", "label": "HUD dashboard" },
+      { "slug": "getting-started/menu-structure", "label": "Menu Structure" },
+      { "slug": "general-information/profiles-cold-swapping", "label": "Profiles and Cold-Swapping" }
+    ]
+  },
+  { "slug": "getting-started/command-reference", "label": "Command Reference" },
+  {
+    "label": "Control and travel",
+    "items": [
+      { "slug": "getting-started/rlv-ownership-functions", "label": "RLV ownership and recovery" },
+      { "slug": "getting-started/menu-structure/manage/rlv-relay", "label": "RLV and relay" },
+      { "slug": "getting-started/menu-structure/subsystems", "label": "Subsystems" },
+      { "slug": "general-information/tesseracts", "label": "Tesseracts" }
     ]
   },
   {
-    "label": "Getting started",
+    "label": "Keep your unit running",
     "items": [
-      {
-        "slug": "getting-started/ready-to-begin"
-      },
-      {
-        "slug": "getting-started/command-reference"
-      },
-      {
-        "slug": "getting-started/rlv-ownership-functions"
-      },
-      {
-        "label": "Menu structure",
-        "items": [
-          {
-            "slug": "getting-started/menu-structure"
-          },
-          {
-            "slug": "getting-started/menu-structure/subsystems"
-          },
-          {
-            "label": "Core",
-            "items": [
-              {
-                "slug": "getting-started/menu-structure/core"
-              },
-              {
-                "slug": "getting-started/menu-structure/core/filters"
-              },
-              {
-                "slug": "getting-started/menu-structure/core/personas"
-              }
-            ]
-          },
-          {
-            "label": "Manage",
-            "items": [
-              {
-                "slug": "getting-started/menu-structure/manage"
-              },
-              {
-                "slug": "getting-started/menu-structure/manage/colors"
-              },
-              {
-                "slug": "getting-started/menu-structure/manage/users"
-              },
-              {
-                "slug": "getting-started/menu-structure/manage/rlv-relay"
-              },
-              {
-                "slug": "getting-started/menu-structure/manage/designation"
-              }
-            ]
-          },
-          {
-            "slug": "getting-started/menu-structure/devices"
-          },
-          {
-            "slug": "getting-started/menu-structure/report"
-          },
-          {
-            "slug": "getting-started/menu-structure/follow"
-          }
-        ]
-      }
+      { "slug": "general-information/controllers-and-power", "label": "Controllers and power" },
+      { "slug": "general-information/thermal-system" },
+      { "slug": "general-information/fluid-processing", "label": "Coolant and lubricant" },
+      { "slug": "general-information/environment" },
+      { "slug": "secondary-systems-optional/hero-combat-system", "label": "HERO, integrity and ACS" },
+      { "slug": "general-information/services", "label": "Services and controls" },
+      { "slug": "general-information/controller-history", "label": "Controller history" }
     ]
   },
   {
-    "label": "General information",
+    "label": "Equipment",
     "items": [
-      {
-        "slug": "general-information/updating-the-system"
-      },
-      {
-        "slug": "general-information/profiles-cold-swapping"
-      },
-      {
-        "label": "KOR HUD",
-        "items": [
-          {
-            "slug": "general-information/kor-hud"
-          },
-          {
-            "slug": "general-information/kor-hud/user-interface"
-          }
-        ]
-      },
-      {
-        "slug": "general-information/model-numbers-serials"
-      }
+      { "slug": "getting-started/menu-structure/devices", "label": "Devices and attachments" },
+      { "slug": "general-information/light-bus", "label": "Light Bus" },
+      { "slug": "general-information/widgets", "label": "Widgets (testing)" }
     ]
   },
   {
-    "label": "Secondary systems (optional)",
+    "label": "Help and troubleshooting",
     "items": [
-      {
-        "slug": "secondary-systems-optional/overview"
-      },
-      {
-        "slug": "secondary-systems-optional/kor-display-case"
-      },
-      {
-        "slug": "secondary-systems-optional/kor-capacitive-charger"
-      },
-      {
-        "slug": "secondary-systems-optional/kor-overhead"
-      },
-      {
-        "slug": "secondary-systems-optional/hero-combat-system"
-      },
-      {
-        "slug": "secondary-systems-optional/arousal-system"
-      },
-      {
-        "slug": "secondary-systems-optional/synthetic-womb"
-      },
-      {
-        "slug": "secondary-systems-optional/auxiliary-power"
-      }
+      { "slug": "overview/faq", "label": "FAQ" },
+      { "slug": "overview/need-help", "label": "Troubleshooting and support" },
+      { "slug": "general-information/updating-the-system", "label": "System updates" },
+      { "slug": "general-information/model-numbers-serials", "label": "Model and serial numbers" },
+      { "slug": "general-information/glossary", "label": "Glossary" }
     ]
   },
   {
-    "label": "KOR controllers",
+    "label": "Controller models",
+    "collapsed": true,
     "items": [
-      {
-        "slug": "kor-controllers/overview"
-      },
-      {
-        "slug": "kor-controllers/trailblazer"
-      },
-      {
-        "slug": "kor-controllers/helix"
-      },
-      {
-        "slug": "kor-controllers/prisma"
-      },
-      {
-        "slug": "kor-controllers/echo"
-      },
-      {
-        "slug": "kor-controllers/nexus-key"
-      },
-      {
-        "slug": "kor-controllers/byoc"
-      },
-      {
-        "slug": "kor-controllers/cassette-tape-module"
-      },
-      {
-        "slug": "kor-controllers/floppy-disk-module"
-      }
+      { "slug": "kor-controllers/overview" },
+      { "slug": "kor-controllers/trailblazer" },
+      { "slug": "kor-controllers/helix" },
+      { "slug": "kor-controllers/prisma" },
+      { "slug": "kor-controllers/echo" },
+      { "slug": "kor-controllers/nexus-key" },
+      { "slug": "kor-controllers/byoc", "label": "BYOC (service pause)" },
+      { "slug": "kor-controllers/rk1", "label": "RK1 (retired)" },
+      { "slug": "kor-controllers/wau-flower", "label": "WAU Flower (limited)" },
+      { "slug": "kor-controllers/cassette-tape-module", "label": "KOR Cassette (CTM)" },
+      { "slug": "kor-controllers/floppy-disk-module", "label": "KOR Floppy (FDM)" }
     ]
   },
   {
-    "label": "Development",
+    "label": "In-world menus",
+    "collapsed": true,
     "items": [
-      {
-        "slug": "development-docs/release-notes"
-      },
-      {
-        "slug": "development-docs/current-progress"
-      },
-      {
-        "label": "Thermal System (WIP)",
-        "slug": "development-docs/thermal-system"
-      },
-      {
-        "label": "Fluid Processing (WIP)",
-        "slug": "development-docs/fluid-processing"
-      },
-      {
-        "slug": "development-docs/acs-protocol"
-      },
-      {
-        "label": "KOR API",
-        "items": [
-          {
-            "slug": "development-docs/kor-api"
-          },
-          {
-            "slug": "development-docs/fetch-segments"
-          }
-        ]
-      },
-      {
-        "label": "Charging",
-        "items": [
-          {
-            "slug": "development-docs/charging"
-          },
-          {
-            "slug": "development-docs/what-is-efficacy"
-          }
-        ]
-      },
-      {
-        "slug": "development-docs/example-scripts"
-      }
+      { "slug": "getting-started/menu-structure/core" },
+      { "slug": "getting-started/menu-structure/core/filters" },
+      { "slug": "getting-started/menu-structure/core/personas" },
+      { "slug": "getting-started/menu-structure/manage" },
+      { "slug": "getting-started/menu-structure/manage/colors" },
+      { "slug": "getting-started/menu-structure/manage/designation" },
+      { "slug": "getting-started/menu-structure/manage/users" },
+      { "slug": "getting-started/menu-structure/follow" },
+      { "slug": "getting-started/menu-structure/report" }
+    ]
+  },
+  {
+    "label": "Optional equipment",
+    "collapsed": true,
+    "items": [
+      { "slug": "secondary-systems-optional/overview" },
+      { "slug": "secondary-systems-optional/kor-display-case" },
+      { "slug": "secondary-systems-optional/kor-capacitive-charger" },
+      { "slug": "secondary-systems-optional/kor-overhead" },
+      { "slug": "secondary-systems-optional/arousal-system" },
+      { "slug": "secondary-systems-optional/synthetic-womb" },
+      { "slug": "secondary-systems-optional/auxiliary-power" }
+    ]
+  },
+  {
+    "label": "Developer reference",
+    "collapsed": true,
+    "items": [
+      { "slug": "development-docs/kor-api", "label": "KOR API (Kori)" },
+      { "slug": "development-docs/fetch-segments" },
+      { "slug": "development-docs/example-scripts" },
+      { "slug": "development-docs/widget-api" },
+      { "slug": "development-docs/widget-events" },
+      { "slug": "development-docs/light-bus" },
+      { "slug": "development-docs/acs-protocol" },
+      { "slug": "development-docs/charging" },
+      { "slug": "development-docs/what-is-efficacy" },
+      { "slug": "development-docs/thermal-system" },
+      { "slug": "development-docs/fluid-processing" }
+    ]
+  },
+  {
+    "label": "Releases",
+    "collapsed": true,
+    "items": [
+      { "slug": "development-docs/current-progress", "label": "Feature availability" },
+      { "slug": "development-docs/release-notes", "label": "Release notes archive" }
     ]
   }
 ]

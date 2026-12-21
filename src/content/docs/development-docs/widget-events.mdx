@@ -1,0 +1,144 @@
+---
+title: "Widget event fields"
+description: "Look up attachment, HERO, Light Bus, ACS, thermal, RLV and Kori snapshots in a notecard widget."
+# Source tables reviewed against ext_docs/developers/widget-api.md.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Unreleased · Limited testing">
+  These event fields are available to testers with [widget access](/general-information/widgets/).
+</Aside>
+
+For [widget hooks](/development-docs/widget-api/#hooks) with an `object` parameter, use the properties below. Events describe observations made by the unit. Changing a copy leaves the source object alone.
+
+<Aside type="tip" title="Check which event arrived">
+  The [Light Bus](/development-docs/light-bus/) hook passes a message string and sender details. The [ACS](/development-docs/acs-protocol/) hook also separates the verb and argument. [Kori](/development-docs/kor-api/) passes a segment and its parameters.
+</Aside>
+
+## Values and snapshots
+
+Inputs and results crossing the widget boundary can be `null`, booleans, integers, finite floats, strings up to 65,536 bytes, arrays with integer or string keys, and plain `stdClass` objects. Containers can have up to 256 entries each and nest up to eight levels.
+
+Use `object` for a snapshot parameter. Each widget receives a separate copy. Read `$attachment->label` as a property and `$command->command['behavior']` as an array element. Backed enums become their scalar values and unit enums become case names. Objects have no application methods. KOR drops cycles and substitutes `null` at the service's recursion cutoff.
+
+## Attachment payload
+
+**Hooks** · `on_attachment` and `on_detachment`
+
+| Property | Type | Value |
+|---|---|---|
+| `type` | `string` | The attachment's service-specific type identifier. |
+| `name` | `string` | The attachment's implementation name. |
+| `label` | `string` | The attachment's display label. |
+| `debug` | `bool` | Whether debug mode is enabled for the attachment. |
+
+## Projectile payload
+
+**Hooks** · `on_projectile`
+
+The two velocity fields are scalar magnitudes. `collideDamage` gives the default calculation. Special damage rules and shields can change the eventual integrity loss.
+
+| Property | Type | Value |
+|---|---|---|
+| `regionName` | `string` | Name of the Second Life region where the collision was reported. |
+| `sourceUuid` | `string` | UUID of the colliding source object or agent. |
+| `sourceName` | `string` | Reported name of the collision source. |
+| `sourceDesc` | `string` | Reported description of the collision source. |
+| `sourceMass` | `float` | Source mass used by HERO's calculation. A non-positive reported mass falls back to `targetMass`, and the result is capped at `targetMass`. |
+| `targetMass` | `float` | Reported mass of the collision target. |
+| `sourceVelocity` | `float` | Magnitude of the source velocity in meters per second. |
+| `targetVelocity` | `float` | Magnitude of the target velocity in meters per second. |
+| `directionalPercent` | `int\|float` | From `-1` (same direction) to `1` (opposite). Zero indicates perpendicular motion or a stationary participant. |
+| `collideVelocity` | `float` | Direction-adjusted collision velocity used by HERO. |
+| `collideForce` | `float` | HERO's calculated collision-force value. |
+| `collideDamage` | `int\|float` | Calculated default damage after the material factor and damage dampeners are applied. |
+| `materialFactor` | `float` | Damage multiplier for the reported source material. |
+| `materialName` | `string` | Material enum case name, such as `PRIM_MATERIAL_METAL` or `PRIM_MATERIAL_UNKNOWN`. |
+| `timestamp` | `float` | Unix timestamp with fractional seconds from when KOR created the projectile event. |
+
+## Light Bus payload
+
+**Hooks** · `on_light_bus`
+
+The [Light Bus](/development-docs/light-bus/) listener publishes incoming messages after it has processed them. Outgoing messages, including `doLightBus()`, and the local `!lightbus` shortcut do not trigger this hook.
+
+| Property | Type | Value |
+|---|---|---|
+| `message` | `string` | The whole message with leading and trailing whitespace trimmed. |
+| `sourceUuid` | `string\|null` | Key of the object that sent it, or `null` when the listener could not attribute it. |
+| `publicBus` | `bool` | `true` on the shared public bus. Other listeners, including the owner and battery channels, report `false`. |
+| `channel` | `int` | The channel the message was heard on. |
+| `deviceHandle` | `string\|null` | Handle of the attached device that sent it, or `null` when the sender is not a device this unit has attached. |
+
+Compare the entire `message` or check the metadata. A widget receives no parsed verb or parameter list for this bus. Treat public messages from unknown objects as untrusted. A missing `deviceHandle` means KOR could not match the sender to an attached plugin.
+
+## ACS message payload
+
+**Hooks** · `on_acs`
+
+ACS publishes received messages after processing. For recognized ACS protocols it filters records addressed to a different unit before dispatch. Unlike the Light Bus event, this snapshot includes the parsed verb and its argument.
+
+| Property | Type | Value |
+|---|---|---|
+| `message` | `string` | The whole comma-separated record as received. |
+| `sourceUuid` | `string\|null` | Key of the object that sent it, or `null` when the listener could not attribute it. |
+| `interfaceBus` | `bool` | `true` for a per-device interface channel, `false` for the shared ACS channel. |
+| `channel` | `int` | The channel the message was heard on. |
+| `system` | `string` | Leading system identifier, such as `ACS`, `NS`, or `SXD`. |
+| `command` | `string` | The verb, lowercased, without any addressing prefix or argument. |
+| `argument` | `string\|null` | The value after the verb's colon, such as `5` in `chargeticks:5`, or `null` for an empty or absent argument. |
+| `deviceType` | `string\|null` | `charger` or `scanner` for interface traffic, `null` on the shared channel. |
+| `deviceHandle` | `string\|null` | Handle of the interface the message arrived on, or `null` on the shared channel. |
+
+The interface handle identifies the listener. Treat shared-channel records as untrusted and check the originating object before responding.
+
+## Thermal payload
+
+**Hooks** · `on_temperature_report`
+
+`on_temperature_report` receives a snapshot of the body at the point the widget service receives the report.
+
+| Property | Type | Value |
+|---|---|---|
+| `mass` | `float` | Combined object mass in kilograms. |
+| `energyJoules` | `int` | Total thermal energy in joules. |
+| `capacityJoules` | `int\|float` | Total heat capacity, `mass * specificHeat`, in joules per degree Celsius. |
+| `specificHeat` | `float` | Heat capacity per kilogram in joules per kilogram-degree Celsius, or `0.0` when mass is zero. |
+| `temperature` | `float` | Combined temperature in degrees Celsius. |
+
+## RLV command payload
+
+**Hooks** · `on_rlv_enforce_command`, `on_rlv_release_command` and `on_rlv_handled_command`
+
+All three RLV command hooks use these fields. Only the handled-command response includes `message`.
+
+| Expression | Type | Value |
+|---|---|---|
+| `$command->command` | `array` | The normalized command components described below. |
+| `$command->command['type']` | `string` | The prefix is `@` for an RLV command or `!` for a meta command. |
+| `$command->command['behavior']` | `string` | Lowercase RLV behavior name, such as `detach` or `camdistmax`. |
+| `$command->command['option']` | `string\|null` | Lowercase value between `:` and `=`, or `null` when the command has no option. |
+| `$command->command['param']` | `string\|null` | Lowercase value after `=`, such as `n`, `y`, `add`, `rem`, `force`, or a response channel. |
+| `$command->enforcing` | `bool` | Whether the normalized command represents enforcement (`true`) or release (`false`). |
+| `$command->message` | `string\|null` | Response data. This property exists only for `on_rlv_handled_command()`. |
+
+## Kori interface payload
+
+**Hooks** · `on_api_fetch`, `on_api_store` and `on_api_event`
+
+| Property | Type | Value |
+|---|---|---|
+| `segment` | `string` | Interface route/segment being fetched, stored, or invoked. |
+| `params` | `array` | Caller-supplied data for that segment. A fetch named without parameters supplies an empty array. |
+| `detail` | `array` | Identity details for the Second Life object that called the Kori interface. |
+
+For a Second Life caller, inspect these keys in `$event->detail`.
+
+| Key | Type | Value |
+|---|---|---|
+| `OBJECT_NAME` | `string` | Name of the calling Second Life object. |
+| `OBJECT_CREATOR` | `string` | UUID of the calling object's creator. |
+| `OBJECT_OWNER` | `string` | UUID of the calling object's owner. |
+
+Use [the Kori return rules](/development-docs/widget-api/#hook-results) to combine widget contributions. Keep object and identity fields out of public output.

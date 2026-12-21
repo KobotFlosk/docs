@@ -5,15 +5,15 @@ description: "An optional KOR attachment with manual egg laying, egg visibility 
 
 import { Aside } from '@astrojs/starlight/components';
 
-The Synthetic Womb is an **optional attachment** for KOR. It provides manual egg laying, controls for the two displayed eggs, and particle effects that use your profile colors.
+The Synthetic Womb is [released as an optional attachment](/development-docs/current-progress/#feature-availability) for KOR. It provides manual egg laying, controls for the two displayed eggs, and particle effects that use your profile colors.
 
 ## Using the device
 
-Once the attachment is paired and connected to KOR, open **Devices → the womb's entry** from the menu while your unit is running. Choose **Lay Egg** to lay an egg.
+With the unit running and the attachment connected, open **Devices** and select your **Synth Womb**. Check that the region permits rezzing, then choose **Lay Egg** to request a temporary egg.
 
 | Button | What it does |
 | --- | --- |
-| **Lay Egg** | Rezzes an egg with physical and temporary flags, a collision sound, and a randomly selected laying sound. Hides one displayed egg when one is visible. |
+| **Lay Egg** | Requests an egg with physical and temporary flags, a collision sound, and a randomly selected laying sound. Hides one displayed egg when one is visible. |
 | **Hide Eggs** | Hides both displayed eggs. Available when at least one egg is visible. |
 | **Show Eggs** | Restores both displayed eggs. Available when fewer than two eggs are visible. |
 | **Refresh** | Refreshes the device menu. |
@@ -29,21 +29,24 @@ The device menu reports power usage and the associated component's fluid content
 
 While the device is not offline, its reported power draw ranges from **100 W at 0% arousal** to **1,100 W at 100% arousal**. Its base power draw is **0 W offline**.
 
-State changes configure ovum particles on the left and right prims using your profile's primary and secondary colors. Going offline stops their particle bursts; other state changes use a fixed intensity of `0.5`.
+State changes configure ovum particles on the left and right prims using your profile's primary and secondary colors. Going offline stops their particle bursts. Other state changes use a fixed intensity of `0.5`.
 
-Dripping particles are enabled by stat-change callbacks above a supplied fraction of `0.4` while the device is not offline. The current callback does not filter by stat type, so stats other than arousal can also affect this effect.
+While the device is online, a stat change above `0.4` can trigger dripping particles. The device checks the reported fraction without filtering by stat type, so a change to another stat can also trigger the effect.
 
 ## Fluid and thermal integration
 
-<Aside type="caution" title="Unreleased integration — work in progress">
-  The shared fluid and thermal systems are **not released yet**. The behavior below describes the development implementation and may change before release.
-</Aside>
+When the device connects, it reuses the active profile's **Uterus** retainer or requests a new one with a default capacity of **100 mL**. Existing component settings stay in place. Check **Manage → Fluids → Components** for the retainer. The two displayed eggs are independent of its fluid level.
 
-On connection, the device reuses a `uterus` retainer component or requests a new **Uterus** component with a default capacity of **100 ml**. Existing component settings are retained.
+The device can collect organic fluid from a matching external event. The default request is **10 mL** and the maximum is **15 mL**. Check the reported amount after the event.
 
-An external event with `action=climax` collects organic fluid when the target component matches the womb's component. The target defaults to `uterus`. The requested amount defaults to **10 ml**, is converted to an absolute value, and is capped at **15 ml** before collection.
+<details>
+<summary>How the Kori event selects a component</summary>
 
-The device also participates in the shared thermal system. See [Fluid Processing](/development-docs/fluid-processing) and [Thermal System](/development-docs/thermal-system) for the unreleased system designs.
+The attachment handles an `external` [Kori event](/development-docs/kor-api/#request-fields) with `action=climax`. The `component` name defaults to `uterus` and must match the attached device’s retainer. KOR takes the absolute value of `amount` before applying the 15 mL limit.
+
+</details>
+
+[Fluid simulation](/general-information/fluid-processing/) depends on both the service and profile settings. You can still see stored levels when simulation is off. For heat and power readings, check [Diagnostics → Thermal](/general-information/thermal-system/) and [Power & boot](/general-information/controllers-and-power/).
 
 ## Current limits
 

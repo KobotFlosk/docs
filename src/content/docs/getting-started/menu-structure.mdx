@@ -1,25 +1,25 @@
 ---
 title: "Menu Structure"
+description: "Find the in-world dialog for each task on a running KOR unit."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, LinkCard } from '@astrojs/starlight/components';
 
-
-This is KOR's Menu Structure, with detail.
-
-<Aside type="note">
-This menu is shown by either running the command **!menu** OR **|menu** OR **clicking** the back of the controller.
+<Aside type="tip" title="Open the menu">
+  Touch the controller or type `!menu` or `|menu` with [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active. If the menu says **Current Power State: Offline**, [start your unit](/getting-started/ready-to-begin/) first.
 </Aside>
 
-## Main Menu
+## Main menu
 
-| Menu Option | What does it do? |
-| :--- | :--- |
-| **[Subsystem](/getting-started/menu-structure/subsystems)** | Gives you access to the units Subsystems Configurations |
-| **[Core](/getting-started/menu-structure/core)** | This is where you can configure the units mind, and memory states |
-| **Resources** | Links to our Discord, SL Group, and basic help! |
-| **[Follow](/getting-started/menu-structure/follow)** | Search the nearby area for agents within 5m to instruct the unit to follow |
-| **[Devices](/getting-started/menu-structure/devices)** | See the units current connected devices (e.g., Batteries, Chargers) |
-| **[Report](/getting-started/menu-structure/report)** | Reports the current system status (Power, Integrity, etc) into local chat |
-| **[Manage](/getting-started/menu-structure/manage)** | Change the units color, gender, and name. Personalize your unit! |
-| **Shutdown** | Turns the unit off |
+| Button | What it does |
+| --- | --- |
+| [Subsystem](/getting-started/menu-structure/subsystems/) | Change movement, vision, speech, communications and teleport controls. |
+| [Core](/getting-started/menu-structure/core/) | Choose speech notecards or return to a recorded destination. |
+| [Resources](/overview/need-help/) | Open the Wiki, Discord or K.I.S.S. website. |
+| [Follow](/getting-started/menu-structure/follow/) | Choose a resident within 15 m or stop following. |
+| [Devices](/getting-started/menu-structure/devices/) | Check connected equipment and open its controls. |
+| [Report](/getting-started/menu-structure/report/) | Whisper weather, power and device details in local chat. |
+| [Manage](/getting-started/menu-structure/manage/) | Edit the active profile, operators, relay and simulation settings. |
+| Shutdown | Take the unit offline immediately. The dashboard asks for confirmation. |
+
+<LinkCard title="Command Reference" href="/getting-started/command-reference/" description="Jump straight to a dialog with a chat shortcut." />

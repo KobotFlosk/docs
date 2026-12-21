@@ -1,14 +1,65 @@
 ---
-title: "Subsystems"
+title: "Control your subsystems"
+description: "Choose movement, vision, communication and travel settings, compare their power draw and customize unit speech."
+# Source: ext_docs/players/systems.md (npm run sync:handbook)
 ---
 
+import { LinkButton } from '@astrojs/starlight/components';
 
-| Menu Option | What does it do? |
-| :--- | :--- |
-| Audio | Toggles if the unit can receive IM's and see Local Chat |
-| Unit Comm. | More refinement of RLV toggling Radar / GPS, or even IM's and Chat |
-| Core | Toggles if the units mind is on or off (Refer to CORE if the mind is off) |
-| Optics | Toggles the units vision on or off |
-| QTT | Quantum Tesseract...Toggles the units teleport capability on or off |
-| Servos | Toggles the units servos FULL / HALF / HALT |
-| Manage | Change the units color, gender, you name it! Personalize your unit |
+In the browser, open **Dashboard → System Controls**. Check for **Online**, then select the row for the subsystem you want to change. The switch takes effect without a save step. Wait for the watts beside it to refresh. If you see **Standby**, choose **Boot System** first. If the panel is missing, [restore it with Customize](/general-information/kor-hud/user-interface/#make-the-readings-you-need-easier-to-see).
+
+In Second Life, touch the running controller and choose **Subsystem**. With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, `!menu subsys` opens the same dialog. Use this menu for **Half** servo power or individual communication settings.
+
+The switch shows your chosen setting. A temporary restriction can still affect the unit. Check **Diagnostics → Power & boot → Power distribution** for the current draw. Some effects depend on your [RLV viewer](/getting-started/menu-structure/manage/rlv-relay/).
+
+| Control | What changes when you switch it off | Normal draw |
+|---|---|---:|
+| **Audio** | KOR asks the viewer to restrict outgoing local chat and IMs. | 38 W |
+| **Comms** | The dashboard switches all four [communication settings](#communication-settings) together. | Up to 85 W |
+| **Core** | The unit stops speaking through KOR's normal chat commands. The separate **Core** button on the main menu opens speech and travel settings. | 60 W |
+| **Optics** | KOR limits vision, camera distance and name tags. | 30 W |
+| **QTT** | KOR restricts teleporting by location, landmark, invitation and sit teleport. See [Tesseracts](/general-information/tesseracts/) for saved travel destinations. | 100 W |
+| **Servos** | The dashboard switches between Halt and Full. Use **Subsystem → Servos** for all three levels. | 0–60 W |
+
+## Choose a movement level
+
+- **Full** uses 60 W before movement and allows ordinary movement.
+- **Half** uses 30 W and restricts running, jumping and flying. Use this for a lower-power walking unit.
+- **Halt** stops servo draw and restricts movement, distant touch, teleports and standing up. It can also restrict sitting.
+
+For example, if you're walking on Half and want to fly again, choose **Subsystem → Servos → Full**. The browser can show the switch on for either Half or Full. If you still can't move, check [follow and operator controls](/getting-started/rlv-ownership-functions/) and [ACS interference](/secondary-systems-optional/hero-combat-system/).
+
+With chat redirection on, use `!servos full`, `!servos half` or `!servos halt`. Check **Subsystem → Servos** for the selected level. [Copy a Servos command](/getting-started/command-reference/#servos)
+
+## Communication settings
+
+Choose **Subsystem → Unit Comm.** before changing just one function. Switching the whole **Comms** group off and back on enables all four settings.
+
+| Button | What it controls | Draw |
+|---|---|---:|
+| **IMs Trns** | Sending IMs and local chat. Check Audio too if messages still won't send. | 15 W |
+| **IMs Recv** | Receiver power. Switching this off does not block incoming IMs. | 10 W |
+| **Radar** | Visibility of names, name tags and world hover text. | 30 W |
+| **GPS** | Visibility of location, minimap and world map. | 30 W |
+
+To keep maps and switch off names, leave **GPS** on and turn **Radar** off. This saves 30 W when all four functions were running. Check **Optics** if names remain hidden after turning Radar back on.
+
+Use [`!audio on` or `!audio off`](/getting-started/command-reference/#audio) to control outgoing local chat and IMs. To send messages, both **Audio** and **IMs Trns** must be on.
+
+## Bolts and detachment
+
+Use [`!bolts on`](/getting-started/command-reference/#bolts) to lock the controller against removal. Use `!bolts off` to release the lock. Check the current setting under **Manage → Bolts**. A Master assignment or operator permissions can affect whether the control is offered. An object’s relay restriction can still apply independently. To identify it, check [Active restrictions](/getting-started/menu-structure/manage/rlv-relay/#find-what-is-still-affecting-you).
+
+## Filters and personas
+
+The main menu's **Core** opens **Mind Configuration**. Choose **Filters** to replace words in ordinary redirected speech or **Personas** to speak a saved line with a dot shortcut. See [Choose a persona or speech filter](/general-information/profiles-cold-swapping/#choose-a-persona-or-speech-filter) for sample notecards and activation steps. A persona line skips ordinary word replacements. Both paths need a running unit and an enabled Core.
+
+If speech stops unexpectedly, check **Core**, **Audio** and **IMs Trns** separately. Cortex interference can block unit speech, while sound interference can scramble ordinary words. To change the detachment restriction, touch the controller and choose **Manage → Bolts**. This button can be hidden when a [Master or Owner](/getting-started/rlv-ownership-functions/) is assigned. Changing the Core switch leaves Bolts alone.
+
+For a step-by-step setup, open [Speech filters](/getting-started/menu-structure/core/filters/) or [Personas](/getting-started/menu-structure/core/personas/).
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+  <LinkButton variant="minimal" href="/general-information/controllers-and-power/" icon="right-caret">Power and boot checks</LinkButton>
+  <LinkButton variant="minimal" href="/getting-started/menu-structure/devices/" icon="right-caret">Devices</LinkButton>
+</nav>

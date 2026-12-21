@@ -1,54 +1,121 @@
 ---
-title: "H.E.R.O (Combat System)"
+title: "HERO damage, repair and ACS interference"
+description: "Check integrity after a hit, recover from shutdown, and read ACS interference, movement and charger status."
+# Source: ext_docs/players/integrity-and-acs.md (npm run sync:handbook)
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { LinkButton, Steps } from '@astrojs/starlight/components';
 
+<span id="what-is-hero" class="legacy-anchor"></span>
 
-### What is HERO? 
-HERO is an acronym for **Hybridized Elite Robotic Operatives**. It is our advanced and hyper-realistic combat system.
+**HERO** stands for **Hybridized Elite Robotic Operatives**. It tracks a controller’s integrity in combat. The default is off until enabled. On a running unit choose **Manage → HERO** and check the setting before entering combat. For a depleted unit, jump to [Get back online](#get-back-online).
 
-### How does it work?
-Upon attaching the controller for the first time HERO will be disabled by default. So if you're wanting it enabled you will need to follow these steps to enable the feature.
+If your unit suddenly stops moving, touch the main surface of your HUD and check two places in the [dashboard](/general-information/kor-hud/user-interface/). **Diagnostics → Integrity** shows whether the unit took damage. **ACS** shows short-lived interference and whether a connected charger has restricted travel. An interference signal can affect controls while your integrity stays full.
 
-1. Open up your **Main Menu**
-2. Go into **Manage** → **HERO** 
-3. Toggle it **ON**.
+<span id="how-does-it-work" class="legacy-anchor"></span>
 
-<Aside type="note">
-Once HERO is turned on you will take damage from numerous sources: projectiles, ATOS objects, and fall damage.
-</Aside>
+## Check a hit
 
- Once HERO is ON every unit has a baseline of 1000 integrity points, once you hit 0 you're dead. 
+<Steps>
 
-### Damage Multipliers
+1. Touch the running controller in Second Life and choose **Manage → HERO**. Read the **HERO: on** or **HERO: off** button. Press it only to change whether the unit tracks damage and accepts repairs.
+2. Open **Dashboard → HERO Integrity → Impacts**. If the panel is missing, open **Diagnostics → Integrity** directly. **HERO is disabled** means tracking is off. Check your current percentage, available points and **Boot minimum**. If you see **Base points**, use the percentage to judge your condition.
+3. Under **Impact history**, search for the source name, ID or region. Expand a row to see the recorded time in UTC, material, speed, force and estimated damage. Choose **Pause** to hold the list still and **Resume** to see new entries. Earlier hits can remain in [saved history](/general-information/controller-history/) after you switch HERO off.
 
-HERO takes into account bullet material types and damage is scaled based on these values. Most bullets on SL are usually Wood, but if you would like to take advantage of the multipliers see scales below.
+</Steps>
 
-| Material | Damage Scale |
-| :--- | :--- |
-| Flesh | 10% |
-| Glass | 90% |
-| Metal | 200% |
-| Plastic | 50% |
-| Rubber | 30% |
-| Stone | 120% |
-| Wood | 100% |
+**Estimated damage** is a starting calculation. A weak collision may do nothing, a compatible weapon may have its own damage rule, and a shield can absorb the hit. Compare your percentage before and after the impact. A shield-shaped meter shows your integrity even when you have no shield accessory.
 
-<img alt="Hero combat system" src="/images/hero-combat-system.png" />
+For a private reading, use the browser. **Stats** in the in-world HERO menu and a touch on the active HUD integrity indicator announce your percentage in local chat. The unit can also issue public warnings as integrity crosses 75%, 50% or 25%. A cracked view can appear at very low integrity when viewer effects are available.
 
-<Aside type="note">
-  Damage is calculated as: `Base Damage * Multiplier`.
-</Aside>
+## Get back online
 
-<Aside type="caution">
-  Once dead the system will automatically repair itself within 20 seconds and the system will reboot. It is imperative that you repair immediately as you will only revive with 10% integrity.
-</Aside>
+Check **Diagnostics → Integrity → Boot minimum**. Use the [legacy recovery steps](#legacy-recovery-at-10-integrity) only if your kit’s own instructions specify 10% integrity. HERO checks integrity separately from [battery charge and auxiliary power](/general-information/controllers-and-power/#read-the-boot-checks).
+
+### Recovery at 20% integrity
+
+- At zero integrity the unit shuts down. With HERO enabled, you need **at least 20% integrity** to boot. A unit already running can stay on below 20%, so check the level before choosing to shut down.
+- When a damaged unit goes offline below that minimum, give it time to repair. KOR schedules up to four checks about five seconds apart. Each check below 20% adds five percentage points. A **Repairing!** notice gives the reading just before that step.
+- Starting from zero, the fourth step can bring you to 20% without another automatic boot attempt. Touch the controller and choose **Boot**, or open **Dashboard → System Controls → Boot System**. Check [Diagnostics → Power & boot](/general-information/controllers-and-power/) if you're still offline.
+- To repair further, use compatible repair equipment. Testers with access to [unreleased widgets](/general-information/widgets/) can also run a repair widget. Recheck **Integrity** after use. A charger replenishes energy separately from these repairs.
+
+### Legacy recovery at 10% integrity
+
+**Only for kits whose instructions specify 10% recovery.** At zero integrity, the unit repairs itself and automatically reboots at **10% integrity** within 20 seconds. Repair further as soon as you can, then recheck integrity before returning to combat.
+
+## Damage multipliers
+
+The default impact estimate is a game calculation. Use the projectile’s mass up to the target’s mass. If the projectile’s mass is unavailable or nonpositive, KOR uses the target’s mass. Head-on motion increases the effective speed, and moving together reduces it.
+
+| Projectile material | Factor | Estimate at an impact value of 200 |
+| --- | ---: | ---: |
+| Flesh | 10% | 0.25 |
+| Glass | 90% | 2.25 |
+| Metal | 200% | 5.00 |
+| Plastic | 50% | 1.25 |
+| Rubber | 30% | 0.75 |
+| Stone | 120% | 3.00 |
+| Wood | 100% | 2.50 |
+| Other or unknown | 75% | 1.875 |
+
+**Estimated points = limited mass × effective speed × material factor ÷ 80.** The two scale factors are 10 and 8. An impact can appear in history even when no integrity is lost.
+
+### Reading the original impact diagram
+
+Use the paths A–D and the material legend in the artwork. **The red totals in the illustration precede the current scaling.** The table below shows each hit before a shield absorbs any damage. Compare these estimates with the impact history. Your actual integrity loss may be lower.
+
+<figure>
+  <a href="/images/hero-combat-system.png" aria-label="Open the original HERO impact diagram at full size">
+    <img src="/images/hero-combat-system.png" width="2284" height="1404" loading="lazy" alt="Four metal projectiles approach a moving unit from different angles. A is nearly head-on, B slightly head-on, C perpendicular and D slightly from behind." />
+  </a>
+  <figcaption>Original HERO diagram. Select the illustration to enlarge it.</figcaption>
+</figure>
+
+| Path | Mass × effective speed | Original metal total | Before shields |
+| --- | ---: | ---: | ---: |
+| A · nearly head-on | 2 × 109 = 218 | 436 | **5.45** |
+| B · slightly head-on | 2 × 103 = 206 | 412 | **5.15** |
+| C · perpendicular | 2 × 100 = 200 | 400 | **5.00** |
+| D · slightly from behind | 2 × 97 = 194 | 388 | **4.85** |
+
+For A, the unit’s movement contributes 90% of 10 m/s to the projectile’s 100 m/s. With both objects moving, the contribution is the target speed times `(angle − 90°) ÷ 90°`. With only one moving, use its speed. The default estimate for A is `218 × 2 ÷ 80 = 5.45` points.
 
 ### Compatibility
-- HERO is compatible with **Nanite's ATOS** integration. So if you have Nanite repair tables, or even weapons they are compatible with the HERO implementation.
-- HERO is also compatible with **VICE** damages and **SL** damages; and has been scaled accordingly to meet our standards.
 
-<Aside type="caution">
-With HERO being a brand new implementation, bugs will be possible. If there is anything that does not work as intended please make it known in the Discord so it can be handled accordingly.
-</Aside>
+- The impact rule requires effective speed above 1. Recognized ATOS and VICE messages can use their own values. The `meleedamage` rule uses 30 points. A supported ATOS name can also carry a signed repair amount. A product name alone cannot establish that its repair table, weapon or other actions work.
+- On a compatible attached shield, state 0 provides no protection. State 1 blocks ACS interference. State 2 or higher can also absorb eligible HERO projectile damage. Direct adjustments take a different path.
+- The diagram assumes 1,000 points. Maximum integrity is the rounded product of base points and the capacity multiplier. For example, a base of 1,000 at 1.2 gives 1,200 points. At 75% a unit has 900 left. A 60-point loss leaves 840, or 70%.
+- Check the readings before and after using a repair device. A Light Bus `heal` value is a percentage, while numeric `repair` is a fraction. Report the model, release and observed result to [support](/overview/need-help/#ask-for-help) if they disagree.
+
+## Read the ACS Monitor
+
+Open **ACS** in the browser navigation or choose **Diagnostics → ACS monitor**. Under **Interference**, read the intensity and remaining time for each channel. The monitor can show a signal but has no control to clear it.
+
+| Channel | What you might notice |
+|---|---|
+| Motor | Limited servos can prevent running, jumping or flying. |
+| Cortex | KOR may refuse to send speech through the unit. |
+| Speaker | Speech passing through KOR may become garbled. |
+| Sensory | A warning may call this **Input**. The unit restricts optics. |
+| Memory | This signal can interrupt audio. |
+| Power | Check the power reading separately. A signal alone doesn't tell you how much charge remains. |
+
+**Clear** means the latest reading has no signal on that channel. **Expired** means the countdown ended and the unit may still need to process the change. Repeated signals can restart a countdown. **Stale** or **Unavailable** means you need a fresh reading. Select **Refresh ACS** or **Retry** before drawing conclusions.
+
+If the signal has passed, open **ACS → Signal history**. Choose the affected channel from **All channels** and check its **Intensity** and **Expiry**. Select **All channels** again to restore the list. A single burst can appear on several rows. [Controller history](/general-information/controller-history/) explains the seven-day record and the temporary browser-tab fallback.
+
+## Check a charger or movement restriction
+
+Under **ACS → Interface status**, check **Charger** and **Charging** separately. A connected charger can be idle. KOR can stop a transfer if it expects to accept less than 2% of the requested amount. Check available capacity and [cell compatibility](/general-information/controllers-and-power/) before reconnecting. The **Scanner** indicator can stay disconnected even when a nearby scanner receives a reply.
+
+**ACS travel** shows the last travel setting reported through ACS. If movement is blocked, finish charging and release the unit at the station. If the connection lingers, type `!charger release` with [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) enabled. Check the station and your [servo settings](/getting-started/menu-structure/subsystems/) again. Other restrictions may still apply, and the ACS travel display can retain the previous value.
+
+To check whether messages are arriving, type `!watch acs`, repeat the action once, then type `!unwatch acs`. Remove private details before sharing the output with a device creator.
+
+For the wire format see [ACS protocol](/development-docs/acs-protocol/), the [charging exchange](/development-docs/charging/) and [charge efficacy](/development-docs/what-is-efficacy/).
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+  <LinkButton variant="minimal" href="/general-information/light-bus/" icon="right-caret">Connected devices</LinkButton>
+  <LinkButton variant="minimal" href="/general-information/tesseracts/" icon="right-caret">Teleporting</LinkButton>
+</nav>

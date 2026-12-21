@@ -1,20 +1,78 @@
 ---
-title: "KOR Controllers"
-description: "Explore the range of KOR Synthetic RLV Controllers, from flagship models to retro-themed modules."
+title: "Controller models"
+description: "Match your model and release to its power source, charger and controls."
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
+Open **Diagnostics → Power & boot** to see which source is supplying the unit. [Controllers, power and booting](/general-information/controllers-and-power/) covers readiness, capacity and charging. Your model and release determine what can connect.
 
-KOR offers a variety of controllers to suit different needs and styles. Whether you are looking for a high-end flagship experience or a modular retro setup, there is a controller for you.
+## Check the release
+
+Read the product name and release on the item or its supplied notes.
+
+| Current controllers | Power source |
+| --- | --- |
+| [Trailblazer RC-2](/kor-controllers/trailblazer/), [KOR Cassette Tape Module](/kor-controllers/cassette-tape-module/), [KOR Floppy Disk Module](/kor-controllers/floppy-disk-module/) | Built-in battery |
+| [Echo](/kor-controllers/echo/), [Prisma](/kor-controllers/prisma/), [Helix](/kor-controllers/helix/) | Internal plasma cell |
+| [Nexus Key](/kor-controllers/nexus-key/) | Mechanical spring |
+
+**For existing owners.** [Trailblazer BETA and RC-1](/kor-controllers/trailblazer/#legacy-beta-and-rc-1) are legacy releases with external batteries. [WAU Flower](/kor-controllers/wau-flower/) has limited distribution. [RK1](/kor-controllers/rk1/) is retired.
+
+[BYOC controllers](/kor-controllers/byoc/) stop working after **December 21, 2026**. Keep your build intact and use a current controller in its place.
+
+Feature availability can differ across the controller, HUD and dashboard. Check [Updates](/general-information/updating-the-system/) if they disagree. Your account serial and `!id` serve different purposes. Neither selects your battery.
+
+## Plasma cells
+
+Use a compatible ionization source to charge these controllers. An ordinary limited charge slows as the cell approaches 70%.
 
 <CardGrid>
-  <LinkCard title={"Trailblazer"} href={"/kor-controllers/trailblazer"} description={"KOR's Flagship Controller featuring advanced position saving and modular battery support."} />
-  <LinkCard title={"Helix"} href={"/kor-controllers/helix"} description={"A specialized plasma controller released during Scifi-Con."} />
-  <LinkCard title={"Prisma"} href={"/kor-controllers/prisma"} description={"High-performance controller with integrated plasma power adjustment."} />
-  <LinkCard title={"Echo"} href={"/kor-controllers/echo"} description={"PBR-ready controller focusing on modern textures and visual fidelity."} />
-  <LinkCard title={"Nexus Key"} href={"/kor-controllers/nexus-key"} description={"Unique control mechanism with dynamic interaction options and security features."} />
-  <LinkCard title={"BYOC"} href={"/kor-controllers/byoc"} description={"Build Your Own Controller kit for ultimate customization and flexibility."} />
-  <LinkCard title={"Cassette Tape Module"} href={"/kor-controllers/cassette-tape-module"} description={"Retro-styled module for a nostalgic tech experience."} />
-  <LinkCard title={"Floppy Disk Module"} href={"/kor-controllers/floppy-disk-module"} description={"Classic storage-themed controller module."} />
+  <LinkCard title="Echo" href="/kor-controllers/echo/" description="Adjust the plasma cell’s capacity under Devices." />
+  <LinkCard title="Prisma" href="/kor-controllers/prisma/" description="Change capacity under Devices and check runtime." />
+  <LinkCard title="Helix" href="/kor-controllers/helix/" description="Check cooling and vent the chassis." />
+  <LinkCard title="Rubber Kingdom RK1 (retired)" href="/kor-controllers/rk1/" description="Read the hologram and find K_Kore storage on an existing unit." />
+  <LinkCard title="WAU Flower" href="/kor-controllers/wau-flower/" description="Existing owners only. Check the plasma cell and find K_Storage." />
+  <LinkCard title="BYOC service pause" href="/kor-controllers/byoc/" description="Read the notice and find the original Build Your Own Controller instructions." />
 </CardGrid>
+
+## Batteries
+
+<CardGrid>
+  <LinkCard title="Trailblazer" href="/kor-controllers/trailblazer/" description="Current RC-2 has a built-in battery. External batteries are for legacy BETA and RC-1 units." />
+  <LinkCard title="Capacitive charger" href="/secondary-systems-optional/kor-capacitive-charger/" description="Choose a charging mode for a compatible battery." />
+  <LinkCard title="KOR Cassette Tape Module" href="/kor-controllers/cassette-tape-module/" description="Press Play to boot or resume movement. Eject shuts down and drops the cassette." />
+  <LinkCard title="KOR Floppy Disk Module" href="/kor-controllers/floppy-disk-module/" description="Check the HUD gauge and choose a capacitive charger." />
+</CardGrid>
+
+## Spring tension
+
+<LinkCard title="Nexus Key" href="/kor-controllers/nexus-key/" description="Wind the spring, adjust capacity and use the Doll Key to start or stop a pose." />
+
+## Where to put notecards
+
+For an editable controller, choose **Edit → Edit Linked**, select the named prim, and open **Content**. Put your card there and choose it under **Core → Personas** or **Core → Filters**. Check the kit’s instructions if the names differ. Leave system scripts in place.
+
+| Housing | Inventory prim |
+| --- | --- |
+| Trailblazer | `K_Memory` |
+| Helix | `K_Processor` |
+| Rubber Kingdom RK1 (retired) | `K_Kore` |
+| Echo, Prisma, Generic BYOC, Nexus Key, WAU Flower | `K_Storage` |
+| KOR Cassette Tape Module (CTM) | `K_Cassette` |
+| KOR Floppy Disk Module (FDM) | `K_Floppy` |
+
+See the [persona and sound example](/getting-started/menu-structure/core/personas/) and the [filter notecard example](/getting-started/menu-structure/core/filters/).
+
+## Position saving
+
+Use **Spine** for the recommended fit on current controllers. On a legacy Trailblazer with an external battery, attach the battery to **Chest**.
+
+On a compatible housing, boot the unit, fit it on your avatar, then use [`!prsxyz`](/getting-started/command-reference/#prsxyz) to save that position. A matching external battery can use the saved position and rotation to align its aperture. Recheck alignment after moving the controller. Position saving is optional.
+
+### Save the controller’s size
+
+Resize the housing first, then save its dimensions using the command for your controller.
+
+- **Helix** uses [`!helix size`](/kor-controllers/helix/#save-the-new-size).
+- **Other compatible controllers** use [`!<name> resize`](/getting-started/command-reference/#name-resize). Replace `<name>` with the controller’s command name, without the brackets.

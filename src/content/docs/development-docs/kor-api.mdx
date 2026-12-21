@@ -1,140 +1,164 @@
 ---
-title: "KOR API"
+title: "Kori object API"
+description: "Send commands and receive events in the same prim, or request KOR data over Kori and assemble multipart replies."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
+For scripts in the controller prim, use [same-prim commands and events](#same-prim-commands-and-events). For nearby objects, use **Kori**, the **KOR API** for in-world requests. It exchanges JSON with nearby Second Life objects. It is separate from the HUD dashboard and the [Light Bus](/general-information/light-bus/) text protocol. Send requests within 15 m on channel `-757982`. The default reply channel is `-757981`. Replies target the requesting object.
 
-This documentation provides an outline of the specifications for the KOR API. 
+## Request fields
 
-The API receives data through channel **-757982** and responds exclusively to the requesting object on channel **-757981** (unless specified otherwise in the request channel field). 
+| Field | Use |
+| --- | --- |
+| `id` | For ordinary requests, the final hyphen-separated segment of the controller owner's UUID. |
+| `handle` | Up to **15 bytes** for correlating replies. Use a distinct handle per outstanding request. |
+| `size` | Clamped to **10–768**. The limit applies to the Base64 length of a proposed chunk. |
+| `channel` | Optional valid reply channel. |
+| `fetch` | Array of [segment names or single-key objects](/development-docs/fetch-segments/). |
+| `store` | Array of single-key objects for writes. |
+| `event` | One object for an action. |
 
-<Aside type="note">
-Requests must be within a 15m range and utilize JSON messages for structured communication.
-</Aside>
+Kori processes fetch, store and event in that order. Later values for a repeated segment replace earlier values. Use a fresh fetch to check a write. A separate `auths` request can prompt the wearer to review the object, owner and permissions. The ten-second prompt can return `APPROVED`, `REJECTED` or `TIMEOUT`.
 
-### Request Fields
+## Examples
 
-| Field | Description |
-| :--- | :--- |
-| **id** | [Required] Last 12 characters of the target UUID. (e.g., `########-####-####-####-f60daf6b8876`) |
-| **handle** | A unique identifier for your requests (max 15 chars). Facilitates request tracking by returning the value in response(s). |
-| **size** | Limit on the amount of data to return (Min 50, Max 960). |
-| **channel** | Specifies the channel for responses (Defaults to -757981). |
-| **store** | Similar to fetch except only an array of JSON objects are accepted. The key would be the value of the segment name and the values as another JSON object representing the parameters. (i.e. `{"Segment": {"Param1": "Value1", "Param2": "Value2"}}`) |
-| **event** | Similar to store except only a single JSON object is allowed. (i.e. `{"Segment": {"Param1": "Value1", "Param2": "Value2"}}`) |
-| **fetch** | Array of segments to retrieve (e.g., `["colors", "designation"]`). |
+Replace the illustrative ID with the intended owner's suffix. The examples use fictional identifiers and readings. Send each request as one JSON object. Use a separate handle for each outstanding request.
 
-### Response Fields
+### Identity and diagnostics
 
-| Field | Description |
-| :--- | :--- |
-| **status** | 200 = Success, 206 = Partial response (spans multiple messages). |
-| **size** | Number of responses expected for the full body. |
-| **part** | The index of the current response part (starting from 1). |
-| **data** | The actual data payload. |
+Ask for identity and two diagnostic fields. The controller ID inside the resulting [identity record](/development-docs/fetch-segments/#identify) differs from the request `id`.
 
-### Examples
-
-#### Example I
-**Request on -757982:**
 ```json
 {
-  "id": "f60daf6b8876",
-  "handle": "TEST",
-  "fetch": ["colors"]
+  "id": "0123456789ab",
+  "handle": "panel-01",
+  "fetch": ["identify", {"diagnostics": {"include": ["enabled", "integrity"]}}]
 }
 ```
 
-**Response on -757981:**
-```json
-{
-  "handle": "TEST",
-  "status": 200,
-  "data": "{\"colors\":{\"color\":\"<1.00000, 0.00000, 0.00000>\",\"color-2\":\"<0.56000, 0.87500, 1.00000>\",\"color-3\":\"<1.00000, 0.00000, 0.00000>\",\"color-4\":\"<1.00000, 0.00000, 0.00000>\"}}"
-}
-```
+<span id="example-i" class="legacy-anchor"></span>
 
-#### Example II
-**Request on -757982:**
+### Primary color
+
+For a small color request on a custom reply channel, supply the channel and a projection. See [the matching envelope](#response-fields) below. Omit the projection to [read all four colors](/development-docs/fetch-segments/#colors).
+
 ```json
 {
-  "id": "f60daf6b8876",
+  "id": "0123456789ab",
+  "handle": "palette-01",
   "channel": -4242,
-  "fetch": ["designation"]
+  "fetch": [{"colors": {"include": ["color"]}}]
 }
 ```
 
-**Response on -4242:**
+<span id="example-ii" class="legacy-anchor"></span>
+
+### Designation
+
+Read the `designation` field inside `identify`. A standalone `designation` fetch from older examples does not match the current handler.
+
+```json
+{"id":"0123456789ab","handle":"name-01","channel":-4242,"fetch":[{"identify":{"include":["designation"]}}]}
+```
+
+On channel `-4242` the matching single reply can look like this.
+
+```json
+{"handle":"name-01","status":200,"data":"{\"identify\":{\"designation\":\"Demo\"}}"}
+```
+
+<span id="example-iii" class="legacy-anchor"></span>
+
+### Color and designation in parts
+
+Here `size: 48` limits each proposed part to 48 Base64 characters. The example uses ASCII, so each full piece holds 36 bytes. The dispatcher sends the original text as `data`. Do not Base64-decode it.
+
 ```json
 {
+  "id": "0123456789ab",
+  "handle": "palette-02",
+  "size": 48,
+  "fetch": [{"colors":{"include":["color"]}}, {"identify":{"include":["designation"]}}]
+}
+```
+
+These are three separate replies on `-757981`, shown together for comparison. The response `size` now counts **parts**. If part 3 arrives first, hold it while waiting for 1 and 2.
+
+```json
+[
+  {
+    "handle": "palette-02",
+    "status": 206,
+    "size": 3,
+    "part": 1,
+    "data": "{\"colors\":{\"color\":\"<1.00000, 0.0000"
+  },
+  {
+    "handle": "palette-02",
+    "status": 206,
+    "size": 3,
+    "part": 2,
+    "data": "0, 0.00000>\"},\"identify\":{\"designati"
+  },
+  {
+    "handle": "palette-02",
+    "status": 200,
+    "size": 3,
+    "part": 3,
+    "data": "on\":\"Demo\"}}"
+  }
+]
+```
+
+In `part` order the joined `data` is the following document.
+
+```json
+{"colors":{"color":"<1.00000, 0.00000, 0.00000>"},"identify":{"designation":"Demo"}}
+```
+
+## Response fields
+
+| Field | Meaning |
+| --- | --- |
+| `handle` | The request identifier when supplied. |
+| `status` | 206 for an intermediate part, 200 for the final or only part. |
+| `size` | Total number of parts for a multipart reply. |
+| `part` | One-based position in a multipart reply. |
+| `data` | JSON text or one portion of that text. |
+
+The [primary color request](#primary-color) can return this envelope on `-4242`.
+
+```json
+{
+  "handle": "palette-01",
   "status": 200,
-  "data": "{\"designation\":\"Flosk 'Kobot'\"}"
+  "data": "{\"colors\":{\"color\":\"<1.00000, 0.00000, 0.00000>\"}}"
 }
 ```
 
-#### Example III
-**Request on -757982:**
+## Scripting with KOR
+
+<Steps>
+
+1. Listen on the chosen reply channel before sending a request. Match the responding object and the handle.
+2. Handle `BAD_REQUEST` or `FORBIDDEN` separately. A single successful reply omits both part counters.
+3. For multipart replies, collect `data` by sender and handle. Wait for every part from 1 through `size` and concatenate in numeric order. A final part can arrive before other parts.
+4. Parse the assembled JSON and check the expected fields. Confirm a state change with a new read or in-world observation.
+
+</Steps>
+
+<span id="example-script-i" class="legacy-anchor"></span>
+
+### Read colors and subsystem state
+
+Start with the [single-part color reader](/development-docs/example-scripts/#read-the-primary-color-from-an-object). For the larger palette and subsystem report, use the [multipart reader](/development-docs/example-scripts/#read-a-multipart-power-report) with `["colors","subsystems"]` as its fetch list. Replace its power output with a loop over the returned subsystem rows. Use `name` for each label.
+
+<span id="example-output-clean" class="legacy-anchor"></span>
+
+Here is a shortened, decoded result. Each list member has its own `running` value and power draw. See [subsystem fields](/development-docs/fetch-segments/#subsystems) for the full request.
+
 ```json
-{
-  "id": "f60daf6b8876",
-  "handle": "ME",
-  "channel": -4242,
-  "size": 50,
-  "fetch": ["colors", "designation"]
-}
-```
-#### Example Script I
-```lsl
-integer KORI = -757982; // KOR API
-string JSON = "";
-
-default
-{
-    state_entry()
-    {
-        key kTarget = llGetOwner();
-        list lTarget = llParseString2List((string)kTarget, ["-"], []);
-
-        // prepare request data
-        string jSubsystemParams = llList2Json(JSON_OBJECT, [
-                "include", llList2Json(JSON_ARRAY, ["id", "label"])
-                ]);
-        string jSubsystemSegment = llList2Json(JSON_OBJECT, [
-            "subsystems", jSubsystemParams
-            ]);
-
-        // fetch "colors" and "subsystems"
-        string jFetchSegments = llList2Json(JSON_ARRAY, [
-            "colors", jSubsystemSegment
-            ]);
-
-        string jRequest = llList2Json(JSON_OBJECT, [
-            "id", llList2String(lTarget, -1),
-            "fetch", jFetchSegments
-            ]);
-
-        // jRequest = {"id":"f60daf6b8876","fetch":["colors",{"subsystems":{"include":["id","label"]}}]}
-
-        llListen(KORI + 1, "", NULL_KEY, ""); // default response channel
-        llRegionSayTo(kTarget, KORI, jRequest);
-    }
-
-    listen(integer iChan, string sName, key kUuid, string sJson)
-    {
-        // collect responses returned while 206
-        JSON += llJsonGetValue(sJson, ["data"]);
-        if(206 == (integer)llJsonGetValue(sJson, ["status"])) return;
-
-        // response status should have been 200
-        llOwnerSay(JSON);
-        JSON = "";
-    }
-}
-````
-
-#### Example Output Clean
-````json
 {
   "colors": {
     "color": "<1.00000, 0.00000, 0.00000>",
@@ -143,121 +167,55 @@ default
     "color-4": "<1.00000, 0.00000, 0.00000>"
   },
   "subsystems": [
-    {
-      "id": "subsys.audio",
-      "label": "Audio"
-    },
-    {
-      "id": "policy.comms",
-      "label": "Comms"
-    },
-    {
-      "id": "subsys.core",
-      "label": "Core"
-    },
-    {
-      "id": "subsys.optics",
-      "label": "Optics"
-    },
-    {
-      "id": "subsys.qtt",
-      "label": "QTT"
-    },
-    {
-      "id": "subsys.servos",
-      "label": "Servos"
-    }
+    {"id":"subsys.core","name":"Core","powerRate":60,"running":true}
   ]
 }
-````
+```
 
-#### Example Script II
-````lsl
-integer KORI = -757982; // KOR API
-string JSON = "";
+<span id="example-script-ii" class="legacy-anchor"></span>
 
+### Read stored energy
+
+The [complete LSL reader](/development-docs/example-scripts/#read-a-multipart-power-report) requests `power.source`, waits for all parts and prints the stored energy and capacity.
+
+<span id="example-output-clean-1" class="legacy-anchor"></span>
+
+With the [sample plasma source](/development-docs/fetch-segments/#power-devices), the expected owner message is `PLASMA: 9458330 / 10000000 J`. The source can be absent. Never substitute a zero reading for missing hardware.
+
+If you have access to the limited widget test, see the [Kori interface hooks](/development-docs/widget-api/#kori-interface) and [request fields passed to the widget](/development-docs/widget-events/#kori-interface-payload).
+
+## Link messages
+
+A link message stays within a linkset. KOR supports both the same-prim command interface and the Kori accessory helper. Choose the interface by where your script runs.
+
+| Interface | Request | Events or reply |
+| --- | --- | --- |
+| `KOR.interface.lsl` helper | Send `-757982` as the link number with the Kori JSON string and target key. The helper forwards it to that target. | `-757981` carries `target`, `handle`, `status` and `data` with the sender key. A timeout uses positive `757982`, status 500 and `NULL_KEY`. |
+| [Same-prim commands](#same-prim-commands-and-events) | Use `LINK_THIS` with link number `1001` and command text such as `boot`. | Listen for KOR events on `1000`. |
+
+The accessory helper tracks outstanding requests by target owner and handle. Its default timeout is five seconds. It appends fragments as received and forwards on the first non-206 status. Use the direct reader for out-of-order delivery or multiple controllers with the same owner. You can also send [direct Kori requests](/development-docs/example-scripts/#read-the-primary-color-from-an-object) without a helper.
+
+### Same-prim commands and events
+
+Place this script in the **same prim** as the KOR controller script on an editable test copy you own. Check [boot requirements](/general-information/controllers-and-power/) first. Touching the prim as its owner sends `boot` on `1001`. The `link_message` handler prints events on `1000` to owner chat.
+
+```lsl title="Boot and events" wrap
 default
 {
-    state_entry()
+    touch_start(integer count)
     {
-        key kTarget = llGetOwner();
-        list lTarget = llParseString2List((string)kTarget, ["-"], []);
-
-        // prepare request data
-        string jPowerParams = llList2Json(JSON_OBJECT, [
-                "include", llList2Json(JSON_ARRAY, ["source"])
-                ]);
-        string jPowerSegment = llList2Json(JSON_OBJECT, [
-            "power", jPowerParams
-            ]);
-
-        // fetch "power"
-        string jFetchSegments = llList2Json(JSON_ARRAY, [
-            jPowerSegment
-            ]);
-
-        string jRequest = llList2Json(JSON_OBJECT, [
-            "id", llList2String(lTarget, -1),
-            "fetch", jFetchSegments
-            ]);
-
-        // jRequest = {"id":"f60daf6b8876","fetch":[{"power":{"include":["source"]}}]}
-
-        llListen(KORI + 1, "", NULL_KEY, ""); // default response channel
-        llRegionSayTo(kTarget, KORI, jRequest);
+        if (llDetectedKey(0) != llGetOwner()) return;
+        llMessageLinked(LINK_THIS, 1001, "boot", NULL_KEY);
     }
 
-    listen(integer iChan, string sName, key kUuid, string sJson)
+    link_message(integer sender_num, integer num, string str, key id)
     {
-        // response returned
-        JSON += llJsonGetValue(sJson, ["data"]);
-        if(206 == (integer)llJsonGetValue(sJson, ["status"])) return;
-
-        llOwnerSay(JSON);
-        JSON = "";
-    }
-}
-````
-
-#### Example Output Clean
-````json
-{
-   "power":{
-      "source":{
-         "charge":9458330,
-         "chargeCapacity":10000000,
-         "powerType":"PLASMA",
-         "capabilities":[
-            "IONIZATION"
-         ],
-         "thermalStat":{
-            "objectMass":12,
-            "energyJoules":26711,
-            "temperature":1.3925833333333342
-         }
-      }
-   }
-}
-````
-
-### Scripting with KOR
-
-#### Link Messages
-KOR also interacts with local scripts in the same prim using link messages.
-
-* **Events**: KOR broadcasts events on channel `1000`.
-* **Commands**: You can send commands to KOR on channel `1001`.
-
-```lsl
-// Sending a command
-llMessageLinked(LINK_THIS, 1001, "boot", NULL_KEY);
-
-// Listening for events
-link_message(integer sender_num, integer num, string str, key id)
-{
-    if (num == 1000)
-    {
-        llOwnerSay("KOR Event: " + str);
+        if (num == 1000)
+        {
+            llOwnerSay("KOR Event: " + str);
+        }
     }
 }
 ```
+
+Check the controller’s power state to confirm it booted. An event can describe another action. The two [historical shutdown button examples](/development-docs/example-scripts/#physical-shutdown-button) used Light Bus messages and a different addressing scheme.

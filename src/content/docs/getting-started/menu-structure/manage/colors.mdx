@@ -1,23 +1,36 @@
 ---
 title: "Colors"
+description: "Change the four color slots of the active profile in-world or in the browser."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
 
+Each profile has four color slots. Different controllers use the slots for different parts of the unit.
 
-All units have 4 color channels. You can change these channels through the menu: **Menu > Manage > Color**.
+## Color channels
 
-Alternatively, you can use the command: <code>!color &lt;CHANNEL&gt; &lt;HEX, RGB, or COLOR NAME&gt;</code>
+| Channel | Slot | Chat example |
+| --- | --- | --- |
+| A | Primary | `!color a red` |
+| B | Secondary | `!color b #54e4fa` |
+| C | Tertiary | `!color c <255, 0, 0>` |
+| D | Quaternary | `!color d <0, 0, 1>` |
+| All | Every slot | `!color all blue` |
 
-### Color Channels
+<Tabs>
+  <TabItem label="In Second Life" icon="list-format">
+    Choose **Manage → Color** to change one slot at a time. Check the result on your controller.
+  </TabItem>
+  <TabItem label="HUD dashboard" icon="desktop">
+    Open **Profile** to edit all four **Unit colors**. Choose a color or enter a hex value such as `#54e4fa`. The preview changes while you edit.
 
-| Channel | Description |
-| :--- | :--- |
-| **A** | Primary Unit Color |
-| **B** | Secondary Unit Color |
-| **C** | Tertiary Unit Color |
-| **D** | Quaternary Color |
+    Select **Save changes**, look for **Profile updated** and check your controller in-world.
+  </TabItem>
+  <TabItem label="Chat" icon="comment">
+    Enable [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat). Use `!color <slot> <value>`. Put the slot **before** the value. A missing or unknown slot can change the primary color unexpectedly.
 
-<Aside type="note">
-  All new KOR users start with 'red' as their primary color.
-</Aside>
+    Use a preset name such as `red`, a six-digit hex color beginning with `#`, or an RGB triple. A triple from 0 to 1 uses normalized components. If any component is above 1, KOR uses the 0–255 scale. To change the plasma on a [Helix](/kor-controllers/helix/#color-channels), use A. Use B for the outer ring and inner processor.
+  </TabItem>
+</Tabs>
+
+The dashboard can adjust the contrast of text and charts for readability. See [Profile settings](/general-information/profiles-cold-swapping/#change-the-units-identity) to check which identity you're editing.

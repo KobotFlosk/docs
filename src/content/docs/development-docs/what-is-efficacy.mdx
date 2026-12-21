@@ -1,51 +1,47 @@
 ---
-title: "What is Efficacy?"
+title: "Charge efficacy"
+description: "Compare a requested ACS energy transfer with the amount the power source can accept."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+For a positive ordinary charge request, **efficacy** is the usable amount divided by the requested amount. KOR can request a stop when it estimates that the source will accept **less than 2%**. Exactly 2% is at the threshold.
 
+Use joules (J) or kilojoules (kJ) for stored energy and transfers. Watts (W) measure the rate of energy use. A 500 W draw for ten seconds consumes 5,000 J, or 5 kJ.
 
-Efficacy is the effectiveness of a received charge amount relative to the charge limit, calculated as **Charge Amount / Charge Received**. For a battery, the charge limit is 1% of its capacity. 
+<span id="examples-of-charge-efficacy-using-1000w-battery" class="legacy-anchor"></span>
 
-Efficacy varies based on the charge received compared to the maximum possible charge, with examples demonstrating how efficacy decreases as the received charge exceeds the battery's charge limit.
+## Battery example
 
-<Aside type="note">
-**Numeric values are defined in Watts; 1W = 1000J**
+For ordinary limited transfers the default per-call bound is 1% of capacity. A 1,000 kJ battery with sufficient free space has a 10 kJ bound. These examples isolate that one limit.
 
-* **Charge Efficacy** is the effectiveness (determined by charge limit) of a received charge amount and calculated by: `Charge Amount / Charge Received`
-* **Charge limit (for Battery)** is 1% of Capacity (e.g., 1000W Battery, 10W is maximum that can be received)
-</Aside>
+| Requested | After the bound | Efficacy |
+| ---: | ---: | ---: |
+| 600 kJ | 10 kJ | 1.67% |
+| 500 kJ | 10 kJ | 2% |
+| 100 kJ | 10 kJ | 10% |
+| 10 kJ | 10 kJ | 100% |
+| 5 kJ | 5 kJ | 100% |
 
-### Examples of Charge Efficacy using 1000W Battery
+Follow the [ordinary ACS battery exchange](/development-docs/charging/#ordinary-battery-comparison) to see why a stop request can still be followed by another charge reading. The estimate compares the bounded amount with the request. Stored energy can also change with capacity, draw and the timing of power reports.
 
-**Example I:**
-```text
-Given 1000W Battery
-When receiving 500W charge
-Then maximum charge is 10W
-And efficacy is 2%
-```
+## Plasma cells and direct transfers
 
-**Example II:**
-```text
-Given 1000W Battery
-When receiving 100W charge
-Then maximum charge is 10W
-And efficacy is 10%
-```
+An ordinary positive plasma transfer also scales by the remaining fraction to 70% capacity. A cell at 35% accepts half the bounded input. At 70% the limited gain reaches zero.
 
-**Example III:**
-```text
-Given 1000W Battery
-When receiving 10W charge
-Then maximum charge is 10W
-And efficacy is 100%
-```
+### Why a plasma charge can stop near 68.6%
 
-**Example IV:**
-```text
-Given 1000W Battery
-When receiving 5W charge
-Then maximum charge is 5W
-And efficacy is 100%
-```
+On Echo, Prisma and Helix, an ordinary ACS charger can stop near **68.6%**. The exact reading depends on the size of each transfer.
+
+For example, take a **10,000 kJ** plasma cell with the default 1% limit. Each row shows a separate ordinary ACS request of **100 kJ**. The controller compares the estimated gain in whole joules with the original request. **Stop** means KOR asks the station to stop charging.
+
+| Charge | Gain | Efficacy | Stop? |
+| --- | ---: | ---: | --- |
+| 35% | 50,000 J | 50% | No |
+| 68.6% | 2,000 J | 2% | No |
+| 68.7% | 1,857 J | 1.857% | Yes |
+| 70% | 0 J | 0% | Yes |
+
+A larger request can trigger a stop sooner. At **57%** in the same cell, a request for **1,000 kJ** is first limited to **100 kJ**. The estimated gain is **18,571 J**, just **1.8571%** of the original request. The controller queues the transfer before testing efficacy, so check the next reading even after a stop request.
+
+### Charging beyond the ordinary limit
+
+Use **ionization** for a compatible plasma cell. **Capacitive** charging is for batteries that advertise that capability. Both use separate transfer methods. Compare [charger messages](/development-docs/charging/) with the [actual charge and draw](/general-information/controllers-and-power/#compare-charge-capacity-and-draw) after the action.

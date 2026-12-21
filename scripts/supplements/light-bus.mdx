@@ -1,0 +1,25 @@
+<!-- after ## Check an external battery -->
+These checks apply to [legacy Trailblazer BETA and RC-1](/kor-controllers/trailblazer/#legacy-beta-and-rc-1) units. **RC-2 has a built-in battery** and needs no external battery.
+
+<!-- before ## Check whether messages are getting through -->
+## Send a charge
+
+With chat redirection on, use [`!jolt`](/getting-started/command-reference/#jolt) to share power with nearby compatible units. To charge one unit, use [`!jolt <UUID>`](/getting-started/command-reference/#jolt-uuid) and replace `<UUID>` with **the wearer’s avatar UUID**.
+
+[`!zap`](/getting-started/command-reference/#zap) works in place of `!jolt` in all five forms below.
+
+Your power source limits the amount you can send. The default limit is **1% of capacity**. A broadcast uses one quarter of the limited amount, or **0.25% of capacity** by default.
+
+| Command | Request with a 10,000 kJ source at the default limit |
+| --- | --- |
+| `!jolt` | Broadcast 25 kJ. |
+| `!jolt 40` | Broadcast 10 kJ, one quarter of 40 kJ. |
+| `!jolt <UUID>` | Send 100 kJ to the wearer’s unit. |
+| `!jolt <UUID> 40` or `!jolt 40 <UUID>` | Send 40 kJ to the wearer’s unit. |
+
+Enter whole kJ. KOR [drops any fractional kJ](/development-docs/light-bus/#energy-load-and-repair) from the message, so a broadcast below 1 kJ delivers no usable charge. Your own charge can drop even if the other unit accepts nothing. Check both [power readings](/general-information/controllers-and-power/#compare-charge-capacity-and-draw). A spring-powered Nexus needs winding.
+
+<!-- end -->
+For ACS charging equipment, check the [station connection](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction) separately. For model and accessory support, see [Choosing compatible equipment](/overview/our-features/#choosing-compatible-equipment).
+
+Building a peripheral? Check the [Light Bus protocol](/development-docs/light-bus/) for discovery, calibration and reply formats.

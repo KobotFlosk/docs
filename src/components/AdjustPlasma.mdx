@@ -1,0 +1,16 @@
+import { Steps } from '@astrojs/starlight/components';
+
+<Steps>
+
+1. Wait for **Diagnostics → Power & boot** to show a steady positive draw.
+2. Open **Devices** on the controller or type [`!menu devices`](/getting-started/command-reference/#menu-devices). Choose the internal plasma cell, then **Adjust Power**. Select a 1, 4 or 8 hour change.
+3. Check the new capacity and the energy remaining. Increasing capacity leaves the current charge unchanged, so the percentage can fall. Charge the cell to use the added capacity.
+
+</Steps>
+
+<figure>
+  <img alt="Power capacity adjustment dialog with one, four and eight hour controls" src="/images/gitbook/power-cell-adjuster.png" />
+  <figcaption>Adjust Power converts the selected hours into energy using the present draw.</figcaption>
+</figure>
+
+For example, one extra hour at 500 W adds 1,800 kJ of capacity. Movement and connected equipment change the draw. [Compare charge, capacity and draw](/general-information/controllers-and-power/#compare-charge-capacity-and-draw).

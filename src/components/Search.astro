@@ -1,0 +1,12 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+---
+<Search {...Astro.props} />
+
+<script>
+  import { pagefindUserConfig } from 'virtual:starlight/pagefind-config';
+  import { siteSearchTerm } from '../data/command-search.mjs';
+
+  // Starlight reads the shared options when it creates Pagefind UI after DOMContentLoaded.
+  pagefindUserConfig.processTerm = siteSearchTerm;
+</script>

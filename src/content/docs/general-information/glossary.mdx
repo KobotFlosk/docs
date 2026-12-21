@@ -1,0 +1,62 @@
+---
+title: "KOR glossary"
+description: "Look up words from your KOR HUD, in-world menus and dashboard."
+# Source: ext_docs/players/glossary.md (npm run sync:handbook)
+---
+
+import { LinkButton } from '@astrojs/starlight/components';
+
+## Names from earlier guides
+
+| Look up | Where to go now |
+| --- | --- |
+| [Command Reference](/getting-started/command-reference/) | Find chat commands, alternative spellings and serial commands. |
+| [Cold-Swapping](/general-information/profiles-cold-swapping/#cold-swapping) | Set up a separate controller copy by entering the profile key before booting it. |
+| [RLV Ownership Functions](/getting-started/rlv-ownership-functions/) | Compare permission tiers, assign a Master or regain control. |
+| [Doll Key](/kor-controllers/nexus-key/) | Another name for the Nexus Key. The holder can [start or stop a pose](/kor-controllers/nexus-key/#start-or-stop-a-pose). |
+| [HERO](/secondary-systems-optional/hero-combat-system/) | Hybridized Elite Robotic Operatives, KOR’s damage and repair system. |
+| [Collective or Hive](/getting-started/command-reference/#hive) | Broadcast a message through KOR. |
+| [KOR API](/development-docs/kor-api/) | Kori, the interface for nearby objects. |
+
+## Unit and access
+
+| Term | Meaning |
+| --- | --- |
+| [Controller](/general-information/controllers-and-power/) | The hardware that runs your unit. Its model determines which power source it uses. Its tanks and history stay with that controller. |
+| [Device](/getting-started/menu-structure/devices/) | Equipment the unit recognizes, such as a power cell or overhead display. Open **Devices** for its controls. |
+| [Service](/general-information/services/) | A part of KOR that does a job such as cooling the unit or receiving weather. Some services work automatically. |
+| [Subsystem](/getting-started/menu-structure/subsystems/) | A function such as vision or movement that you can switch under **Dashboard → System Controls**. |
+| [Command](/getting-started/command-reference/) | A typed instruction to KOR. Check **Settings → RLV → Viewer RLV → Chat redirection** before using a shortcut beginning with `!`. |
+| [HUD](/general-information/kor-hud/user-interface/) | The heads-up display you wear in Second Life. It shows readings and opens the browser dashboard. |
+| [Profile](/general-information/profiles-cold-swapping/) | The identity you are using on your account. Switching profiles can change your name, colors, operators, fluid components and, for testers, widgets. |
+| [Designation](/general-information/profiles-cold-swapping/) | The name KOR displays for your unit. A label takes priority over the name and serial. |
+| [Operator, Owner and Master](/getting-started/rlv-ownership-functions/) | An operator has access to controls on a profile. Owner is an access level. A Master takes control of the profile. |
+| [RLV and relay](/getting-started/menu-structure/manage/rlv-relay/) | RLV lets a compatible viewer apply restrictions. A relay handles requests from other objects. |
+| [Tether](/getting-started/rlv-ownership-functions/) | A viewer instruction to accept teleport offers from a particular operator. Follow is a separate movement command. |
+| [QTT and tesseract](/general-information/tesseracts/) | QTT is the teleport subsystem. A tesseract is a teleport. **QT History** lists recorded arrivals. |
+
+## Power, fluids and condition
+
+| Term | Meaning |
+| --- | --- |
+| [Draw and charge](/general-information/controllers-and-power/) | Draw in watts measures how fast you use energy. Charge in kilojoules or percent shows how much remains. A Nexus stores spring tension. |
+| [HVAC](/general-information/thermal-system/) | The system that regulates chassis temperature. **Ambient** is the temperature of the air around you. |
+| [Reservoir](/general-information/fluid-processing/) | A tank intended for coolant or lubricant. **Matching** counts fluid of the intended type. **Foreign** counts other fluid in the same tank. |
+| [Retainer and disposal](/general-information/fluid-processing/) | A retainer holds incoming fluid before it reaches a tank. A disposal collects material removed by a tank's filter and can fill up. |
+| [HERO](/secondary-systems-optional/hero-combat-system/) | The damage and repair system. Integrity measures the condition of your unit. |
+| [ACS](/secondary-systems-optional/hero-combat-system/) | The interface that reports interference, charger connections and travel signals. Interference can affect controls even at full integrity. |
+| [Ping](/general-information/controller-history/) | A periodic HUD report. A history point can combine multiple pings. |
+
+## Customization
+
+| Term | Meaning |
+| --- | --- |
+| [Light Bus](/general-information/light-bus/) | The channel compatible accessories use to exchange messages with KOR. |
+| [Persona and filter](/general-information/profiles-cold-swapping/) | A persona supplies speech shortcuts. A speech filter replaces words in ordinary redirected speech. |
+| [Widget and revision](/general-information/widgets/) | **Unreleased.** A widget responds to unit events during limited testing. Each saved revision has an ID and a status that determines who can run it. |
+
+For model-specific controls, browse the [controller directory](/kor-controllers/overview/). For buttons, use [Menu Structure](/getting-started/menu-structure/).
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+</nav>

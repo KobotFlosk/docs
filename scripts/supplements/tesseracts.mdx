@@ -1,0 +1,19 @@
+<!-- before ## Find the right visit -->
+For battery levels, temperature or impacts around the time of your trip, see [Controller history](/general-information/controller-history/).
+
+<!-- before ## If you stay where you are -->
+### Direct history shortcuts
+
+With chat redirection on, these [history commands](/getting-started/command-reference/#navigation--movement) request a teleport immediately. Use `!warp` first if you want to check the destination.
+
+| Input | Stored arrival |
+| --- | --- |
+| `!warp head` | Newest arrival, which can differ from your current position. |
+| `!warp head^` | Second most recent arrival, even if it’s in the same region as the latest one. |
+| `!warp head~#` | Replace `#` with one or two digits. The newest arrival is `0`. For example, `!warp head~2` selects the third most recent arrival. |
+
+The shortcuts use your account’s last six months of arrivals. In the Harbor and Plaza example above, `!warp head^` returns you to the earlier Plaza arrival. **Previous region** in the browser selects Harbor.
+
+If you see **No tesseract history to teleport to!**, the list is empty or the requested entry is missing. Open `!warp` to check the available visits. The first entry is `0`.
+
+Use [`!qtt on` or `!qtt off`](/getting-started/command-reference/#qtt) to allow or restrict teleporting. You can also change this setting under **Subsystem → QTT**.

@@ -1,0 +1,78 @@
+---
+title: "Connect and check devices"
+description: "Find connected devices, check a battery connection and watch the messages a peripheral sends to your unit."
+# Source: ext_docs/players/light-bus.md (npm run sync:handbook)
+---
+
+import { LinkButton, Steps } from '@astrojs/starlight/components';
+
+Light Bus is how your KOR unit talks to compatible equipment in Second Life. A battery can report its charge, a shield can report its state, and a device can ask for your profile colors. Each accessory decides which features it supports.
+
+## Find a device
+
+<Steps>
+
+1. Wear or connect the accessory according to its instructions. Keep it near your unit. Watch for **connected device** followed by its name.
+2. Touch the running controller and choose **Devices** or type `!menu devices`. Pick the device by its short name. On compatible Nanite devices, **Info** asks the accessory for details and **Access** requests its controls.
+3. In the browser, select **Devices → Refresh**. Look for the name and [device readings](/getting-started/menu-structure/devices/#open-a-device). On cards with **Device Info** and **Access Device**, try one of those actions and check Second Life for the response.
+
+</Steps>
+
+If the device is missing, type `!probe` in Second Life. Look for **Probing for devices...**, wait for a connection notice, then refresh the list. **Refresh** alone just reloads the readings. These commands use [KOR chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat).
+
+If the accessory creator supplies an extra command, type `!device <command>` with the exact command name and any required arguments. The accessory must register the command after connecting. The browser card may only offer the common actions.
+
+## Check an external battery
+
+These checks apply to [legacy Trailblazer BETA and RC-1](/kor-controllers/trailblazer/#legacy-beta-and-rc-1) units. **RC-2 has a built-in battery** and needs no external battery.
+
+<Steps>
+
+1. Check [which source your controller uses](/general-information/controllers-and-power/#which-power-source-do-i-need). If it needs an external battery, connect it with the unit offline.
+2. **Waiting for battery calibration** means KOR has accepted the connection and still needs the battery's charge and capacity. Wait for the charge report.
+3. In **Diagnostics → Power & boot**, compare **Stored energy** with **Boot readiness → Power source** and **Cell charge**. Check that you see the intended battery, a capacity and a charge reading before trying to boot. If the battery only appears in **Devices**, check for a different source under **Dashboard → Power Core**.
+4. To disconnect, select **Shutdown** on the running controller. If using the browser, choose **Dashboard → System Controls → Shut Down** and confirm. Once offline, follow the accessory's disconnect instructions. KOR can refuse a battery removal request while the unit is running.
+
+</Steps>
+
+## Send a charge
+
+With chat redirection on, use [`!jolt`](/getting-started/command-reference/#jolt) to share power with nearby compatible units. To charge one unit, use [`!jolt <UUID>`](/getting-started/command-reference/#jolt-uuid) and replace `<UUID>` with **the wearer’s avatar UUID**.
+
+[`!zap`](/getting-started/command-reference/#zap) works in place of `!jolt` in all five forms below.
+
+Your power source limits the amount you can send. The default limit is **1% of capacity**. A broadcast uses one quarter of the limited amount, or **0.25% of capacity** by default.
+
+| Command | Request with a 10,000 kJ source at the default limit |
+| --- | --- |
+| `!jolt` | Broadcast 25 kJ. |
+| `!jolt 40` | Broadcast 10 kJ, one quarter of 40 kJ. |
+| `!jolt <UUID>` | Send 100 kJ to the wearer’s unit. |
+| `!jolt <UUID> 40` or `!jolt 40 <UUID>` | Send 40 kJ to the wearer’s unit. |
+
+Enter whole kJ. KOR [drops any fractional kJ](/development-docs/light-bus/#energy-load-and-repair) from the message, so a broadcast below 1 kJ delivers no usable charge. Your own charge can drop even if the other unit accepts nothing. Check both [power readings](/general-information/controllers-and-power/#compare-charge-capacity-and-draw). A spring-powered Nexus needs winding.
+
+## Check whether messages are getting through
+
+To check for incoming traffic, open **Dashboard → Input Activity**. Leave **LightBus** visible, choose **Last 15 samples** and point at the graph. Choose **View input history** for [Diagnostics → History → Input activity](/general-information/controller-history/). Both charts count received messages from all accessories. They leave out the conversation and the individual device names.
+
+To check a specific accessory, try one action in Second Life while watching the conversation.
+
+| Command | Use |
+| --- | --- |
+| `!watch lightbus` | Start showing received (**RX**) and sent (**TX**) messages in owner chat. |
+| `!unwatch lightbus` | Stop the live messages as soon as you've repeated the action. |
+| `!lightbus stats` | Announce the main listeners' message count in **nearby chat**. The charts count a different set of messages. |
+
+For example, choose **Info** on a compatible device. A **TX** line containing `peek` means KOR sent the request. Look for the accessory's response in-world. An outgoing request alone can't tell you whether the accessory acted on it.
+
+If KOR warns that an object was ignored for excessive requests, pause repeated actions and check which device was sending them. For help from a creator, give them the device name, time and action you tried. Remove private identifiers from any chat excerpt you share.
+
+For ACS charging equipment, check the [station connection](/secondary-systems-optional/hero-combat-system/#check-a-charger-or-movement-restriction) separately. For model and accessory support, see [Choosing compatible equipment](/overview/our-features/#choosing-compatible-equipment).
+
+Building a peripheral? Check the [Light Bus protocol](/development-docs/light-bus/) for discovery, calibration and reply formats.
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+  <LinkButton variant="minimal" href="/general-information/widgets/" icon="right-caret">Widgets (testing)</LinkButton>
+</nav>

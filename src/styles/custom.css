@@ -9,16 +9,115 @@
   --sl-color-accent: #be0510;
   --sl-color-accent-high: #79030a;
 }
-.sl-markdown-content figure {
+.sl-markdown-content figure:has(img) {
   margin-block: 1.5rem;
   padding: 1rem;
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0.5rem;
 }
 .sl-markdown-content figure img { display: block; margin-inline: auto; height: auto; }
-.sl-markdown-content figcaption {
+.sl-markdown-content figure:has(img) figcaption {
   margin-top: 0.75rem;
   text-align: center;
   color: var(--sl-color-gray-2);
   font-size: var(--sl-text-sm);
+}
+
+/* Keep related guide buttons together, with room to wrap on a phone. */
+.related-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  border-top: 1px solid var(--sl-color-hairline-light);
+  padding-top: 0.75rem;
+}
+.sl-markdown-content .related-guides .sl-link-button {
+  margin: 0;
+  padding-block: 0.5rem;
+}
+.related-guides .sl-link-button:hover {
+  color: var(--sl-color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Previous URLs still target the equivalent instruction or command. */
+.sl-markdown-content .legacy-anchor {
+  display: block;
+  height: 0;
+  margin: 0;
+  scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+}
+/* Keep the stamp and example scripts clear of the copy button on a narrow phone. */
+#encrypted-date-stamp {
+  display: block;
+  scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+}
+.sl-markdown-content .expressive-code .frame.has-title { --button-spacing: 0.125rem; }
+.sl-markdown-content .expressive-code .frame.has-title .header { min-height: 2.8rem; }
+.sl-markdown-content .expressive-code .frame.has-title .copy button { opacity: 1; }
+.sl-markdown-content figure img { max-width: 100%; }
+.sl-markdown-content details > summary { cursor: pointer; }
+.sl-markdown-content td code, .sl-markdown-content li code { overflow-wrap: anywhere; }
+.sl-markdown-content table { max-width: 100%; overflow-x: auto; }
+@media (max-width: 40rem) {
+  .sl-markdown-content figure:has(img) { padding: 0.5rem; }
+  /* Long indented LSL lines can exceed 320 px with the default 20ch minimum. */
+  .sl-markdown-content .expressive-code pre.wrap .ec-line .code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sl-markdown-content th, .sl-markdown-content td { padding-inline: 0.5rem; }
+  .sl-markdown-content table { font-size: var(--sl-text-sm); }
+  .sl-markdown-content summary { padding-block: 0.35rem; }
+}
+@media (max-width: 28rem) {
+  .sl-markdown-content starlight-tabs [role='tab'] {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    gap: 0.3rem;
+    font-size: var(--sl-text-sm);
+  }
+}
+
+/* Leave room for the last column on the narrowest screens. */
+@media (max-width: 23rem) {
+  .sl-markdown-content th, .sl-markdown-content td { padding-inline: 0.25rem; }
+}
+
+/* Keep each feature above its requirements and each service above its controls. */
+@media (max-width: 34rem) {
+  .sl-markdown-content :is(.feature-status, .service-locations) :is(table, tbody) { display: block; }
+  .sl-markdown-content :is(.feature-status, .service-locations) :is(tbody, tr, td) { margin-block: 0; }
+  :is(.feature-status, .service-locations) thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(.feature-status, .service-locations) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.4rem 0.75rem;
+    border-top: 1px solid var(--sl-color-hairline-light);
+    padding-block: 0.85rem;
+  }
+  .sl-markdown-content :is(.feature-status, .service-locations) td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .service-locations tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-locations td:first-child { grid-column: 1 / -1; }
+  .service-locations td + td::before {
+    display: block;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .service-locations td:nth-child(2)::before { content: "Browser" / ""; }
+  .service-locations td:nth-child(3)::before { content: "Second Life" / ""; }
+  .feature-status td:first-child { font-weight: 600; }
+  .feature-status td:last-child { grid-column: 1 / -1; }
 }

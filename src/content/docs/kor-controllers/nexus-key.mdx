@@ -1,127 +1,70 @@
 ---
 title: "KOR Nexus Key"
+description: "Wind the spring, take the Doll Key, start or stop a pose and return the key."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+<span id="key-winding" class="legacy-anchor"></span>
 
+The **Nexus Key**, also called the **Doll Key**, runs on spring tension. You need another resident to wind it, even when the unit is offline. Have them touch the key on your back and choose **Turn Key** in the **Doll Unit** menu. Each turn adds one sixth of capacity.
 
-Discover the Nexus Key, your gateway to an unparalleled interactive adventure. This cutting-edge device is packed with enticing features:
+Check the winding notice after each turn. Stop at 100%. If you turn an already full key, there’s about a one-in-five chance it will break and lose two turns of tension.
 
-* **Exclusive Control Mechanism**: Empower yourself with the ability to lock and unlock the Doll Key. This feature ensures total command over who interacts with your doll, offering an unmatched level of security and personalization.
-* **Dynamic Interaction Options**: Engage in a variety of actions once the key is in your grasp. From inserting the key to commanding the doll's movements, the possibilities are vast. Revel in the power to pose, control, and even situate the doll in any scenario you envision.
-* **Tailored User Experience**: Extend your playtime effortlessly with adjustable key durations, going beyond the standard 4 hours. Plus, control the ambiance with the simple muting or unmuting of the key's ticking, tailoring the experience to your liking.
+<figure>
+  <img alt="In-world notice showing the Nexus winding result" src="/images/gitbook/nexus-key-wound.png" />
+  <figcaption>Check the percentage after each turn. Key Turns estimates time remaining.</figcaption>
+</figure>
 
----
+## Taking the key
+
+Agree on who will hold the key. While the key is in place, the wearer can use **Lock Key** in the running unit’s menu to hide **Take Key**. A visitor with [Owner access](/getting-started/rlv-ownership-functions/#choose-an-access-level) can also lock or unlock it.
+
+**Jam Key** is a separate action on a running unit. It uses RLV to limit movement, vision and speech. Use **Unjam Key** to release those effects.
+
+To take an unlocked key, touch it and choose **Take Key**. The region must allow the controller to rez the key. Accept the attachment request to hold it in your right hand. This gives you temporary access.
+
+**Drag Doll** makes the wearer follow you and halts independent movement. **Drop Doll** ends that follow. You still hold the key.
 
 ### What am I able to do?
 
-Other users in-world will be able to interact with your key by simply touching the key on your back, or if they are an owner they can run the [commands](/getting-started/command-reference) to access your menus.
+The holder can use **Access Unit** to open the unit’s menu and **RLV** for viewer controls. Other visitors lose the key menu while the holder has it. Check [Decide who holds the key](/general-information/controllers-and-power/#decide-who-holds-the-key) for the difference between locking, jamming and granting temporary access.
 
-**Options a User would receive if clicked.**
-* Turn Key
-* Take Key
-* Jam Key
+### Start or stop a pose
 
-If the user decides to **Turn Key** it will add tension to the spring; as in winding the doll up.
+Only the Nexus Key offers **Pose**. Agree on a pose and how to end it before handing over the key. The holder controls the animation. The wearer has no **Stop** button in this menu.
 
-If the user decides to **Take Key** it will cause the key on the back of the doll to disappear and rez out onto the ground to be taken by the user. It will attach to your right hand if accepted.
+1. Once the key attaches to your hand, touch it and choose **Pose**.
+2. Select a loaded animation. Choosing another pose replaces the current one.
+3. To end the animation, open **Pose** again and choose **Stop**. **Back** returns to the holder menu and leaves the pose running.
 
-<Aside type="caution">
-Rez rights are required for **Take Key** to work properly, otherwise you will be prompted with a notice that it failed to rez.
-</Aside>
+Stop the pose before returning or dropping the key.
 
-If the user decides to **Jam Key** it will cause the doll to cease functioning until the key is unjammed.
+If a pose is missing, check its animation name in the Nexus Key. The key lists names that start with a period and contain at most 24 characters, including that period.
 
-<Aside type="note">
-RLV is required for **Jam Key** to work effectively and provide the realism the system provides.
-</Aside>
+### Return the key
 
----
+Use **Insert Key** to return the key directly and end temporary access. Check the return notice. **Drop Key** leaves a separate object for another resident to pick up. KOR requests its removal after 60 seconds if nobody claims it.
 
-### Taking the Key
+If the key comes back unexpectedly, check [access](/getting-started/rlv-ownership-functions/) and [active restrictions](/getting-started/menu-structure/manage/rlv-relay/#find-what-is-still-affecting-you) separately.
 
-<Aside type="caution">
-Unless the doll chooses to lock their key, or even their owner; the key will always be interactable by anyone in-world.
-</Aside>
+## Increasing time
 
-<Aside type="note">
-If you wish to **Lock Key** to prevent unwanted access from other users you can do so by navigating to the main menu either running the command **!menu** or clicking the back of your doll key.
-</Aside>
-
-If the key is taken it will be attached to the key takers right hand.
-
-**Options presented to the key grabber once attached.**
-* Drop Key
-* Insert Key
-* Drag Doll
-* RLV
-* Access Unit
-* Pose
-
-If the user decides to **Drop Key** it will drop the key onto the ground for anybody to grab.
-If the user decides to **Insert Key** it will insert the key into the back of the doll.
-If the user decides to **Drag Doll** it will immediately grab the doll and you are able to carry them around.
-If the user decides to select **RLV** it will bring up the dolls RLV menu to have the ability to force sit the doll anywhere you would like.
-If the user decides to **Access Unit** it will bring up the dolls main menu giving the user access to all of their controls and configurations
-
-<Aside type="note">
-Not every configuration is accessible unless you are the dolls Owner.
-</Aside>
-
-If the user decides to **Pose** the doll it will allow you to force the doll into any pose that is listed and loaded into the KOR Nexus Key.
-
----
-
-### Increasing Time
-
-<Aside type="note">
-By default every KOR Nexus Key will be preloaded to 4 hours.
-</Aside>
-
-You can either click on the key itself, or you can run the command **!menu** *(You will need to click on devices within the menu)* or **!menu devices** to bring you straight there.
-
-Look for the device named '**Spring Power**' once located click on the device.
-
-Within this menu you will have the option to **Adjust Time** inside this menu you will be presented with this dialog.
+Under **Devices → Spring Power → Adjust Time**, change capacity in half-hour or one-hour steps. Have someone wind the key to add tension. [The Nexus key guide](/general-information/controllers-and-power/#the-nexus-key) covers the wearer and holder menus.
 
 <figure>
-  <img alt="Spring Tension Capacity" src="/images/gitbook/nexus-key-tension.png" />
-
-<figcaption>Spring Tension Capacity</figcaption>
+  <img alt="Spring Power dialog for adjusting time capacity" src="/images/gitbook/nexus-key-tension.png" />
+  <figcaption>Adjust Time changes how much tension the spring can hold.</figcaption>
 </figure>
 
-You have the choice to either increase or decrease the amount of time the key will last being while being 100% wound.
+## Sound and travel
 
-<Aside type="caution">
-If increasing the capacity beyond the original 4 hours, you will be required to be wound up by someone. There is no maximum to how long your doll key can last.
-</Aside>
+### How to mute/unmute the ticking
 
----
-
-### How to Mute/Unmute the Ticking
-
-If the ticking is too obnoxious for yourself or others you can easily mute and unmute the noise by running this command `!mute passive` or `!unmute passive`
-
----
+Use `!mute passive` or `!unmute passive` with chat redirection active to change the profile's passive sounds.
 
 ### Teleporting (QTT)
 
-Every QTT a doll does while the key is worn will deduct 1/6th of the capacity set on the key. So be weary using QTT uses quite a bit of spring tension.
+A [teleport between regions](/general-information/tesseracts/) can cost another sixth of capacity. With the key out, teleporting can be restricted. Return the key and check the restrictions before trying again.
 
----
+### Estimating time left
 
-### Key Winding
-
-The doll itself is not allowed to wind their own key. Another user is required to wind the key.
-
-Upon winding the key it will spit out into local chat who wound the key, and the percentage it was wound up to.
-
-<figure>
-  <img alt="Wound Notice" src="/images/gitbook/nexus-key-wound.png" />
-
-<figcaption>Wound Notice</figcaption>
-</figure>
-
-<Aside type="note">
-Keep in mind over-winding the key beyond 100% has a 20% chance of snapping the key and it will unwound the spring to a random percentage.
-</Aside>
+The reference spring starts with a 1,000 J/s base drain. Sitting multiplies it by 0.5, walking by 1.5, always-run by 2 and flying by 3. Multipliers can combine. A default 14,400 kJ spring would last four hours at the base rate, before movement or region jumps. The actual capacity is adjustable. **Key Turns** divides projected energy by 60 kJ, while one physical winding adds one sixth of capacity.

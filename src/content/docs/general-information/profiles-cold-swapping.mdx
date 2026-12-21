@@ -1,47 +1,97 @@
 ---
-title: "Profiles AKA Cold-Swapping"
-description: "Still in BETA."
+title: "Profiles and Cold-Swapping"
+description: "Name your unit, change its colors and pronouns, switch profiles and load speech notecards."
+# Source: ext_docs/players/account-and-profiles.md (npm run sync:handbook)
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, LinkButton, Steps } from '@astrojs/starlight/components';
 
+<span class="legacy-anchor" id="benefits"></span>
 
-<Aside type="caution">
-  The following instructions MUST be followed EXACTLY.
+To switch characters on the **same controller**, [create or activate a profile](#create-or-switch-profiles). To set up a **separate controller copy**, follow the [Cold-Swapping steps](#cold-swapping), even if the profile already exists.
+
+Your **account** follows your Second Life avatar. Its serial stays the same when you change profiles. A **profile** gives the unit its current name, appearance, [trusted users](/getting-started/rlv-ownership-functions/), [fluid components](/general-information/fluid-processing/) and, for testers, [installed widgets](/general-information/widgets/). You can use different profiles on the same controller.
+
+## Change the unit's identity
+
+In the [browser](/general-information/kor-hud/user-interface/), select your avatar beside the bell to open the **Account menu**, then choose **Profile**. This edits the active profile. To work on another identity, [switch profiles](#create-or-switch-profiles) first. Check **Account** and **Serial** on the preview card before editing.
+
+<Steps>
+
+1. Enter both **Name** (up to 45 characters) and **Label** (up to 64). The name identifies the profile in the selection list. The label takes priority as the unit's designation. For example, a profile named *Sable* with the label *Hangar 3* shows **Hangar 3** on the controller's main menu.
+2. Choose **Gender**. KOR uses **Male** (he), **Female** (she), **Inanimate** (it) or **Neuter** (they) in speech that includes pronoun placeholders.
+3. Under **Unit colors**, use a picker or enter a value like `#54e4fa` for each of the four colors. The browser previews changes as you edit. Controller models can use different color slots. The dashboard adjusts contrast so labels and charts stay readable.
+4. Choose **Save changes** and look for **Profile updated**. **Reset** discards unsaved edits. If the form says **Read only**, check the active profile's [Master](/getting-started/rlv-ownership-functions/) and your browser connection.
+
+</Steps>
+
+In Second Life, open **Manage → Designation** to change **Name** or **Label** separately. To return to the automatic designation, enter a single space for **Label**. KOR then shows the name followed by the serial, or *KOR Unit* with the serial if there is no name. **Manage → Color** changes one slot at a time. **Manage → Gender** changes the pronouns.
+
+## Create or switch profiles
+
+With the unit running and [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, type `!menu profiles` in local chat. The plural matters. `!menu profile` opens settings for the current profile.
+
+- Choose **Create** and enter a distinct name to create and activate a profile. Give it a name you haven't used before, even if you renamed the earlier profile.
+- To switch back, choose the number for another profile, check its name and key, then choose **Activate**. The current profile shows **(Active)** and has no Activate button.
+- Reopen **Profile** to check the current identity before editing. Review the operator list when switching. The controller's reservoirs stay with the controller, while the components that feed them can change.
+
+<span class="legacy-anchor" id="read_me"></span>
+
+<span class="legacy-anchor" id="older-controller-copies"></span>
+
+## Cold-Swapping
+
+**Every separate controller copy needs manual setup, including current kits.** Choosing **Activate** in `!menu profiles` changes the profile on the controller you’re using. You still need to enter the profile key on the separate copy before booting it.
+
+<Aside type="caution" title="Before editing a controller copy">
+  Keep a working original untouched. Save the exact profile name and its matching key together in a private place. Never reuse a key from another controller. The [BYOC installation date stamp](/kor-controllers/byoc/#encrypted-date-stamp) serves a different purpose.
 </Aside>
 
-Profiles allow the user to copy an existing controller and create separate settings. This use case is for users who swap outfits and or characters/avatars.
+<span class="legacy-anchor" id="instructions"></span>
 
-### Benefits
+<span class="legacy-anchor" id="how-the-original-copy-workflow-worked"></span>
 
-- Different Name/Designation
-- Different Owners/Trusts
-- Genders
-- Colors
+<span class="legacy-anchor" id="manual-setup-for-older-copies"></span>
 
-<Aside type="caution">
-  Due to encryption if any profile is lost there will be absolutely **NO WAY** to get the generated key back. You will have to generate a new one. Please **SAVE** the profile name and key.
-</Aside>
+### Enter the profile key on a separate controller copy
 
-### READ_ME
+<Steps>
 
-**Command**: <code>!generate profile &lt;name&gt;</code>
+1. Check for [controller script updates](/general-information/updating-the-system/#lsl-script-updates). Make a copy and identify which controller you’re setting up.
+2. On the intended controller, use [`!generate profile <name>`](/getting-started/command-reference/#generate-profile) to name the profile for Cold-Swapping. Replace `<name>` with one word, for example `!generate profile Echo`. Save the full key from owner chat with that name. Generating a name leaves the active profile unchanged.
+3. Shut down and remove the active controller. Wear the intended copy **without booting**.
+4. Choose **Edit Linked**, select the `system.main` prim and paste the copy’s full key into **Description**. If you’re missing the matching key or unsure which copy it belongs to, [ask support](/overview/need-help/#ask-for-help) before overwriting anything.
+5. Reattach the copy. Check the active identity and operators before changing any settings. If you test widgets, check the installed revisions too.
 
-**Usage**: Allows the user to name the profile. User must remember the name in case user was to lose the generated key. Without the name the user **CANNOT** get the generated key back.
+</Steps>
 
-1. Always generate a new key, never reuse an older key.
-2. Always generate the key on the controller (or controller copy) you intend to use it with, never create a key for a different controller.
-3. Always remember the <code>&lt;name&gt;</code> parameter if you wish to generate a new key with the same profile in the future, else the profile is lost due to encryption.
-4. Make sure your controllers are up to date. If using the BYOC make sure your scripts are the most recent ones.
+Your [account serial](/general-information/model-numbers-serials/) stays the same. Stored charge, reservoirs and history belong to the controller.
 
-<Aside type="caution">
-  Worst case if not following rules 1 and 2 is that you may have missed script updates leading to inconsistent behavior; if not following rule 3 will ultimately result in a lost profile never to be used again by any other controller.
-</Aside>
+## Choose a persona or speech filter
 
-### Instructions
+A **persona** gives you named lines of speech. A **filter** changes words in ordinary redirected speech. Both selections apply across profiles on your account. Loading another card of the same kind replaces the earlier selection.
 
-1. Make a copy of your controller.
-2. Run <code>!generate profile &lt;name&gt;</code> make sure you create a name that is easy for you to remember. It is required incase you lose your generated key.
-3. Copy the generated key and shutdown/remove your controller.
-4. Attach your controller copy but **DO NOT BOOT**. You will need to edit it and find the prim 'system.main' and place the generated key in the description of the prim.
-5. It is HIGHLY recommended to reattach the controller after updating the key, but not required.
+For example, place a notecard named `persona.Dock` in the controller's inventory with these two lines.
+
+```text
+.ready|Ready for departure.
+.status|All systems online.
+```
+
+<Steps>
+
+1. In the browser, open **Controller → Storage → Refresh Storage** and look for the full name `persona.Dock`.
+2. Choose **Settings → Personas**. Look for **Dock** and choose **Load** beside it. If the list is out of date, choose **Refresh Personas**. You can also select **Core → Personas → Dock** on the running controller.
+3. **Persona requested** means the request was sent. Wait for the in-world activation message, then type `.ready` with chat redirection active. Include the dot and match the spelling exactly. KOR speaks the line in local chat.
+
+</Steps>
+
+For a filter, use a separate card named `filter.Dock` containing `hello|Greetings`. Select **Core → Filters → Dock**. Saying *hello crew* through KOR now produces *Greetings crew*. Persona shortcuts use their own text and skip word replacement. If speech stops, check that the unit is running, [Core and the speech controls](/getting-started/menu-structure/subsystems/#filters-and-personas) are on and chat redirection is active.
+
+For card locations, use the [storage table by controller](/kor-controllers/overview/#where-to-put-notecards). See [Personas](/getting-started/menu-structure/core/personas/) for sound entries and [Speech filters](/getting-started/menu-structure/core/filters/) for replacement rules.
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/getting-started/ready-to-begin/" icon="right-caret">Getting started</LinkButton>
+  <LinkButton variant="minimal" href="/getting-started/rlv-ownership-functions/" icon="right-caret">Operator access</LinkButton>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+</nav>

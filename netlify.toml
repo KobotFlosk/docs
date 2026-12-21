@@ -14,3 +14,9 @@
   from = "/index.html"
   to = "/"
   status = 301
+
+[[redirects]]
+  from = "/development/release-notes"
+  to = "/development-docs/release-notes/"
+  status = 301
+  force = true

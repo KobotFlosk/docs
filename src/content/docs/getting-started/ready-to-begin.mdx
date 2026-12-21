@@ -1,110 +1,136 @@
 ---
-title: "Ready to Begin?"
+title: "Install KOR and start your unit"
+description: "Boot a KOR unit in Second Life, check power and integrity, and reconnect the HUD dashboard."
+# Source: ext_docs/players/getting-started.md (npm run sync:handbook)
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, LinkButton, Steps } from '@astrojs/starlight/components';
 
-
-<Aside type="caution">
-  To fully experience KOR, ensure that [RLV](https://community.secondlife.com/forums/topic/441759-what-is-rlv-how-does-it-work-what-do-i-need-to-make-it-work/) (Restrained Love Viewer) is enabled in your viewer settings. This activates all the advanced features of the system.
-</Aside>
+<span data-pagefind-weight="16">Need to install [KOR](/overview/what-is-kor/) for the first time?</span> Check your model and viewer, then follow the [setup steps](#install-the-controller-and-hud). Already set up? Jump to [boot checks](#if-the-unit-wont-boot) or [recover the dashboard](#recover-the-dashboard).
 
 ## What's included?
 
-When you purchase KOR in-world, your kit comes with several essential components to enhance your Second Life experience:
+Every KOR controller purchase includes a **[HUD](/general-information/kor-hud/)** (heads-up display) and an **[Overhead Titler](/secondary-systems-optional/kor-overhead/)**.
 
-*   **Battery**: Included with your in-world purchase. If you purchased KOR elsewhere, buy the battery separately.
-*   **HUD (Heads-Up Display)**: An interface for controlling your KOR system.
-*   **Controller**: The main component that manages the system's functionality.
-*   **Overhead Titler**: Displays your unit's information above your avatar's head (optional attachment).
+Your **controller** runs your synthetic unit. The **HUD** is the display you wear to check its condition and open the browser dashboard. Start with both attached in Second Life.
 
-<Aside type="note">
-  The Overhead Titler and HUD are optional but offer additional features for your experience.
+Wearing the titler is optional. It shows information above your avatar for nearby residents to read. You can add it and [other accessories](/secondary-systems-optional/overview/) after your first boot.
+
+Both attachments require **26.02.14 or later**. KOR automatically requests a [replacement](/general-information/updating-the-system/#hud-and-overhead-replacement) when an older one tries to connect.
+
+**Identify your power source first.** Check the model and release on the controller or its packaging against the [controller directory](/kor-controllers/overview/). If the release is unclear, check with [support](/overview/need-help/#ask-for-help) before buying a battery.
+
+| Your controller | Before booting |
+| --- | --- |
+| [Trailblazer RC-2](/kor-controllers/trailblazer/) (current), KOR Cassette Tape Module or KOR Floppy Disk Module | The battery is built in. Use a compatible capacitive charger. |
+| Echo, Prisma, Helix, [RK1](/kor-controllers/rk1/) (retired) or [WAU Flower](/kor-controllers/wau-flower/) (existing owners only) | Check the internal plasma cell. Use compatible ionization charging. |
+| Nexus Key | Ask another resident to [wind the spring](/general-information/controllers-and-power/#wind-the-spring). |
+
+**Legacy Trailblazer BETA and RC-1** units use an external battery. Connect it **while offline** and wait for its [charge report](/kor-controllers/trailblazer/#legacy-beta-and-rc-1).
+
+<Aside type="caution" title="BYOC service pause">
+  [BYOC controllers](/kor-controllers/byoc/) stop working after **December 21, 2026**. Keep your build intact and use a [current KOR controller](/kor-controllers/overview/#check-the-release) instead. The [installation steps](/kor-controllers/byoc/#installation-steps) and [encrypted date stamp](/kor-controllers/byoc/#encrypted-date-stamp) remain available for reference.
 </Aside>
 
-## Initial Setup
+## RLV requirements
 
-For the system to function correctly, attach the **Controller** to your avatar's **Spine** and the **Battery** to the **Chest**. This specific configuration is essential for optimal performance.
+Use an RLV-compatible viewer with **Restrained Love Viewer (RLV)** enabled for redirected chat, viewer restrictions and automatic teleport acceptance. Enable media in your viewer. The [dashboard](/general-information/kor-hud/user-interface/) opens only inside Second Life through the HUD. The **object relay** is a separate choice. You can leave it off while setting up KOR.
 
-<Aside type="note">
-  If you're using our KOR kit (bought in world), the battery is included. If you prefer, Nanite Systems Batteries are also compatible. Some KOR systems have built-in batteries in the controllers, simplifying the process even further.
+<span class="legacy-anchor" id="initial-setup"></span>
+
+## Install the controller and HUD
+
+Check your viewer settings before entering a chat command.
+
+<Steps>
+
+1. <span data-pagefind-weight="12">Unpack your KOR kit.</span> **Spine** is the recommended attachment point for current KOR controllers. Wear the HUD at its supplied screen position. Use **Add** to keep other attachments on the same point.
+2. On a legacy Trailblazer BETA or RC-1, attach the external battery to **Chest** while the controller is offline. Skip this step on current controllers.
+3. Touch the controller to check its power state. If it asks for [new scripts](/overview/need-help/#update-a-controller), go to the **KOR Main Store in the Koishuma region**. Let any active installer finish before booting. On a legacy Trailblazer, check the battery’s [connection and calibration](/general-information/light-bus/#check-an-external-battery) before choosing Boot.
+4. Touch the main HUD surface. If the dashboard opens, check **Settings → RLV → Viewer RLV** for **Detected** and **Diagnostics → Power & boot** for **Boot readiness**. If media is unavailable, use the touch menu and [check the viewer](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat).
+
+</Steps>
+
+<Aside type="caution" title="Check before the first attempt">
+  A normal boot needs more than 5% charge. A failed reserve transfer can still spend the reserve. If a check is blocked, [resolve the cause](#if-the-unit-wont-boot) before retrying.
 </Aside>
 
-Once the Controller is correctly attached, initiate the system by using the command `!boot` or `|boot`. This will activate the system from the 'Offline State' to 'Online State'. For more detailed instructions and additional commands, refer to our [Command Reference](/getting-started/command-reference) guide.
+## Start the unit
 
-<Aside type="caution">
-  If you're using a Nanite Systems Battery, wait for the **probe** process to complete. This ensures the controller accurately reads the battery capacity before you initiate the boot-up. Look for the specific indicator that signals you're ready to boot.
+<Steps>
+
+1. Touch the controller. If its menu says **Current Power State: Offline**, select **Boot**. If you already see **Devices**, **Manage** and **Shutdown**, the unit is running.
+2. Touch the main surface of the HUD to open the [dashboard](/general-information/kor-hud/user-interface/). Avoid the battery and integrity gauges for a private check. They can announce readings to nearby residents. Look for **Online** in **System Controls**. If you see **Standby**, you can start the unit with **Boot System**.
+3. Check **Dashboard → Power Core** for the source supplying your unit. Open [Devices](/getting-started/menu-structure/devices/) to see all connected equipment. Go to **Diagnostics → Overview** for current readings and recent events.
+
+</Steps>
+
+<Aside type="caution" title="Shutting down">
+
+In-world, **Shutdown** takes effect immediately. On the dashboard, select **Shut Down** and confirm. Closing the browser leaves the unit running.
+
 </Aside>
 
-## Customization Instructions
+## Choose where to make a change
 
-You can modify settings like your unit's name and color scheme through the User Interface or via Second Life dialog menus.
+- **In the browser**, use **Dashboard → System Controls** for [subsystem switches](/getting-started/menu-structure/subsystems/), **Account menu → Profile** for your [name and colors](/general-information/profiles-cold-swapping/), and **Settings → Operators** for [access](/getting-started/rlv-ownership-functions/).
+- **In Second Life**, touch the running controller and choose **Manage** for the [HERO, HVAC and Fluids settings](/general-information/services/). Use **Core** for speech cards and travel history.
+- **Before trying a [chat shortcut](/getting-started/command-reference/)**, check **Settings → RLV → Viewer RLV → Chat redirection** in the browser. Wait for **KOR is routing chat and emotes**.
 
-For a detailed understanding of KOR's Menu Structure, see the [menu structure guide](/getting-started/menu-structure).
+## Customization instructions
 
-### Alternative Access Methods
+### Alternative access methods
 
-<Aside type="note">
-  Even without RLV, you have several ways to access the menu:
-  *   Wear the HUD.
-  *   Click on the back of the controller.
-  *   Use `/#### menu` (replacing `####` with the last four digits of your serial number).
-</Aside>
+Touch the controller for the [main menu](/getting-started/menu-structure/). With chat redirection active, try `!menu` or `|menu`. With redirection off, the wearer can type `/1234 menu` for a [serial ending in 1234](/general-information/model-numbers-serials/). If a command appears in ordinary chat, stop and use the touch menu.
 
-## Name Customization
+### Name customization
 
-To customize your unit's name:
+On a running unit, open **Manage → Designation**. Set **Name** and check the next menu. If you see a different name, check **Label** and the [active profile](/general-information/profiles-cold-swapping/). A label takes priority.
 
-1.  **Open the Menu**: Type `!menu` or `|menu`.
-2.  **Find Designation Settings**: Navigate to **Manage** > **Designation**.
-3.  **Choose Your Name**: In the Designation menu, you have two options:
-    *   **Name**: Changes the first part of your KOR identity. For example, changing 'KOR Unit' to 'Flosk' results in `Flosk (KOR-50B-00-2705)`. Your serial number remains unchanged.
-    *   **Label**: Changes both your name and serial number to your chosen value.
+### Color customization
 
-## Color Customization
+Choose **Manage → Color**, change the primary slot and check the housing. The [Colors guide](/getting-started/menu-structure/manage/colors/) shows all four channels and the chat syntax.
 
-Ready to add a splash of color to your KOR system? It's fun and simple! You can change the colors of four different channels - A, B, C, D, and even ALL. Here’s how:
+### Subsystems configuration
 
-*   **Direct Commands**: Quickly change colors using commands like `!color a red` or <code>!color a &lt;255, 0, 0&gt;</code>. Replace 'a' with the channel (A, B, C, D, or ALL) and 'red' with your desired color or RGB code.
-*   **Menu-Based Customization**: Prefer menus? No problem! Go to **Menu > Manage > Color**. You’ll find buttons labeled 1, 2, 3, 4 for easy color selection:
-    *   Button 1 (Primary Color) - This is your main color.
-    *   Button 2 (Secondary Color)
-    *   Button 3 (Tertiary Color)
-    *   Button 4 (Quaternary Color)
+Open **Subsystem** on the main menu or type `!menu subsys` with redirection on. Change one setting and check its effect before moving on.
 
-<Aside type="note">
-  Remember, all new KOR users start with 'red' as their primary color.
-</Aside>
+<span id="servos-configuration" class="legacy-anchor"></span>
 
-## Subsystems Configuration
+- **Servos** controls [Full, Half and Halt](/getting-started/menu-structure/subsystems/#choose-a-movement-level). Half permits walking with limits. Other restrictions can still hold the unit.
 
-This section allows you to configure various aspects of your unit's functionality, including audio perception, speech capabilities, visual experience, and movement. Each subsystem functions as an on/off toggle.
+<span id="unit-comm-unit-communication" class="legacy-anchor"></span>
 
-*   **Audio**: Toggle 'Audio' on for the unit to hear local chat. When off, the unit cannot hear local chat, enhancing the experience of audio isolation.
-*   **Core**: With 'Core' on, the unit can speak freely. Turning it off restricts speech, requiring the use of .commands for communication.
-*   **Optics**: Enabling 'Optics' allows the unit to see the world clearly. When off, vision is pixelated, simulating visual impairment.
+- **Unit Comm.** separates [sending, receiver power, Radar and GPS](/getting-started/menu-structure/subsystems/#communication-settings). The dashboard’s Comms switch changes all four together.
 
-### Servos Configuration
+<span id="core" class="legacy-anchor"></span>
 
-In the Servos configuration, you control your unit's movement.
+- **Core** in Subsystem controls speech. The [Core menu](/getting-started/menu-structure/core/) on the main menu opens personas, speech filters and QT History.
 
-*   **Full**: This setting allows your unit to move freely, without any restrictions.
-*   **Half**: Choose this to limit certain actions. Your unit won't be able to run, jump, or fly.
-*   **Halt**: Activating this stops all movement, keeping your unit stationary.
+Try the [HUD helper](/general-information/kor-hud/#features) to identify the buttons. Keep the [Command Reference](/getting-started/command-reference/) handy for shortcuts.
 
-## Unit Comm. (Unit Communication)
+## If the unit won't boot
 
-This subsection allows for precise adjustments to how the unit interacts with and navigates the virtual environment, enhancing the overall experience by providing granular control over these specific communication functions.
+Open **Diagnostics → Power & boot** and read [Boot readiness](/general-information/controllers-and-power/#read-the-boot-checks) before trying again.
 
-<Aside type="caution">
-  Remember, these features rely on RLV being enabled to function correctly. Each toggle provides distinct experiences and controls for your unit.
-</Aside>
+| Check | What to do |
+| --- | --- |
+| Installer active | Let [installation](/overview/need-help/#update-a-controller) finish. |
+| Integrity | With HERO enabled, [restore integrity](/secondary-systems-optional/hero-combat-system/#get-back-online) to **20%**. Use 10% only if your kit specifies legacy recovery. |
+| Power source missing | Check [which source your model needs](/general-information/controllers-and-power/). An external battery may still be [calibrating](/general-information/light-bus/). |
+| Cell charge | A regular boot needs **more than 5%**. Recharge the cell or wind a spring-powered unit. |
+| Auxiliary reserve | A low unit can draw **10% of capacity** during boot. If you see **Cannot transfer**, check that the cell is enabled first. A failed attempt can spend the reserve. Recharge above **90%** to restore it. |
 
-*   **IMs Trns (Private Message Transmission)**: Enables the unit to send private messages.
-*   **IMs Recv (Private Message Receive)**: Allows the unit to receive private messages.
-*   **Radar**: Grants the ability to detect other agents nearby.
-*   **GPS**: Enables map visibility, allowing the unit to see its location and surroundings.
+## Recover the dashboard
 
-## Core
+If the window shows **Session expired**, reopen KOR from your HUD. For a lost connection or a denied launch, check [dashboard access](/general-information/kor-hud/user-interface/#fix-the-window-or-connection).
 
-The CORE section configures the unit's cognitive settings, enabling word replacement and customized dot commands through notecards. It includes Personas for chat tone and quick commands customization, alongside QT history, a log of the unit's locations. Use this section to personalize the unit's interaction and communication style.
+With [chat redirection](/getting-started/menu-structure/manage/rlv-relay/#check-the-viewer-and-chat) active, type `!show hud` once the unit is running or `!reset ui` to recenter the browser. If other residents can see your [commands](/getting-started/command-reference/), use the menus instead.
+
+After boot, compare [chassis and air temperatures](/general-information/thermal-system/), then check [coolant and lubricant](/general-information/fluid-processing/). After a few HUD reports you can compare readings in [controller history](/general-information/controller-history/).
+
+If you're still stuck, check the [FAQ](/overview/faq/) or [ask for help](/overview/need-help/#ask-for-help). If you need to leave a Master assignment or release restrictions, go straight to [Regaining control](/getting-started/rlv-ownership-functions/#regaining-control).
+
+<nav class="related-guides" aria-label="Related guides" data-pagefind-ignore>
+  <LinkButton variant="minimal" href="/" icon="left-arrow" iconPlacement="start">KOR home</LinkButton>
+</nav>
