@@ -413,7 +413,7 @@ for (const [route, { nodes, ids, body, html }] of pages) {
       check(ids.has(attr(heading, 'id')), 'Missing standalone command bookmark ' + attr(heading, 'id'));
     }
   }
-  check(html.includes('data-pagefind-body') === (route !== '/development-docs/release-notes/'), route + ' indexing flag');
+  check(html.includes('data-pagefind-body'), route + ' indexing flag');
 }
 for (const [route, anchors] of Object.entries(coverage.bookmarks)) {
   check(pages.has(route), 'Missing original route ' + route);

@@ -119,7 +119,7 @@
     "collapsed": true,
     "items": [
       { "slug": "development-docs/current-progress", "label": "Feature availability" },
-      { "slug": "development-docs/release-notes", "label": "Release notes archive" }
+      { "slug": "development-docs/release-notes" }
     ]
   }
 ]

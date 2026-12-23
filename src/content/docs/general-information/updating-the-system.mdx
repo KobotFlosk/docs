@@ -3,7 +3,13 @@ title: "Updating the system"
 description: "Identify automatic service updates, in-world LSL updates and replacement HUDs or Overhead Titlers."
 ---
 
-Check **which part of KOR changed** before replacing any item.
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="December 23, 2026 · Controller redelivery required">
+  The [KOR Controller & UI Update](/development-docs/release-notes/#20261223---release) requires redelivery for all controller models. Attach your old controller to start automatic redelivery. Follow the steps in the release notes before reopening the HUD.
+</Aside>
+
+For other updates, check **which part of KOR changed** before replacing any item.
 
 | What changed | What to do | How to confirm |
 | --- | --- | --- |
@@ -34,6 +40,6 @@ Use `!update` only for the controller’s LSL scripts. It does not replace the H
 
 ## Service announcements
 
-A **KOR Deploy** message announces a change to the service. The browser dashboard and in-world scripts have their own update schedules. Compare [feature availability and release notes](/development-docs/current-progress/) with the label on your installed model and HUD.
+A **KOR Deploy** message announces a change to the service. The browser dashboard and in-world scripts have their own update schedules. Check the [release notes](/development-docs/release-notes/) for instructions and [feature availability](/development-docs/current-progress/) for your model and HUD.
 
 For help, include the model, time, command and exact notice. Follow the [support checklist](/overview/need-help/#ask-for-help) before sharing a report.

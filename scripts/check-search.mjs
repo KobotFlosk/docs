@@ -11,7 +11,7 @@ const entries = JSON.parse(readFileSync(new URL('pagefind-entry.json', directory
 const sidebar = JSON.parse(readFileSync('src/sidebar.json'));
 const pages = sidebar.flatMap(item => item.items ?? [item]).map(item => item.slug ? '/' + item.slug + '/' : '/');
 const all = new Set(pages);
-assert.equal(entries.languages.en.page_count, pages.length - 1, 'Only the release archive is outside search');
+assert.equal(entries.languages.en.page_count, pages.length, 'Every sidebar article should be searchable');
 globalThis.fetch = async value => {
   const url = new URL(value, directory);
   assert.ok(url.href.startsWith(directory.href), 'Index file must be local');
@@ -22,6 +22,7 @@ await search.init();
 
 const command = '/getting-started/command-reference/';
 const profiles = '/general-information/profiles-cold-swapping/';
+const releases = '/development-docs/release-notes/';
 const targets = new Map([
   ['Command Reference', command], ['chat commands', command], ['|menu', command], ['!menu', command],
   ['!grabchat', command], ['!warp head~2', command], ['!jolt', command], ['!restart', command],
@@ -85,7 +86,8 @@ const targets = new Map([
   ['FAQ', '/overview/faq/'], ['encrypted token', '/kor-controllers/byoc/'],
   ['!helix vent', '/kor-controllers/helix/'], ['!spark', command], ['|spark', command],
   ['safeword', '/getting-started/menu-structure/manage/rlv-relay/'],
-  ['release notes', '/development-docs/current-progress/'],
+  ['release notes', releases], ['KOR Controller & UI Update', releases], ['26.12.20.1', releases],
+  ['mandatory controller update', releases], ['2026/12/23', releases],
   ['KOR API', '/development-docs/kor-api/'], ['Fetch segments', '/development-docs/fetch-segments/'],
   ['1000', '/development-docs/kor-api/'], ['1001', '/development-docs/kor-api/'],
   ['same-prim', '/development-docs/kor-api/'], ['link messages', '/development-docs/kor-api/'],

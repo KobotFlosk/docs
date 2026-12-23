@@ -1,17 +1,139 @@
 ---
 title: "Release notes"
-description: "Historical KOR release announcements and how to check for in-world updates."
-pagefind: false
+description: "KOR controller, HUD and service updates, with instructions for redelivery and a guide to what changed in each release."
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Badge, Steps } from '@astrojs/starlight/components';
 
+## 2026/12/23 - RELEASE
 
-<Aside type="note" title="Release archive">
-  These announcements cover October 2022 through April 2025. Commands, settings and update instructions can change. For current guidance, see [feature availability](/development-docs/current-progress/), [chat commands](/getting-started/command-reference/) and [help and updates](/overview/need-help/).
+<p data-pagefind-weight="6">**KOR Controller & UI Update** <Badge text="UI version 26.12.20.1" variant="note" /></p>
+
+<Aside type="caution" title="Mandatory controller update">
+
+<span data-pagefind-weight="8">**Redelivery is mandatory for all KOR controller models.**</span> I updated all controller scripts to prevent stack-heap collisions.
+
+<Steps>
+
+1. Attach your old controller to trigger an automatic redelivery.
+2. When the updated controller arrives, detach the old one and wear the new one.
+3. After the UI update completes, close and reopen the HUD media window.
+
+</Steps>
+
+**[BYOC](/kor-controllers/byoc/#service-pause) has been discontinued for the time being.**
+
 </Aside>
 
-A **KOR Deploy** message announces a service update. The completion message can include a version or a short revision. Check the in-world updater separately for your controller scripts.
+### Redesigned dashboard
+
+I rebuilt the dashboard so you can choose which readings and controls you want to see. **Previous layouts will not carry over.** Open **[Dashboard → Customize](/general-information/kor-hud/user-interface/#make-the-readings-you-need-easier-to-see)** to set up your new layout.
+
+- Drag panels or use the arrows to move them. Choose **Auto**, **Full width** or **Hidden**, then select **Save layout**. Each browser remembers its own layout.
+- To restore the default layout, select **Reset → Save layout**. Hiding a panel does not change its system settings.
+- **System Controls** shows each subsystem’s power draw alongside its switch. You can boot from standby or confirm a shutdown here.
+- **Input Activity** displays the last 15, 30 or 60 samples. Toggle individual lines or open the saved history.
+- Select a device to view its details or open **HERO Integrity → Impacts** to review collisions.
+
+The dashboard adjusts to narrower HUD windows and refreshes every 20 seconds while open. Check **Last sync** or refresh manually. If the connection drops, your last readings stay visible and system commands lock until you reconnect.
+
+#### Appearance and sound
+
+- Open **Profile → Unit colors** to preview four custom colors using the color pickers or hex values. Select **Save changes** to keep them.
+- Electric, Mechanical and Plasma cells have distinct artwork. Your chosen colors also carry over to the visor, HERO shield and Tesseract portals.
+- The HUD adjusts dark colors and similar chart lines for readability without changing your saved palette. The HUD respects your system’s **Reduce Motion** setting.
+- Your profile card previews your name, label, portrait, account and serial number. Initials appear when a Second Life portrait is unavailable.
+- Select the portal emblem to return to the dashboard or the bell to view notices. Toggle **Sound** in the account menu to turn hover sounds on or off.
+
+### Controller and in-world controls
+
+- Touch the main HUD surface to open the dashboard. Touch the controller itself to open the in-world menus.
+- Tap the media window’s drag area to close it. To save a new position, drag and hold for more than half a second before releasing.
+- The drag area now resizes and hides with the window. Controls reconnect when you reopen the window or reattach the HUD.
+- **Core → Filters** now loads the selected speech filter correctly. Filters and personas have separate loading and activation messages, and selections return you to the menu.
+- Overhead text updates only the lines that changed.
+
+#### Devices, personas and operators
+
+- **Devices** shows power draw, charge and capacity where supported. Editable fields show character limits and a reset option. KOR asks before removing a device.
+- Use **Show HUD** or **Hide HUD** on the HUD card to change visibility.
+- Supported Light Bus accessories offer **Access Device** and **Device Info**. I fixed issues with saving and clearing accessory settings, reporting follow targets and removing accessory commands.
+- **Controller → Storage** and **Controller → Sensory** have separate lists and refresh controls. Lists with more than five entries support searches by name or ID. Previous results stay visible if a refresh fails.
+- **Storage** shows full notecard names and IDs. Find and load speech cards under **Settings → Personas**.
+- **Sensory** scans within 20 meters. Check who you are following, follow someone nearby or stop following.
+- **Settings → Operators** lets you grant access to a nearby resident and set an optional expiration in your local time. You can change or remove access independently of Follow.
+
+### Power and diagnostics
+
+**Power Core → Power draw** ranks devices and subsystems by wattage. Check remaining energy, charge and estimated runtime at the current power draw.
+
+**Diagnostics → Power & boot** compares demand with supply and explains each startup status. You can investigate a failed boot without spending reserve power.
+
+- **Ready** — A normal boot requires **more than 5% charge** and, when HERO is enabled, **at least 20% integrity**.
+- **Reserve required** — Startup will use the 10% reserve. To restore a spent reserve, charge above 90% and wait for the next HUD reading.
+- **Blocked** — Check the installation, power source, charge and HERO integrity. KOR also flags cells that cannot accept reserve power.
+
+#### History and event logs
+
+**Diagnostics → History** keeps up to **seven days** of readings for your account and attached controller. Recording starts with this update and continues while the HUD reports data, even with the media window closed.
+
+- Choose **1 hour**, **6 hours**, **24 hours** or **7 days**. Compare charge, integrity, power draw and input counts from System, Light Bus, ACS and HERO.
+- Toggle individual lines, check highs and lows, or inspect a point by tapping, hovering or using the arrow keys. Gaps indicate missing readings.
+
+Live diagnostics refresh every 10 seconds and saved history refreshes every minute.
+
+**Diagnostics → Overview** combines up to 100 KOR messages and 100 HERO impacts. Search by text, region or ID, filter by category or severity, and expand events for details. Pause the list while other readings continue updating.
+
+### HERO impacts and ACS interference
+
+- **Diagnostics → Integrity** shows current and maximum HERO points, integrity percentage, the boot minimum and impact history. The shield turns amber below the boot minimum.
+- Expand an impact to see the time, region, source, material, speed and force when available. **Estimated damage is calculated before shielding.**
+- **ACS** shows interference intensity and time remaining for Motor, Cortex, Speaker, Sensory, Memory and Power. It refreshes every two seconds while open and flags expired signals, missing data and stale readings.
+- **Signal history** lets you filter up to 60 recent events from the past seven days by channel, including brief interference while the media window was closed.
+- **Interface status** distinguishes a connected charger from active charging and shows the scanner connection and ACS travel permission.
+
+### RLV and object permissions
+
+- **Settings → RLV** separates viewer detection from the object relay. KOR’s viewer features can stay active with the relay disabled.
+- Chat redirection takes effect immediately. Select **Save changes** after changing the relay, access mode or safeword. Automatic refreshes preserve unsaved edits.
+- **Active restrictions** shows what KOR is enforcing. Select a relay object to inspect its commands.
+- **History** lists up to 200 commands from the current session, including denied requests. Search by object, owner or command. Expand an entry to see IDs and a link to the owner.
+- **Permissions** lets the active profile’s owner review, edit or remove saved decisions. **Simple** asks by object, **Advanced** lets you choose the scope, and **Public** skips the usual prompt while honoring saved denials.
+- KOR now waits for viewer startup before applying restrictions. After reconnecting, it rechecks restrictions, teleport trust and overlays and clears outdated requests.
+
+**Changing a saved permission affects future requests.** To release current relay restrictions, use your [relay safeword](/getting-started/rlv-ownership-functions/#regaining-control) or disable the relay and save. Using the safeword preserves your saved decisions.
+
+### Tesseracts
+
+- Browse six months of recorded arrivals across profiles on your account. Filter by region, browse by month, week or day, or select from the 12 most recent matches.
+- **Latest visit** follows your filter. **Previous region** shows the last different region you visited before that arrival, even if it falls outside the filter. The beam shows visit order. KOR only records where you landed.
+- Select either region to view its coordinates and visit time. **Copy link** copies the landmark. **Tesseract** requests a return trip.
+- **Share publicly** posts the landmark and visit time to nearby chat.
+
+### Update notices and sign-in
+
+- HUD notices link to release notes when an update starts. The completion notice includes the change title and version or short revision ID.
+- The HUD now distinguishes read-only access from a failed access check. **Sign out** clears the browser session and asks the HUD to close the window. If your session expires, reopen the window from the HUD.
+
+### Planned for future releases
+
+These features are still in development and are not included in this update.
+
+- **HVAC (Thermals)** — Heating and cooling simulation, weather effects, temperature sensors, dynamic fan speeds and airflow monitoring.
+- **Fluids** — Coolant and lubricant simulation, reservoir management, fluid transfers and level monitoring.
+- **Project Arousal** — Integration with KOR.
+
+### Reporting issues
+
+If you run into an issue, please [send me](/overview/need-help/#ask-for-help) your controller model, the page or command you used, what happened and the time in UTC. Keep launch links, safewords and private IDs out of screenshots.
+
+---
+
+<Aside type="note" title="Reading earlier release notes">
+  Each entry describes KOR when that version shipped. For current guidance, check [feature availability](/development-docs/current-progress/) and the [Command Reference](/getting-started/command-reference/).
+
+  A **KOR Deploy** message announces a service update. The completion message can include a version or a short revision. Check [system updates](/general-information/updating-the-system/) separately for your controller scripts.
+</Aside>
 
 ## 2025/04/20 - RELEASE
 **25.4.19.1 – Rubber Kingdom Controller Release**
