@@ -6,7 +6,7 @@ const variableCommands = new Set([
   'widget load', 'widget users', 'widget status', 'widget remove',
 ]);
 const referenceCommands = new Set([
-  'menu', 'help', 'probe', 'boot', 'shutdown', 'id', 'status', 'update', 'warp', 'servos',
+  'menu', 'probe', 'boot', 'shutdown', 'id', 'status', 'update', 'warp', 'servos',
   'qtt', 'audio', 'bolts', 'clear', 'go-rogue', 'charger', 'component',
 ]);
 

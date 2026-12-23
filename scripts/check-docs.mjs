@@ -16,7 +16,7 @@ const excludedCommands = [
   // Player examples use the four-digit serial suffix and the singular component report.
   /\/\d{5,}\s+(?:menu|grabchat|relay|go-rogue)\b/i,
   /[!|]components\s+fluids\b/i,
-  /[!|](?:interference|fluids|hvac\s+set\s+temp|hive\s+enabled|setting\s+prsxyz|power\s+(?:on|off))\b/i,
+  /[!|](?:help|interference|fluids|hvac\s+set\s+temp|hive\s+enabled|setting\s+prsxyz|power\s+(?:on|off))\b/i,
   /[!|](?:components?\s+(?:insert|remove)|(?:components?|reservoirs?)\s+fluids\s+adjust)\b/i,
   /[!|]charger?\s+(?!release\b)\S+|[!|]charge\s+release\b/i,
 ];

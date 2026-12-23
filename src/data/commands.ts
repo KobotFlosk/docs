@@ -26,7 +26,6 @@ export const sections: Section[] = [
     guide: ['Boot checks', '/general-information/controllers-and-power/#read-the-boot-checks'],
     entries: [
       { id: 'menu', syntax: ['!menu'], effect: 'Open the main menu for the current power state. When redirection is off, use /1234 menu with your own serial suffix.' },
-      { id: 'help', syntax: ['!help'], effect: 'Open KOR help from the controller.', link: ['Help and updates', '/overview/need-help/'] },
       { id: 'boot', syntax: ['!boot'], effect: 'Attempt to start an offline unit. Check readiness first. A failed transfer can spend the auxiliary reserve.' },
       { id: 'boot-silent', syntax: ['!boot silent', '!boot quiet'], effect: 'Boot from Offline. A successful boot saves the preference for fewer state-change notices.' },
       { id: 'boot-verbose', syntax: ['!boot verbose'], effect: 'Boot from Offline and save the detailed notice preference on success.' },

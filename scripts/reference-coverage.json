@@ -80,7 +80,6 @@
   "travelAndMovement": ["warp", "warp-head", "warp-head-1", "warp-head-2", "servos", "qtt", "audio", "bolts"],
   "commands": {
     "menu": ["!menu"],
-    "help": ["!help"],
     "boot": ["!boot"],
     "boot-silent": ["!boot silent", "!boot quiet"],
     "boot-verbose": ["!boot verbose"],
